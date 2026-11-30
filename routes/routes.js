@@ -363,6 +363,24 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
 
       return res.redirect("/");
     } catch (err) {
+      if (client && transactionStarted) {
+          await client.query("ROLLBACK").catch((rollbackError) => {
+              console.error("Gagal melakukan rollback:", rollbackError);
+          });
+
+          transactionStarted = false;
+      }
+
+      if (folderPath && filesWritten.length > 0) {
+          for (const filename of filesWritten) {
+              await fs.unlink(path.join(folderPath, filename)).catch((cleanupError) => {
+                  if (cleanupError.code !== "ENOENT") {
+                      console.error("Gagal membersihkan file baru:", cleanupError);
+                  }
+              });
+          }
+      }
+
       console.error("POST /upload error:", err);
       if (client && transactionStarted) {
         await client.query("ROLLBACK").catch((rollbackError) => {

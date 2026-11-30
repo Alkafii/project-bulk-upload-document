@@ -18,15 +18,15 @@ function fileFilter(req, file, cb) {
   const isAllowedMimeType = ALLOWED_MIME_TYPES.has(file.mimetype);
 
   if (!isAllowedExtension || !isAllowedMimeType) {
-    return cb(
-      new Error(
-        `Format file tidak didukung. Gunakan ${ALLOWED_FORMAT_LABEL}.`
-      )
-    );
-  }
+      const error = new Error(`Format file tidak didukung. Gunakan ${ALLOWED_FORMAT_LABEL}.`);
 
-  cb(null, true);
-}
+      error.status = 400;
+
+      return cb(error);
+    }
+
+      cb(null, true);
+  }
 
 const upload = multer({
   storage,

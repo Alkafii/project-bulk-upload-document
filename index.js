@@ -21,7 +21,7 @@ app.use((err, req, res, next) => {
     console.error("Application error:", err);
 
     let message = err.message || "Terjadi kesalahan pada server.";
-    let statusCode = 500;
+    let statusCode = err.status || 500;
 
     if (err instanceof multer.MulterError) {
         statusCode = 400;

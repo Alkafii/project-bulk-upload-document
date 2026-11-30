@@ -22,7 +22,7 @@
             <%- include('./partials/alerts.ejs') %>
         </div>
 
-        <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" class="card shadow-sm border-0" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' ></form>
+        <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" class="card shadow-sm border-0" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' >
           <div class="card-body p-4 upload-card-body">
             <div class="form-group">
               <label for="institutionName">Partner Name <span class="text-danger">*</span></label>

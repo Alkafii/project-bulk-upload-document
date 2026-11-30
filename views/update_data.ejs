@@ -21,7 +21,7 @@
 
                 <%- include('./partials/alerts.ejs') %>
 
-                <form id="editForm" action="/update_data?id=<%= integration.id %>" method="POST" enctype="multipart/form-data">
+                <form id="editForm" action="/update_data?id=<%= integration.id %>" method="POST" enctype="multipart/form-data" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' ></form>
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-body p-4 upload-card-body">
                             <div class="form-row">
@@ -119,7 +119,7 @@
             const originalIntegration = integrationInput.value.trim();
 
             const maxFile = Number('<%= maxMB * 1024 * 1024 %>'), maxTotal = Number('<%= maxTotalMB * 1024 * 1024 %>'), maxFiles = Number('<%= maxFiles %>');
-            const allowed = ['pdf', 'doc', 'docx', 'xls', 'xlsx', "csv"];
+            const allowed = JSON.parse(form.dataset.allowedExtensions);
             let added = [];
             let currentMainPage = 1;
             let currentReviewPage = 1;
