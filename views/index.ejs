@@ -111,12 +111,15 @@
                 updateBulkDeleteVisibility();
             });
 
+            const selectedIdsInput = $('#selectedIdsInput');
+            
             $btnBulkDelete.on('click', function(e) {
                 e.preventDefault();
+
                 const $checkedBoxes = $('.form-check-input.check:checked');
-                
+
                 $selectedList.empty();
-                
+
                 $checkedBoxes.each(function() {
                     const name = $(this).data('name');
                     $selectedList.append(`<li>${name}</li>`);
@@ -124,10 +127,10 @@
 
                 const selectedIds = $checkedBoxes.map(function() {
                     return $(this).val();
-                }).post().join(',');
+                }).get().join(',');
 
                 if (selectedIds) {
-                    $confirmDeleteBtn.attr('href', `/delete?id=${selectedIds}`);
+                    selectedIdsInput.val(selectedIds);
                     $('#deleteModal').modal('show');
                 }
             });

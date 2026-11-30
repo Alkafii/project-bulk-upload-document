@@ -1164,7 +1164,7 @@ router.post("/delete_file", checkAuth, async (req, res) => {
 
 router.post("/delete", checkAuth, async (req, res) => {
   try {
-    const idQuery = req.query.id;
+    const idQuery = req.body.id;
     if (!idQuery) return res.status(400).send("ID tidak valid.");
 
     const idStrings = String(idQuery).split(",");

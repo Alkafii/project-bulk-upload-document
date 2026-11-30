@@ -31,13 +31,21 @@
                     Cancel
                 </button>
 
-                <a
-                    href="#"
-                    id="<%= confirmId %>"
-                    class="btn btn-danger font-weight-bold"
-                >
-                    <%= confirmLabel %>
-                </a>
+                <form id="deleteForm" action="/delete" method="POST">
+                    <input
+                        type="hidden"
+                        id="selectedIdsInput"
+                        name="id"
+                    >
+
+                    <button
+                        type="submit"
+                        id="<%= confirmId %>"
+                        class="btn btn-danger font-weight-bold"
+                    >
+                        <%= confirmLabel %>
+                    </button>
+                </form>
             </div>
 
         </div>
