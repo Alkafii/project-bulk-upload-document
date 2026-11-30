@@ -50,6 +50,23 @@ function ensureArray(value) {
   return Array.isArray(value) ? value : (value == null ? [] : [value]);
 }
 
+async function cleanupTemporaryFiles(files = []) {
+    for (const file of files) {
+        if (!file?.path) continue;
+
+        try {
+            await fs.unlink(file.path);
+        } catch (error) {
+            if (error.code !== "ENOENT") {
+                console.error(
+                    "Gagal membersihkan file sementara:",
+                    error
+                );
+            }
+        }
+    }
+}
+
 function validateUploadBatch(files) {
   if (!files?.length) throw new Error("Pilih setidaknya satu dokumen.");
   if (files.length > MAX_FILES) throw new Error(`Maksimal ${MAX_FILES} dokumen dalam satu proses.`);
@@ -65,17 +82,25 @@ function validateUploadBatch(files) {
 }
 
 async function writeUploadedFile(file, folderPath) {
-  const originalName = safeOriginalName(file.originalname);
-  const ext = path.extname(originalName).toLowerCase();
-  const storedFilename = `${randomUUID()}${ext}`;
-  await fs.writeFile(path.join(folderPath, storedFilename), file.buffer, { flag: "wx" });
-  return {
-    document_name: "",
-    original_filename: originalName,
-    stored_filename: storedFilename,
-    mime_type: file.mimetype,
-    file_size: file.size
-  };
+    const originalName = safeOriginalName(file.originalname);
+    const extension = path.extname(originalName).toLowerCase();
+
+    const storedFilename = `${randomUUID()}${extension}`;
+
+    const destinationPath = path.join(
+        folderPath,
+        storedFilename
+    );
+
+    await fs.rename(file.path, destinationPath);
+
+    return {
+        document_name: "",
+        original_filename: originalName,
+        stored_filename: storedFilename,
+        mime_type: file.mimetype,
+        file_size: file.size
+    };
 }
 
 async function insertDocument(client, integrationId, metadata, documentName) {
@@ -393,9 +418,11 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
 
       return flashError(req, res, errorMessage, "/upload");
     } finally {
-      if (client) {
-        client.release();
-      }
+        await cleanupTemporaryFiles(req.files || []);
+
+        if (client) {
+            client.release();
+        }
     }
   },
 );
@@ -464,8 +491,8 @@ router.get("/read_data", checkAuth, async (req, res) => {
 
         let rowClass = "";
 
-        if (i !== docs.rows.length) {
-          rowClass = "border-bottom pb-3 mb-3";
+        if (i !== docs.rows.length - 1) {
+            rowClass = "border-bottom pb-3 mb-3";
         }
 
         documentsHTML += `<div class="main-doc-item d-flex flex-wrap justify-content-between align-items-start ${rowClass}">
@@ -798,7 +825,7 @@ router.get("/view_file", checkAuth, async (req, res) => {
     return res.sendFile(absolutePath);
   } catch (err) {
     if (err.code === "ENOENT") return res.status(404).send("File fisik tidak ditemukan.");
-    console.error("GET /view_file error:", err);
+    console.error("POST /view_file error:", err);
     res.status(500).send("Gagal membuka dokumen.");
   }
 });
@@ -1141,7 +1168,12 @@ router.post("/update_data",checkAuth,upload.fields([
             redirectUrl
         );
     } finally {
-      client?.release();
+        await cleanupTemporaryFiles([
+            ...(req.files?.newDocuments || []),
+            ...(req.files?.replacementFiles || [])
+        ]);
+
+        client?.release();
     }
   }
 );
@@ -1217,7 +1249,7 @@ router.post("/delete_file", checkAuth, async (req, res) => {
     }
 
   } catch (err) {
-    console.error("GET /delete_file error:", err);
+    console.error("POST /delete_file error:", err);
     return res.status(500).send("Gagal menghapus dokumen.");
   }
 });
