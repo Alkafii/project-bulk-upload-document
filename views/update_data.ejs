@@ -305,7 +305,7 @@
                     body: data,
                     headers: {
                         "X-Requested-With": "XMLHttpRequest",
-                        "X-CSRF-Token": formData.get("_csrf")
+                        "X-CSRF-Token": data.get("_csrf")
                     }
                 })
                 .then(async function(response) {

@@ -17,15 +17,12 @@ app.use(express.json({ limit: "2mb" }));
 app.use(sessionMiddleware);
 
 app.use((req, res, next) => {
-    // Buat token CSRF untuk session pengguna.
     if (!req.session.csrfToken) {
         req.session.csrfToken = randomBytes(32).toString("hex");
     }
 
-    // Kirim token ke seluruh halaman EJS.
     res.locals.csrfToken = req.session.csrfToken;
 
-    // GET dan HEAD tidak mengubah data.
     if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") {
         return next();
     }
