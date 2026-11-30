@@ -21,7 +21,7 @@
 
                 <%- include('./partials/alerts.ejs') %>
 
-                <form id="editForm" action="/update_data?id=<%= integration.id %>" method="POST" enctype="multipart/form-data" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' ></form>
+                <form id="editForm" action="/update_data?id=<%= integration.id %>" method="POST" enctype="multipart/form-data" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' >
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-body p-4 upload-card-body">
                             <div class="form-row">

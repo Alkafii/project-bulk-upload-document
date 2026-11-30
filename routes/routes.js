@@ -371,25 +371,6 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
           transactionStarted = false;
       }
 
-      if (folderPath && filesWritten.length > 0) {
-          for (const filename of filesWritten) {
-              await fs.unlink(path.join(folderPath, filename)).catch((cleanupError) => {
-                  if (cleanupError.code !== "ENOENT") {
-                      console.error("Gagal membersihkan file baru:", cleanupError);
-                  }
-              });
-          }
-      }
-
-      console.error("POST /upload error:", err);
-      if (client && transactionStarted) {
-        await client.query("ROLLBACK").catch((rollbackError) => {
-          console.error("Gagal melakukan rollback:", rollbackError);
-        });
-
-        transactionStarted = false;
-      }
-
       if (folderCreated) {
         await fs
           .rm(folderPath, {
@@ -946,6 +927,7 @@ router.post("/update_data",checkAuth,upload.fields([
     const filesWritten = [];
     const filesToDelete = [];
     let deletedCount = 0;
+    let transactionStarted = false;
 
     try {
       if (!Number.isInteger(id) || id <= 0) return res.status(400).send("ID integrasi tidak valid.");
@@ -1027,6 +1009,8 @@ router.post("/update_data",checkAuth,upload.fields([
       client = await db.connect();
       await client.query("BEGIN");
 
+      transactionStarted = true;
+
       await client.query(
         `UPDATE upload_document
          SET name = $1, api_name = $2, updated_at = CURRENT_TIMESTAMP
@@ -1069,6 +1053,8 @@ router.post("/update_data",checkAuth,upload.fields([
 
       await client.query("COMMIT");
 
+      transactionStarted = false;
+
       for (const filename of filesToDelete) {
         await fs.unlink(path.join(folderPath, filename)).catch(err => {
           if (err.code !== "ENOENT") console.error("Gagal membersihkan file lama:", err);
@@ -1097,17 +1083,63 @@ router.post("/update_data",checkAuth,upload.fields([
           });
       });
     } catch (err) {
-      console.error("POST /update_data error:", err);
-      const errorMessage = err.message || "Gagal memperbarui dokumen.";
+        console.error("POST /update_data error:", err);
 
-      if (req.get("X-Requested-With") === "XMLHttpRequest") {
-          return res.status(400).json({
-              success: false,
-              message: errorMessage
-          });
-      }
+        let rollbackSucceeded = false;
 
-      return flashError(req, res, errorMessage, redirectUrl);
+        if (client && transactionStarted) {
+            try {
+                await client.query("ROLLBACK");
+
+                transactionStarted = false;
+                rollbackSucceeded = true;
+
+                console.log("Database rollback berhasil.");
+            } catch (rollbackError) {
+                console.error(
+                    "Gagal melakukan rollback:",
+                    rollbackError
+                );
+            }
+        }
+
+        if (rollbackSucceeded && folderPath) {
+            for (const filename of filesWritten) {
+                try {
+                    await fs.unlink(
+                        path.join(folderPath, filename)
+                    );
+
+                    console.log(
+                        `File baru dibersihkan: ${filename}`
+                    );
+                } catch (cleanupError) {
+                    if (cleanupError.code !== "ENOENT") {
+                        console.error(
+                            "Gagal membersihkan file baru:",
+                            cleanupError
+                        );
+                    }
+                }
+            }
+        }
+
+        const errorMessage =
+            err.message || "Gagal memperbarui dokumen.";
+
+        if (req.get("X-Requested-With") === "XMLHttpRequest") {
+            return res.status(400).json({
+                success: false,
+                message: errorMessage
+            });
+        }
+
+        return flashError(
+            req,
+            res,
+            errorMessage,
+            redirectUrl
+        );
     } finally {
       client?.release();
     }
@@ -1129,7 +1161,6 @@ router.post("/delete_file", checkAuth, async (req, res) => {
       return res.status(400).send("Parameter tidak valid.");
     }
 
-    // Periksa kepemilikan sebelum melakukan penghapusan.
     const integration = await getIntegration(id, req);
 
     if (!integration) {
