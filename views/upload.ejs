@@ -22,7 +22,19 @@
             <%- include('./partials/alerts.ejs') %>
         </div>
 
-        <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" class="card shadow-sm border-0" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' >
+        <form
+            id="uploadForm"
+            action="/upload"
+            method="POST"
+            enctype="multipart/form-data"
+            class="card shadow-sm border-0"
+            data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>'
+            data-max-file-size="<%= maxMB * 1024 * 1024 %>"
+            data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>"
+            data-max-files="<%= maxFiles %>"
+            data-allowed-format-label="<%= allowedFormatLabel %>"
+            data-upload-messages='<%= JSON.stringify(uploadMessages) %>'
+        >
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="card-body p-4 upload-card-body">
             <div class="form-group">
@@ -82,11 +94,15 @@
       let selected = [], isUploading = false, currentModalPage = 1;
       const itemsPerPage = 10;
 
-      const messages = <%- JSON.stringify(uploadMessages) %>;
+      const messages = JSON.parse(form.dataset.uploadMessages);
 
       function getMessage(key) {
-          return messages[key]
-              .replaceAll("{formats}", "<%= allowedFormatLabel %>")
+          const template =
+              messages[key] ||
+              "Terjadi kesalahan saat mengunggah dokumen.";
+
+          return template
+              .replaceAll("{formats}", form.dataset.allowedFormatLabel)
               .replaceAll("{maxMB}", String(maxFile / 1048576))
               .replaceAll("{maxFiles}", String(maxFiles))
               .replaceAll("{maxTotalMB}", String(maxTotal / 1048576));

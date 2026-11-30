@@ -21,7 +21,18 @@
 
                 <%- include('./partials/alerts.ejs') %>
 
-                <form id="editForm" action="/update_data?id=<%= integration.id %>" method="POST" enctype="multipart/form-data" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' >
+                <form
+                    id="editForm"
+                    action="/update_data?id=<%= integration.id %>"
+                    method="POST"
+                    enctype="multipart/form-data"
+                    data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>'
+                    data-max-file-size="<%= maxMB * 1024 * 1024 %>"
+                    data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>"
+                    data-max-files="<%= maxFiles %>"
+                    data-allowed-format-label="<%= allowedFormatLabel %>"
+                    data-upload-messages='<%= JSON.stringify(uploadMessages) %>'
+                >
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-body p-4 upload-card-body">
@@ -126,11 +137,15 @@
             let currentReviewPage = 1;
             let currentReplacements = [];
 
-            const messages = <%- JSON.stringify(uploadMessages) %>;
+            const messages = JSON.parse(form.dataset.uploadMessages);
 
             function getMessage(key) {
-                return messages[key]
-                    .replaceAll("{formats}", "<%= allowedFormatLabel %>")
+                const template =
+                    messages[key] ||
+                    "Terjadi kesalahan saat mengunggah dokumen.";
+
+                return template
+                    .replaceAll("{formats}", form.dataset.allowedFormatLabel)
                     .replaceAll("{maxMB}", String(maxFile / 1048576))
                     .replaceAll("{maxFiles}", String(maxFiles))
                     .replaceAll("{maxTotalMB}", String(maxTotal / 1048576));
@@ -490,23 +505,20 @@
                     return;
                 }
 
-                if (totalFiles.length > MAX_FILES) {
-                    throw new Error(
-                        getUploadMessage("maxFilesExceeded", {
-                            maxFiles: MAX_FILES
-                        })
+                if (added.length > maxFiles) {
+                    showAlertMessage(
+                        getMessage("maxFilesExceeded"),
+                        "error"
                     );
+                    return;
                 }
 
-                if (
-                    totalFiles.reduce((sum, file) => sum + file.size, 0) >
-                    MAX_TOTAL_SIZE
-                ) {
-                    throw new Error(
-                        getUploadMessage("totalSizeExceeded", {
-                            maxTotalMB: MAX_TOTAL_MB
-                        })
+                if (getAddedTotalSize() > maxTotal) {
+                    showAlertMessage(
+                        getMessage("totalSizeExceeded"),
+                        "error"
                     );
+                    return;
                 }
 
                 currentAction = "save";

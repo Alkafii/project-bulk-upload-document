@@ -72,7 +72,10 @@ export const UPLOAD_MESSAGES = {
         "Total ukuran seluruh file maksimal {maxTotalMB} MB.",
 
     noFileSelected:
-        "Pilih setidaknya satu dokumen untuk diunggah."
+        "Pilih setidaknya satu dokumen untuk diunggah.",
+
+    emptyDocumentName:
+        "Nama dokumen tidak boleh kosong."
 };
 
 export function getUploadMessage(key, values = {}) {

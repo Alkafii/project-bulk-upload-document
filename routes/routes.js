@@ -139,12 +139,16 @@ async function validateFileSignatures(files = []) {
 
 async function validateUploadBatch(files) {
     if (!files?.length) {
-        throw new Error("Pilih setidaknya satu dokumen.");
+        throw new Error(
+            getUploadMessage("noFileSelected")
+        );
     }
 
     if (files.length > MAX_FILES) {
         throw new Error(
-            `Maksimal ${MAX_FILES} dokumen dalam satu proses.`
+            getUploadMessage("maxFilesExceeded", {
+                maxFiles: MAX_FILES
+            })
         );
     }
 
@@ -155,7 +159,9 @@ async function validateUploadBatch(files) {
 
     if (total > MAX_TOTAL_SIZE) {
         throw new Error(
-            `Total ukuran dokumen maksimal ${MAX_TOTAL_MB} MB.`
+            getUploadMessage("totalSizeExceeded", {
+                maxTotalMB: MAX_TOTAL_MB
+            })
         );
     }
 
@@ -385,6 +391,13 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
 
     try {
       const files = req.files || [];
+
+      if (files.length === 0) {
+          throw new Error(
+              getUploadMessage("noFileSelected")
+          );
+      }
+
       await validateUploadBatch(files);
 
       const institution = text(req.body.institutionName, 256);
