@@ -78,10 +78,7 @@ export const UPLOAD_MESSAGES = {
         "Nama dokumen tidak boleh kosong.",
 
     invalidFileContent:
-        "Isi file tidak sesuai dengan format dokumen yang dipilih.",
-
-    invalidFileContent:
-        "Isi file tidak sesuai dengan format yang digunakan."
+        "Isi file tidak sesuai dengan format dokumen yang dipilih."
 };
 
 export function getUploadMessage(key, values = {}) {
