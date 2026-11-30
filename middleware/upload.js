@@ -8,7 +8,8 @@ import {
     MAX_FILES,
     ALLOWED_EXTENSIONS,
     ALLOWED_MIME_TYPES,
-    ALLOWED_FORMAT_LABEL
+    ALLOWED_FORMAT_LABEL,
+    getUploadMessage
 } from "../config/uploadConfig.js";
 
 const TEMP_UPLOAD_DIR = path.resolve(
@@ -45,7 +46,9 @@ function fileFilter(req, file, callback) {
 
     if (!validExtension || !validMimeType) {
         const error = new Error(
-            `Format file tidak didukung. Gunakan ${ALLOWED_FORMAT_LABEL}.`
+            getUploadMessage("unsupportedExtension", {
+                formats: ALLOWED_FORMAT_LABEL
+            })
         );
 
         error.status = 400;

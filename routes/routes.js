@@ -93,7 +93,9 @@ async function validateFileSignatures(files = []) {
         const buffer = await fs.readFile(file.path);
 
         if (buffer.length === 0) {
-            throw new Error(`File ${file.originalname} kosong.`);
+            throw new Error(
+                getUploadMessage("emptyFile")
+            );
         }
 
         let validSignature = false;
@@ -169,7 +171,11 @@ async function validateUploadBatch(files) {
         if (!ALLOWED_EXTENSIONS.includes(
             path.extname(file.originalname || "").toLowerCase()
         )) {
-            throw new Error("Ada file dengan format yang tidak didukung.");
+            throw new Error(
+                getUploadMessage("unsupportedExtension", {
+                    formats: ALLOWED_FORMAT_LABEL
+                })
+            );
         }
     }
 
@@ -392,12 +398,6 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
     try {
       const files = req.files || [];
 
-      if (files.length === 0) {
-          throw new Error(
-              getUploadMessage("noFileSelected")
-          );
-      }
-
       await validateUploadBatch(files);
 
       const institution = text(req.body.institutionName, 256);
@@ -415,10 +415,6 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
 
       if (!institution || !apiName) {
         throw new Error("Nama mitra (Partner Name) dan API Name wajib diisi.");
-      }
-
-      if (files.length === 0) {
-        throw new Error("Silakan pilih minimal 1 dokumen untuk diunggah.");
       }
 
       if (documentNames.length !== files.length) {

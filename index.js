@@ -4,7 +4,13 @@ import bodyParser from "body-parser";
 import multer from "multer";
 import { sessionMiddleware, flashMiddleware } from "./middleware/session.js";
 import documentRoutes from "./routes/routes.js";
-import { MAX_MB, MAX_FILES } from "./config/uploadConfig.js";
+
+import {
+    MAX_MB,
+    MAX_FILES,
+    getUploadMessage
+} from "./config/uploadConfig.js";
+
 import { randomBytes, timingSafeEqual } from "node:crypto";
 
 const app = express();
@@ -64,7 +70,9 @@ app.use((err, req, res, next) => {
         statusCode = 400;
 
         if (err.code === "LIMIT_FILE_SIZE") {
-            message = `Ukuran setiap file maksimal ${MAX_MB} MB.`;
+            message = getUploadMessage("fileTooLarge", {
+                maxMB: MAX_MB
+            });
         } else if (err.code === "LIMIT_FILE_COUNT") {
             message = `Maksimal ${MAX_FILES} file dalam satu kali upload.`;
         } else if (err.code === "LIMIT_UNEXPECTED_FILE") {

@@ -22,19 +22,7 @@
             <%- include('./partials/alerts.ejs') %>
         </div>
 
-        <form
-            id="uploadForm"
-            action="/upload"
-            method="POST"
-            enctype="multipart/form-data"
-            class="card shadow-sm border-0"
-            data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>'
-            data-max-file-size="<%= maxMB * 1024 * 1024 %>"
-            data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>"
-            data-max-files="<%= maxFiles %>"
-            data-allowed-format-label="<%= allowedFormatLabel %>"
-            data-upload-messages='<%= JSON.stringify(uploadMessages) %>'
-        >
+        <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" class="card shadow-sm border-0" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' data-max-file-size="<%= maxMB * 1024 * 1024 %>" data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>" data-max-files="<%= maxFiles %>" data-allowed-format-label="<%= allowedFormatLabel %>" data-upload-messages='<%= JSON.stringify(uploadMessages) %>' ></form>
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="card-body p-4 upload-card-body">
             <div class="form-group">
@@ -87,8 +75,10 @@
       const flashContainer = document.getElementById("flashContainer");
       const documentTemplate = document.getElementById("documentListItemTemplate");
 
-      const maxFile = Number("<%= maxMB %>") * 1024 * 1024, maxTotal = Number("<%= maxTotalMB %>") * 1024 * 1024;
-      const maxFiles = Number("<%= maxFiles %>");
+      const maxFile = Number(form.dataset.maxFileSize);
+      const maxTotal = Number(form.dataset.maxTotalSize);
+      const maxFiles = Number(form.dataset.maxFiles);
+      
       const allowed = JSON.parse(form.dataset.allowedExtensions);
 
       let selected = [], isUploading = false, currentModalPage = 1;

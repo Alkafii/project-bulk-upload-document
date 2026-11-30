@@ -21,18 +21,7 @@
 
                 <%- include('./partials/alerts.ejs') %>
 
-                <form
-                    id="editForm"
-                    action="/update_data?id=<%= integration.id %>"
-                    method="POST"
-                    enctype="multipart/form-data"
-                    data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>'
-                    data-max-file-size="<%= maxMB * 1024 * 1024 %>"
-                    data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>"
-                    data-max-files="<%= maxFiles %>"
-                    data-allowed-format-label="<%= allowedFormatLabel %>"
-                    data-upload-messages='<%= JSON.stringify(uploadMessages) %>'
-                >
+                <form id="editForm" action="/update_data?id=<%= integration.id %>" method="POST" enctype="multipart/form-data" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' data-max-file-size="<%= maxMB * 1024 * 1024 %>" data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>" data-max-files="<%= maxFiles %>" data-allowed-format-label="<%= allowedFormatLabel %>" data-upload-messages='<%= JSON.stringify(uploadMessages) %>' >
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-body p-4 upload-card-body">
@@ -130,7 +119,10 @@
             const originalInstitution = institutionInput.value.trim();
             const originalIntegration = integrationInput.value.trim();
 
-            const maxFile = Number('<%= maxMB * 1024 * 1024 %>'), maxTotal = Number('<%= maxTotalMB * 1024 * 1024 %>'), maxFiles = Number('<%= maxFiles %>');
+            const maxFile = Number(form.dataset.maxFileSize);
+            const maxTotal = Number(form.dataset.maxTotalSize);
+            const maxFiles = Number(form.dataset.maxFiles);
+            
             const allowed = JSON.parse(form.dataset.allowedExtensions);
             let added = [];
             let currentMainPage = 1;
