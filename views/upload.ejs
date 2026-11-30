@@ -22,7 +22,7 @@
             <%- include('./partials/alerts.ejs') %>
         </div>
 
-        <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" class="card shadow-sm border-0" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' data-max-file-size="<%= maxMB * 1024 * 1024 %>" data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>" data-max-files="<%= maxFiles %>" data-allowed-format-label="<%= allowedFormatLabel %>" data-upload-messages='<%= JSON.stringify(uploadMessages) %>' ></form>
+        <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" class="card shadow-sm border-0" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' data-max-file-size="<%= maxMB * 1024 * 1024 %>" data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>" data-max-files="<%= maxFiles %>" data-allowed-format-label="<%= allowedFormatLabel %>" data-upload-messages='<%= JSON.stringify(uploadMessages) %>' >
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="card-body p-4 upload-card-body">
             <div class="form-group">
@@ -98,36 +98,32 @@
               .replaceAll("{maxTotalMB}", String(maxTotal / 1048576));
       }
 
-    function triggerFlashError(message) {
-      window.scrollTo({
-          top: 0,
-          behavior: "smooth"
-      });
+      const alertMessage = document.getElementById("alertMessage");
+      const alertText = document.getElementById("alertText");
+      const closeAlert = document.getElementById("closeAlert");
 
-      const alert = document.createElement("div");
-      alert.className =
-          "alert alert-danger alert-dismissible fade show text-center shadow-sm w-100";
-      alert.setAttribute("role", "alert");
+      function triggerFlashError(message) {
+          alertText.textContent = String(message);
 
-      const strong = document.createElement("strong");
-      strong.textContent = String(message);
+          alertMessage.classList.remove(
+              "d-none",
+              "alert-success"
+          );
 
-      const closeButton = document.createElement("button");
-      closeButton.type = "button";
-      closeButton.className = "close";
-      closeButton.setAttribute("data-dismiss", "alert");
-      closeButton.setAttribute("aria-label", "Close");
+          alertMessage.classList.add("alert-danger");
 
-      const closeText = document.createElement("span");
-      closeText.setAttribute("aria-hidden", "true");
-      closeText.textContent = "×";
+          alertMessage.scrollIntoView({
+              behavior: "smooth",
+              block: "center"
+          });
+      }
 
-      closeButton.appendChild(closeText);
-      alert.appendChild(strong);
-      alert.appendChild(closeButton);
+      function hideAlertMessage() {
+          alertMessage.classList.add("d-none");
+          alertText.textContent = "";
+      }
 
-      flashContainer.replaceChildren(alert);
-  }
+      closeAlert.addEventListener("click", hideAlertMessage);
 
       const formatSize = (s) => s < 1048576
           ? (s / 1024).toFixed(1) + " KB"

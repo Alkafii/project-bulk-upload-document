@@ -407,12 +407,6 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
         text(name, 255),
       );
 
-      if (files.length === 0) {
-        throw new Error(
-            getUploadMessage("noFileSelected")
-        );
-      }
-
       if (!institution || !apiName) {
         throw new Error("Nama mitra (Partner Name) dan API Name wajib diisi.");
       }
@@ -1072,10 +1066,31 @@ router.post("/update_data",checkAuth,upload.fields([
 
       const newFiles = req.files?.newDocuments || [];
       const replacementFiles = req.files?.replacementFiles || [];
-      const totalFiles = [...newFiles, ...replacementFiles];
-      if (totalFiles.length > MAX_FILES) throw new Error(`Maksimal ${MAX_FILES} file dalam satu kali penyimpanan.`);
-      if (totalFiles.reduce((sum, f) => sum + f.size, 0) > MAX_TOTAL_SIZE) {
-        throw new Error(`Total ukuran file maksimal ${MAX_TOTAL_MB} MB.`);
+
+      const totalFiles = [
+          ...newFiles,
+          ...replacementFiles
+      ];
+
+      if (totalFiles.length > MAX_FILES) {
+          throw new Error(
+              getUploadMessage("maxFilesExceeded", {
+                  maxFiles: MAX_FILES
+              })
+          );
+      }
+
+      const totalFileSize = totalFiles.reduce(
+          (sum, file) => sum + file.size,
+          0
+      );
+
+      if (totalFileSize > MAX_TOTAL_SIZE) {
+          throw new Error(
+              getUploadMessage("totalSizeExceeded", {
+                  maxTotalMB: MAX_TOTAL_MB
+              })
+          );
       }
 
       await validateFileSignatures(totalFiles);
