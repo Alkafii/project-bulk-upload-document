@@ -22,7 +22,7 @@
             <%- include('./partials/alerts.ejs') %>
         </div>
 
-        <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" class="card shadow-sm border-0" >
+        <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" class="card shadow-sm border-0" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' ></form>
           <div class="card-body p-4 upload-card-body">
             <div class="form-group">
               <label for="institutionName">Partner Name <span class="text-danger">*</span></label>
@@ -75,7 +75,8 @@
       const documentTemplate = document.getElementById("documentListItemTemplate");
 
       const maxFile = Number("<%= maxMB %>") * 1024 * 1024, maxTotal = Number("<%= maxTotalMB %>") * 1024 * 1024;
-      const maxFiles = Number("<%= maxFiles %>"), allowed = ["pdf", "doc", "docx", "xls", "xlsx"];
+      const maxFiles = Number("<%= maxFiles %>");
+      const allowed = JSON.parse(form.dataset.allowedExtensions);
 
       let selected = [], isUploading = false, currentModalPage = 1;
       const itemsPerPage = 10;
@@ -139,11 +140,11 @@
         if (isUploading) return;
         for (const file of Array.from(files || [])) {
           const ext = file.name.split('.').pop().toLowerCase();
-          if (!allowed.includes(ext)) { triggerFlashError(`Format file tidak didukung! Gunakan ${allowed}`); continue; }
-          if (file.size === 0) { triggerFlashError(`File kosong: ${file.name}`); continue; }
-          if (file.size > maxFile) { triggerFlashError(`Batas maksimal ukuran per file adalah ${maxFile / 1048576} MB`); continue; }
-          if (selected.length >= maxFiles) { triggerFlashError(`Maksimal ${maxFiles} file.`); break; }
-          if (getTotalSize() + file.size > maxTotal) { triggerFlashError("Total ukuran seluruh file melebihi batas."); break; }
+          if (!allowed.includes(ext)) { triggerFlashError(`Format file tidak didukung! Gunakan ${allowed}!.`); continue; }
+          if (file.size === 0) { triggerFlashError(`File '${file.name}' tidak boleh kosong!.`); continue; }
+          if (file.size > maxFile) { triggerFlashError(`Batas maksimal ukuran per file adalah ${maxFile / 1048576} MB!.`); continue; }
+          if (selected.length >= maxFiles) { triggerFlashError(`Maksimal ${maxFiles} file!.`); break; }
+          if (getTotalSize() + file.size > maxTotal) { triggerFlashError("Total ukuran seluruh file melebihi batas!."); break; }
 
           selected.push({ file, name: file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() });
         }

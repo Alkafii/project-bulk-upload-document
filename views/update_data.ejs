@@ -119,7 +119,7 @@
             const originalIntegration = integrationInput.value.trim();
 
             const maxFile = Number('<%= maxMB * 1024 * 1024 %>'), maxTotal = Number('<%= maxTotalMB * 1024 * 1024 %>'), maxFiles = Number('<%= maxFiles %>');
-            const allowed = ['pdf', 'doc', 'docx', 'xls', 'xlsx'];
+            const allowed = ['pdf', 'doc', 'docx', 'xls', 'xlsx', "csv"];
             let added = [];
             let currentMainPage = 1;
             let currentReviewPage = 1;

@@ -1,28 +1,28 @@
 import multer from "multer";
 import path from "node:path";
+
 import {
   MAX_FILE_SIZE,
   MAX_FILES,
-  ALLOWED_EXTENSIONS
+  ALLOWED_EXTENSIONS,
+  ALLOWED_MIME_TYPES,
+  ALLOWED_FORMAT_LABEL
 } from "../config/uploadConfig.js";
-
-const allowedMimeTypes = new Set([
-  "application/pdf",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "application/vnd.ms-excel",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-]);
 
 const storage = multer.memoryStorage();
 
 function fileFilter(req, file, cb) {
   const ext = path.extname(file.originalname || "").toLowerCase();
 
-  if (!ALLOWED_EXTENSIONS.includes(ext) || !allowedMimeTypes.has(file.mimetype)) {
-    return cb(new Error(
-      "Format file tidak didukung. Gunakan PDF, DOC, DOCX, XLS, atau XLSX."
-    ));
+  const isAllowedExtension = ALLOWED_EXTENSIONS.includes(ext);
+  const isAllowedMimeType = ALLOWED_MIME_TYPES.has(file.mimetype);
+
+  if (!isAllowedExtension || !isAllowedMimeType) {
+    return cb(
+      new Error(
+        `Format file tidak didukung. Gunakan ${ALLOWED_FORMAT_LABEL}.`
+      )
+    );
   }
 
   cb(null, true);

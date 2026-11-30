@@ -11,7 +11,9 @@ import {
   MAX_FILES,
   MAX_TOTAL_SIZE,
   MAX_TOTAL_MB,
-  ALLOWED_EXTENSIONS
+  ALLOWED_EXTENSIONS,
+  ALLOWED_ACCEPT,
+  ALLOWED_FORMAT_LABEL
 } from "../config/uploadConfig.js";
 
 const router = express.Router();
@@ -247,7 +249,11 @@ router.get("/upload", checkAuth, (req, res) => {
         maxFiles: MAX_FILES,
         maxTotalMB: MAX_TOTAL_MB,
         successMessage: req.flash("success")[0] || "",
-        errorMessage: req.flash("error")[0] || ""
+        errorMessage: req.flash("error")[0] || "",
+
+        allowedExtensions: ALLOWED_EXTENSIONS,
+        allowedAccept: ALLOWED_ACCEPT,
+        allowedFormatLabel: ALLOWED_FORMAT_LABEL
     });
 });
 
@@ -872,7 +878,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
                                 <div class="w-100">
                                   <label class="small font-weight-bold mb-2 text-dark"> Replace (optional) </label>
                                   <div class="custom-file w-100">
-                                    <input type="file" class="custom-file-input replacement-file" id="replace_${doc.id}" name="replacementFiles" data-id="${doc.id}" accept=".pdf,.doc,.docx,.xls,.xlsx" >
+                                    <input type="file" class="custom-file-input replacement-file" id="replace_${doc.id}" name="replacementFiles" data-id="${doc.id}" accept="${ALLOWED_ACCEPT}" >
                                     <label class="custom-file-label small text-muted" for="replace_${doc.id}" style="border-color: #ced4da; background-color: #fff;" >
                                       Choose file or drag here...
                                     </label>
