@@ -121,8 +121,11 @@
                 $selectedList.empty();
 
                 $checkedBoxes.each(function() {
-                    const name = $(this).data('name');
-                    $selectedList.append(`<li>${name}</li>`);
+                    const name = $(this).data("name");
+
+                    $("<li>")
+                        .text(name)
+                        .appendTo($selectedList);
                 });
 
                 const selectedIds = $checkedBoxes.map(function() {
