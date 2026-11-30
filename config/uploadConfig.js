@@ -79,6 +79,9 @@ export const UPLOAD_MESSAGES = {
 
     invalidFileContent:
         "Isi file tidak sesuai dengan format dokumen yang dipilih.",
+
+    invalidFileContent:
+        "Isi file tidak sesuai dengan format yang digunakan."
 };
 
 export function getUploadMessage(key, values = {}) {

@@ -132,9 +132,9 @@ async function validateFileSignatures(files = []) {
         }
 
         if (!validSignature) {
-          throw new Error(
-              getUploadMessage("invalidFileContent")
-          );
+            throw new Error(
+                getUploadMessage("invalidFileContent")
+            );
         }
     }
 }
@@ -418,11 +418,9 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
       }
 
       for (const docName of documentNames) {
-        if (!docName) {
-            throw new Error(
-                getUploadMessage("emptyDocumentName")
-            );
-        }
+          if (!docName) {
+              throw new Error(getUploadMessage("emptyDocumentName"));
+          }
       }
 
       await fs.mkdir(folderPath, {
@@ -1153,9 +1151,7 @@ router.post("/update_data",checkAuth,upload.fields([
 
       for (const name of newNames) {
           if (!name) {
-              throw new Error(
-                  getUploadMessage("emptyDocumentName")
-              );
+              throw new Error(getUploadMessage("emptyDocumentName"));
           }
       }
 
