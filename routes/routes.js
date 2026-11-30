@@ -130,7 +130,7 @@ async function validateFileSignatures(files = []) {
                 validSignature = false;
             }
         }
-
+        
         if (!validSignature) {
             throw new Error(
                 getUploadMessage("invalidFileContent")
@@ -295,7 +295,7 @@ router.get("/", checkAuth, async (req, res) => {
                     );
                 }
 
-                tableRows += `<tr class="align-middle">
+                tableRows += `<tr class="align-middle" data-search="${escapeHTML([ item.name, item.api_name, item.va_type || "", createdAt, updatedAt ].join(" "))}">
                                   <td class="pl-4 align-middle" style="width: 90px;">
                                       <div class="d-flex align-items-center justify-content-start">
                                           <div style="width: 32px;" class="text-left d-flex align-items-center">

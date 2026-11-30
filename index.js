@@ -41,7 +41,6 @@ app.use(express.json({
 
 app.use(sessionMiddleware);
 
-// CSRF protection
 app.use((req, res, next) => {
     if (!req.session.csrfToken) {
         req.session.csrfToken = randomBytes(32).toString("hex");
@@ -89,7 +88,6 @@ app.use(flashMiddleware);
 
 app.use(documentRoutes);
 
-// Global error handler
 app.use((err, req, res, next) => {
     console.error("Application error:", err);
 
@@ -139,7 +137,6 @@ app.use((err, req, res, next) => {
         return next(err);
     }
 
-    // AJAX request
     if (req.get("X-Requested-With") === "XMLHttpRequest") {
         return res.status(statusCode).json({
             success: false,
@@ -147,7 +144,6 @@ app.use((err, req, res, next) => {
         });
     }
 
-    // Normal browser request
     if (req.flash) {
         req.flash("error", message);
     }
