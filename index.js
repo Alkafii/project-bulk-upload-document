@@ -5,6 +5,7 @@ import multer from "multer";
 import { sessionMiddleware, flashMiddleware } from "./middleware/session.js";
 import documentRoutes from "./routes/routes.js";
 import { MAX_MB, MAX_FILES } from "./config/uploadConfig.js";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
@@ -14,6 +15,45 @@ app.use(express.static("public"));
 app.use(bodyParser.urlencoded({ extended: true, limit: "2mb" }));
 app.use(express.json({ limit: "2mb" }));
 app.use(sessionMiddleware);
+
+app.use((req, res, next) => {
+    // Buat token CSRF untuk session pengguna.
+    if (!req.session.csrfToken) {
+        req.session.csrfToken = randomBytes(32).toString("hex");
+    }
+
+    // Kirim token ke seluruh halaman EJS.
+    res.locals.csrfToken = req.session.csrfToken;
+
+    // GET dan HEAD tidak mengubah data.
+    if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") {
+        return next();
+    }
+
+    const submittedToken =
+        req.get("X-CSRF-Token") ||
+        req.body?._csrf;
+
+    if (
+        typeof submittedToken !== "string" ||
+        typeof req.session.csrfToken !== "string"
+    ) {
+        return res.status(403).send("Permintaan tidak valid. Silakan muat ulang halaman.");
+    }
+
+    const submittedBuffer = Buffer.from(submittedToken);
+    const sessionBuffer = Buffer.from(req.session.csrfToken);
+
+    if (
+        submittedBuffer.length !== sessionBuffer.length ||
+        !timingSafeEqual(submittedBuffer, sessionBuffer)
+    ) {
+        return res.status(403).send("Token keamanan tidak valid. Silakan muat ulang halaman.");
+    }
+
+    next();
+});
+
 app.use(flashMiddleware);
 app.use(documentRoutes);
 

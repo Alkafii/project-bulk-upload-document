@@ -23,6 +23,7 @@
         </div>
 
         <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" class="card shadow-sm border-0" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' >
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="card-body p-4 upload-card-body">
             <div class="form-group">
               <label for="institutionName">Partner Name <span class="text-danger">*</span></label>
@@ -281,7 +282,8 @@
                 method: "POST",
                 body: formData,
                 headers: {
-                    "X-Requested-With": "XMLHttpRequest"
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-CSRF-Token": formData.get("_csrf")
                 }
             });
 

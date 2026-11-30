@@ -4,6 +4,7 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import * as archiver from "archiver";
 import bcrypt from "bcrypt";
+import rateLimit from "express-rate-limit";
 import { randomUUID } from "node:crypto";
 import upload from "../middleware/upload.js";
 import {
@@ -17,6 +18,15 @@ import {
 } from "../config/uploadConfig.js";
 
 const router = express.Router();
+
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: "Terlalu banyak percobaan login. Silakan coba kembali setelah 15 menit."
+});
+
 const STORAGE_ROOT = path.resolve(process.cwd(), "data", "uploaded_file");
 
 function checkAuth(req, res, next) {
@@ -67,18 +77,95 @@ async function cleanupTemporaryFiles(files = []) {
     }
 }
 
-function validateUploadBatch(files) {
-  if (!files?.length) throw new Error("Pilih setidaknya satu dokumen.");
-  if (files.length > MAX_FILES) throw new Error(`Maksimal ${MAX_FILES} dokumen dalam satu proses.`);
-  const total = files.reduce((sum, file) => sum + file.size, 0);
-  if (total > MAX_TOTAL_SIZE) throw new Error(`Total ukuran dokumen maksimal ${MAX_TOTAL_MB} MB.`);
-  for (const file of files) {
-    if (!ALLOWED_EXTENSIONS.includes(
-    path.extname(file.originalname || "").toLowerCase()
-    )) {
-        throw new Error("Ada file dengan format yang tidak didukung.");
+async function validateFileSignatures(files = []) {
+    const oleSignature = Buffer.from([
+        0xD0, 0xCF, 0x11, 0xE0,
+        0xA1, 0xB1, 0x1A, 0xE1
+    ]);
+
+    for (const file of files) {
+        const extension = path.extname(
+            file.originalname || ""
+        ).toLowerCase();
+
+        const buffer = await fs.readFile(file.path);
+
+        if (buffer.length === 0) {
+            throw new Error(`File ${file.originalname} kosong.`);
+        }
+
+        let validSignature = false;
+
+        if (extension === ".pdf") {
+            validSignature = buffer.subarray(0, 5).equals(
+                Buffer.from("%PDF-")
+            );
+        } else if (extension === ".doc" || extension === ".xls") {
+            validSignature = buffer.subarray(0, 8).equals(
+                oleSignature
+            );
+        } else if (extension === ".docx" || extension === ".xlsx") {
+            const signature = buffer.subarray(0, 4);
+
+            validSignature =
+                signature.equals(Buffer.from([0x50, 0x4B, 0x03, 0x04])) ||
+                signature.equals(Buffer.from([0x50, 0x4B, 0x05, 0x06])) ||
+                signature.equals(Buffer.from([0x50, 0x4B, 0x07, 0x08]));
+        } else if (extension === ".csv") {
+            try {
+                if (buffer.includes(0x00)) {
+                    throw new Error("File bukan CSV teks.");
+                }
+
+                new TextDecoder("utf-8", {
+                    fatal: true
+                }).decode(buffer);
+
+                validSignature = true;
+            } catch {
+                validSignature = false;
+            }
+        }
+
+        if (!validSignature) {
+            throw new Error(
+                `Isi file ${file.originalname} tidak sesuai dengan format ${extension}.`
+            );
+        }
     }
-  }
+}
+
+async function validateUploadBatch(files) {
+    if (!files?.length) {
+        throw new Error("Pilih setidaknya satu dokumen.");
+    }
+
+    if (files.length > MAX_FILES) {
+        throw new Error(
+            `Maksimal ${MAX_FILES} dokumen dalam satu proses.`
+        );
+    }
+
+    const total = files.reduce(
+        (sum, file) => sum + file.size,
+        0
+    );
+
+    if (total > MAX_TOTAL_SIZE) {
+        throw new Error(
+            `Total ukuran dokumen maksimal ${MAX_TOTAL_MB} MB.`
+        );
+    }
+
+    for (const file of files) {
+        if (!ALLOWED_EXTENSIONS.includes(
+            path.extname(file.originalname || "").toLowerCase()
+        )) {
+            throw new Error("Ada file dengan format yang tidak didukung.");
+        }
+    }
+
+    await validateFileSignatures(files);
 }
 
 async function writeUploadedFile(file, folderPath) {
@@ -294,7 +381,7 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
 
     try {
       const files = req.files || [];
-      validateUploadBatch(files);
+      await validateUploadBatch(files);
 
       const institution = text(req.body.institutionName, 256);
       const apiName = text(req.body.integrationType, 128);
@@ -970,6 +1057,8 @@ router.post("/update_data",checkAuth,upload.fields([
         throw new Error(`Total ukuran file maksimal ${MAX_TOTAL_MB} MB.`);
       }
 
+      await validateFileSignatures(totalFiles);
+
       const institution = text(req.body.institutionName, 256);
       const apiName = text(req.body.integrationType, 128);
       if (!institution || !apiName) throw new Error("Nama mitra dan API Name wajib diisi.");
@@ -1411,7 +1500,7 @@ router.get("/login", isAlreadyLoggedIn, (req, res) => {
   res.render("login.ejs", { errorMessage: req.flash("error")[0] || "" });
 });
 
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
   try {
     const username = text(req.body.username, 150);
     const password = typeof req.body.password === "string" ? req.body.password : "";

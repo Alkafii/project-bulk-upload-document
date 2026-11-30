@@ -38,6 +38,7 @@
             <% } %>
             
             <form action="/login" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <div class="form-group">
                     <label for="exampleFormControlInput">Username</label>
                     <input type="text" name="username" class="form-control" id="exampleFormControlInput" placeholder="you@example.com" required>
