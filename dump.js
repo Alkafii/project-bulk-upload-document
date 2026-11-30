@@ -1,90 +1,23 @@
-<div class="modal-footer">
-    <button
-        type="button"
-        class="btn btn-light font-weight-bold text-secondary"
-        data-dismiss="modal"
-    >
-        Cancel
-    </button>
-
-    <form id="deleteForm" action="/delete" method="POST">
-        <input
-            type="hidden"
-            id="selectedIdsInput"
-            name="id"
-        >
-
-        <button
-            type="submit"
-            id="<%= confirmId %>"
-            class="btn btn-danger font-weight-bold"
-        >
-            <%= confirmLabel %>
-        </button>
-    </form>
-</div>
-
-
-
-
-
-
-
-const selectedIdsInput = $('#selectedIdsInput');
-
-$btnBulkDelete.on('click', function(e) {
-    e.preventDefault();
-
-    const $checkedBoxes = $('.form-check-input.check:checked');
-
-    $selectedList.empty();
-
-    $checkedBoxes.each(function() {
-        const name = $(this).data('name');
-        $selectedList.append(`<li>${name}</li>`);
-    });
-
-    const selectedIds = $checkedBoxes.map(function() {
-        return $(this).val();
-    }).get().join(',');
-
-    if (selectedIds) {
-        selectedIdsInput.val(selectedIds);
-        $('#deleteModal').modal('show');
-    }
-});
-
-
-
-
-
-
-
-
-
-const idQuery = req.body.id;
-
-
-
-
-
-
-
-
-<form action="/logout" method="POST">
-    <button
-        type="submit"
-        class="sidebar-link sidebar-logout border-0 bg-transparent w-100 text-left"
-    >
-        <span>Sign Out</span>
-    </button>
-</form>
-
-
-
-
-
-
-
-
-
+Server berjalan di http://localhost:3000
+POST /upload error: error: null value in column "id" of relation "upload_document" violates not-null constraint
+    at D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\node_modules\pg\lib\client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///D:/17.%20Belajar%20Programming/Latihan%20Programming/Project%20Bulk%20Upload%20FIle/routes/routes.js:305:33 {
+  length: 368,
+  severity: 'ERROR',
+  code: '23502',
+  detail: 'Failing row contains (null, Pemda Saudi Arabia, QRIS MPM SNAP, integration-dd28f786-863e-456e-bd27-e04c6a044ac9, 2026-11-30 10:14:59.384307, 2026-11-30 10:14:59.384307, null, 8).',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: 'public',
+  table: 'upload_document',
+  column: 'id',
+  dataType: undefined,
+  constraint: undefined,
+  file: 'execMain.c',
+  line: '2219',
+  routine: 'ReportNotNullViolationError'
+}
