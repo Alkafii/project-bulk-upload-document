@@ -70,8 +70,8 @@ app.use((err, req, res, next) => {
         statusCode = 400;
 
         if (err.code === "LIMIT_FILE_SIZE") {
-            message = getUploadMessage("fileTooLarge", {
-                maxMB: MAX_MB
+            message = getUploadMessage("maxFilesExceeded", {
+                maxFiles: MAX_FILES
             });
         } else if (err.code === "LIMIT_FILE_COUNT") {
             message = `Maksimal ${MAX_FILES} file dalam satu kali upload.`;
