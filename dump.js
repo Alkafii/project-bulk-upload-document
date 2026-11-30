@@ -1,107 +1,72 @@
+npm install express-rate-limit
 
-import multer from "multer";
-import path from "node:path";
-import os from "node:os";
-import fs from "node:fs";
-import { randomUUID } from "node:crypto";
 
-import {
-    MAX_FILE_SIZE,
-    MAX_FILES,
-    ALLOWED_EXTENSIONS,
-    ALLOWED_MIME_TYPES,
-    ALLOWED_FORMAT_LABEL
-} from "../config/uploadConfig.js";
 
-const TEMP_UPLOAD_DIR = path.join(
-    os.tmpdir(),
-    "project-bulk-upload-document"
-);
 
-// Pastikan folder temporary tersedia.
-fs.mkdirSync(TEMP_UPLOAD_DIR, {
-    recursive: true
-});
+import { randomBytes, timingSafeEqual } from "node:crypto";
 
-const storage = multer.diskStorage({
-    destination: (req, file, callback) => {
-        callback(null, TEMP_UPLOAD_DIR);
-    },
 
-    filename: (req, file, callback) => {
-        const extension = path
-            .extname(file.originalname || "")
-            .toLowerCase();
 
-        callback(null, `${randomUUID()}${extension}`);
-    }
-});
 
-function fileFilter(req, file, callback) {
-    const extension = path
-        .extname(file.originalname || "")
-        .toLowerCase();
 
-    const validExtension = ALLOWED_EXTENSIONS.includes(extension);
-    const validMimeType = ALLOWED_MIME_TYPES.has(file.mimetype);
 
-    if (!validExtension || !validMimeType) {
-        const error = new Error(
-            `Format file tidak didukung. Gunakan ${ALLOWED_FORMAT_LABEL}.`
-        );
 
-        error.status = 400;
-        return callback(error);
+
+app.use((req, res, next) => {
+    // Buat token CSRF untuk session pengguna.
+    if (!req.session.csrfToken) {
+        req.session.csrfToken = randomBytes(32).toString("hex");
     }
 
-    return callback(null, true);
-}
+    // Kirim token ke seluruh halaman EJS.
+    res.locals.csrfToken = req.session.csrfToken;
 
-const upload = multer({
-    storage,
-    fileFilter,
-    limits: {
-        fileSize: MAX_FILE_SIZE,
-        files: MAX_FILES,
-        fields: 100,
-        parts: MAX_FILES + 120
+    // GET dan HEAD tidak mengubah data.
+    if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") {
+        return next();
     }
+
+    const submittedToken =
+        req.get("X-CSRF-Token") ||
+        req.body?._csrf;
+
+    if (
+        typeof submittedToken !== "string" ||
+        typeof req.session.csrfToken !== "string"
+    ) {
+        return res.status(403).send("Permintaan tidak valid. Silakan muat ulang halaman.");
+    }
+
+    const submittedBuffer = Buffer.from(submittedToken);
+    const sessionBuffer = Buffer.from(req.session.csrfToken);
+
+    if (
+        submittedBuffer.length !== sessionBuffer.length ||
+        !timingSafeEqual(submittedBuffer, sessionBuffer)
+    ) {
+        return res.status(403).send("Token keamanan tidak valid. Silakan muat ulang halaman.");
+    }
+
+    next();
 });
 
-export {
-    TEMP_UPLOAD_DIR
-};
-
-export default upload;
 
 
 
+
+
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
 
 
 
 
 
-async function writeUploadedFile(file, folderPath) {
-    const originalName = safeOriginalName(file.originalname);
-    const extension = path.extname(originalName).toLowerCase();
 
-    const storedFilename = `${randomUUID()}${extension}`;
 
-    const destinationPath = path.join(
-        folderPath,
-        storedFilename
-    );
-
-    await fs.rename(file.path, destinationPath);
-
-    return {
-        document_name: "",
-        original_filename: originalName,
-        stored_filename: storedFilename,
-        mime_type: file.mimetype,
-        file_size: file.size
-    };
+headers: {
+    "X-Requested-With": "XMLHttpRequest",
+    "X-CSRF-Token": formData.get("_csrf")
 }
 
 
@@ -110,37 +75,131 @@ async function writeUploadedFile(file, folderPath) {
 
 
 
-async function cleanupTemporaryFiles(files = []) {
+headers: {
+    "X-Requested-With": "XMLHttpRequest",
+    "X-CSRF-Token": data.get("_csrf")
+}
+
+
+
+
+
+import rateLimit from "express-rate-limit";
+
+
+
+
+
+
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: "Terlalu banyak percobaan login. Silakan coba kembali setelah 15 menit."
+});
+
+
+
+
+
+router.post("/login", loginLimiter, async (req, res) => {
+
+
+
+
+
+
+
+async function validateFileSignatures(files = []) {
+    const oleSignature = Buffer.from([
+        0xD0, 0xCF, 0x11, 0xE0,
+        0xA1, 0xB1, 0x1A, 0xE1
+    ]);
+
     for (const file of files) {
-        if (!file?.path) continue;
+        const extension = path.extname(
+            file.originalname || ""
+        ).toLowerCase();
 
-        try {
-            await fs.unlink(file.path);
-        } catch (error) {
-            if (error.code !== "ENOENT") {
-                console.error(
-                    "Gagal membersihkan file sementara:",
-                    error
-                );
+        const buffer = await fs.readFile(file.path);
+
+        if (buffer.length === 0) {
+            throw new Error(`File ${file.originalname} kosong.`);
+        }
+
+        let validSignature = false;
+
+        if (extension === ".pdf") {
+            validSignature = buffer.subarray(0, 5).equals(
+                Buffer.from("%PDF-")
+            );
+        } else if (extension === ".doc" || extension === ".xls") {
+            validSignature = buffer.subarray(0, 8).equals(
+                oleSignature
+            );
+        } else if (extension === ".docx" || extension === ".xlsx") {
+            const signature = buffer.subarray(0, 4);
+
+            validSignature =
+                signature.equals(Buffer.from([0x50, 0x4B, 0x03, 0x04])) ||
+                signature.equals(Buffer.from([0x50, 0x4B, 0x05, 0x06])) ||
+                signature.equals(Buffer.from([0x50, 0x4B, 0x07, 0x08]));
+        } else if (extension === ".csv") {
+            try {
+                if (buffer.includes(0x00)) {
+                    throw new Error("File bukan CSV teks.");
+                }
+
+                new TextDecoder("utf-8", {
+                    fatal: true
+                }).decode(buffer);
+
+                validSignature = true;
+            } catch {
+                validSignature = false;
             }
+        }
+
+        if (!validSignature) {
+            throw new Error(
+                `Isi file ${file.originalname} tidak sesuai dengan format ${extension}.`
+            );
         }
     }
 }
 
-
-
-
-
-
-
-
-
-finally {
-    await cleanupTemporaryFiles(req.files || []);
-
-    if (client) {
-        client.release();
+async function validateUploadBatch(files) {
+    if (!files?.length) {
+        throw new Error("Pilih setidaknya satu dokumen.");
     }
+
+    if (files.length > MAX_FILES) {
+        throw new Error(
+            `Maksimal ${MAX_FILES} dokumen dalam satu proses.`
+        );
+    }
+
+    const total = files.reduce(
+        (sum, file) => sum + file.size,
+        0
+    );
+
+    if (total > MAX_TOTAL_SIZE) {
+        throw new Error(
+            `Total ukuran dokumen maksimal ${MAX_TOTAL_MB} MB.`
+        );
+    }
+
+    for (const file of files) {
+        if (!ALLOWED_EXTENSIONS.includes(
+            path.extname(file.originalname || "").toLowerCase()
+        )) {
+            throw new Error("Ada file dengan format yang tidak didukung.");
+        }
+    }
+
+    await validateFileSignatures(files);
 }
 
 
@@ -148,53 +207,20 @@ finally {
 
 
 
-finally {
-    await cleanupTemporaryFiles([
-        ...(req.files?.newDocuments || []),
-        ...(req.files?.replacementFiles || [])
-    ]);
 
-    client?.release();
-}
+await validateUploadBatch(files);
 
 
 
 
 
 
-
-
-
-const TEMP_UPLOAD_DIR = path.resolve(
-    process.cwd(),
-    "data",
-    ".upload_tmp"
-);
+await validateFileSignatures(totalFiles);
 
 
 
 
 
-
-
-
-
-data/.upload_tmp/
-
-
-
-
-
-
-if (i !== docs.rows.length - 1) {
-    rowClass = "border-bottom pb-3 mb-3";
-}
-
-
-
-
-
-console.error("POST /delete_file error:", err);
 
 
 
