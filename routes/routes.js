@@ -245,11 +245,12 @@ router.get("/", checkAuth, async (req, res) => {
 
 router.get("/upload", checkAuth, (req, res) => {
     res.render("upload.ejs", {
+        successMessage: req.flash("success")[0] || "",
+        errorMessage: req.flash("error")[0] || "",
+
         maxMB: MAX_MB,
         maxFiles: MAX_FILES,
         maxTotalMB: MAX_TOTAL_MB,
-        successMessage: req.flash("success")[0] || "",
-        errorMessage: req.flash("error")[0] || "",
 
         allowedExtensions: ALLOWED_EXTENSIONS,
         allowedAccept: ALLOWED_ACCEPT,
@@ -899,9 +900,14 @@ router.get("/update_data", checkAuth, async (req, res) => {
         documentsHTML,
         successMessage,
         errorMessage,
+
         maxMB: MAX_MB,
         maxFiles: MAX_FILES,
-        maxTotalMB: MAX_TOTAL_MB
+        maxTotalMB: MAX_TOTAL_MB,
+
+        allowedExtensions: ALLOWED_EXTENSIONS,
+        allowedAccept: ALLOWED_ACCEPT,
+        allowedFormatLabel: ALLOWED_FORMAT_LABEL
     });
   } catch (err) {
     console.error("GET /update_data error:", err);
