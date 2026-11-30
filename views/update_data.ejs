@@ -210,14 +210,47 @@
             function addFiles(files) {
                 for (const file of Array.from(files || [])) {
                     const ext = file.name.split('.').pop().toLowerCase();
-                    if (!allowed.includes(ext)) { alert('Format file tidak didukung: ' + file.name); continue; }
-                    if (file.size > maxFile) { alert('Ukuran file terlalu besar: ' + file.name); continue; }
-                    if (added.length >= maxFiles) { alert('Maksimal ' + maxFiles + ' file.'); break; }
-                    if (getAddedTotalSize() + file.size > maxTotal) { alert('Total ukuran file melebihi batas.'); break; }
 
-                    added.push({ file, name: nameOf(file) });
+                    if (!allowed.includes(ext)) {
+                        showAlertMessage(
+                            'Format file tidak didukung: ' + file.name,
+                            'error'
+                        );
+                        continue;
+                    }
+
+                    if (file.size > maxFile) {
+                        showAlertMessage(
+                            'Ukuran file terlalu besar: ' + file.name,
+                            'error'
+                        );
+                        continue;
+                    }
+
+                    if (added.length >= maxFiles) {
+                        showAlertMessage(
+                            'Maksimal ' + maxFiles + ' file.',
+                            'error'
+                        );
+                        break;
+                    }
+
+                    if (getAddedTotalSize() + file.size > maxTotal) {
+                        showAlertMessage(
+                            'Total ukuran file melebihi batas.',
+                            'error'
+                        );
+                        break;
+                    }
+
+                    added.push({
+                        file,
+                        name: nameOf(file)
+                    });
                 }
-                input.value = ''; render();
+
+                input.value = '';
+                render();
             }
 
             drop.addEventListener('click', () => input.click());
@@ -383,7 +416,10 @@
                 }
 
                 if (replacements.length > maxFiles) {
-                    alert("Maksimal " + maxFiles + " file pengganti.");
+                    showAlertMessage(
+                        "Maksimal " + maxFiles + " file pengganti.",
+                        "error"
+                    );
                     return;
                 }
 
@@ -395,14 +431,20 @@
                 );
 
                 if (replacementSize > maxTotal) {
-                    alert("Total ukuran file pengganti melebihi batas.");
+                    showAlertMessage(
+                        "Total ukuran file pengganti melebihi batas.",
+                        "error"
+                    );
                     return;
                 }
 
                 if (replacements.some(function(fileInput) {
                     return fileInput.files[0].size > maxFile;
                 })) {
-                    alert("Ukuran salah satu file pengganti melebihi batas.");
+                    showAlertMessage(
+                        "Ukuran salah satu file pengganti melebihi batas.",
+                        "error"
+                    );
                     return;
                 }
 
@@ -450,17 +492,26 @@
                 if (added.some(function(item) {
                     return !item.name.trim();
                 })) {
-                    alert("Nama dokumen baru tidak boleh kosong.");
+                    showAlertMessage(
+                        "Nama dokumen baru tidak boleh kosong.",
+                        "error"
+                    );
                     return;
                 }
 
                 if (added.length > maxFiles) {
-                    alert("Maksimal " + maxFiles + " dokumen baru.");
+                    showAlertMessage(
+                        "Maksimal " + maxFiles + " dokumen baru.",
+                        "error"
+                    );
                     return;
                 }
 
                 if (getAddedTotalSize() > maxTotal) {
-                    alert("Total ukuran dokumen baru melebihi batas.");
+                    showAlertMessage(
+                        "Total ukuran dokumen baru melebihi batas.",
+                        "error"
+                    );
                     return;
                 }
 
