@@ -132,9 +132,9 @@ async function validateFileSignatures(files = []) {
         }
 
         if (!validSignature) {
-            throw new Error(
-                `Isi file ${file.originalname} tidak sesuai dengan format ${extension}.`
-            );
+          throw new Error(
+              getUploadMessage("invalidFileContent")
+          );
         }
     }
 }
@@ -419,7 +419,9 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
 
       for (const docName of documentNames) {
         if (!docName) {
-          throw new Error("Nama dokumen tidak boleh kosong.");
+            throw new Error(
+                getUploadMessage("emptyDocumentName")
+            );
         }
       }
 
@@ -1150,9 +1152,11 @@ router.post("/update_data",checkAuth,upload.fields([
       }
 
       for (const name of newNames) {
-        if (!name) {
-          throw new Error("Nama dokumen baru tidak boleh kosong.");
-        }
+          if (!name) {
+              throw new Error(
+                  getUploadMessage("emptyDocumentName")
+              );
+          }
       }
 
       folderPath = path.join(STORAGE_ROOT, integration.folder_name);
