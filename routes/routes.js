@@ -1085,7 +1085,7 @@ router.post("/update_data",checkAuth,upload.fields([
 );
 
 
-router.get("/delete_file", checkAuth, async (req, res) => {
+router.post("/delete_file", checkAuth, async (req, res) => {
   try {
     const id = Number(req.query.id);
     const docId = Number(req.query.documentId);
@@ -1162,7 +1162,7 @@ router.get("/delete_file", checkAuth, async (req, res) => {
 });
 
 
-router.get("/delete", checkAuth, async (req, res) => {
+router.post("/delete", checkAuth, async (req, res) => {
   try {
     const idQuery = req.query.id;
     if (!idQuery) return res.status(400).send("ID tidak valid.");
@@ -1250,7 +1250,7 @@ router.post("/login", async (req, res) => {
   }
 });
 
-router.get("/logout", (req, res) => {
+router.post("/logout", (req, res) => {
   req.session.destroy(err => {
     if (err) return res.status(500).send("Gagal logout.");
     res.clearCookie("connect.sid");

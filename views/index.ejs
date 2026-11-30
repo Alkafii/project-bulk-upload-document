@@ -124,7 +124,7 @@
 
                 const selectedIds = $checkedBoxes.map(function() {
                     return $(this).val();
-                }).get().join(',');
+                }).post().join(',');
 
                 if (selectedIds) {
                     $confirmDeleteBtn.attr('href', `/delete?id=${selectedIds}`);
