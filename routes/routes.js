@@ -110,11 +110,15 @@ function escapeHTML(value) {
   });
 }
 
-async function getIntegration(id) {
+async function getIntegration(id, req) {
   const result = await db.query(
-    "SELECT * FROM upload_document WHERE id = $1",
-    [id]
+    `SELECT *
+     FROM upload_document
+     WHERE id = $1
+       AND ($2 = 'admin' OR user_id = $3)`,
+    [id, req.session.role, req.session.userId]
   );
+
   return result.rows[0] || null;
 }
 
@@ -125,7 +129,7 @@ function flashError(req, res, message, url) {
 
 router.get("/", checkAuth, async (req, res) => {
     try {
-        const result = await db.query(` SELECT i.*, COUNT(d.id)::int AS uploaded_count, COALESCE(SUM(d.file_size), 0)::bigint AS total_file_size FROM upload_document i LEFT JOIN uploaded_documents d ON d.upload_document_id = i.id GROUP BY i.id ORDER BY i.id DESC `);
+        const result = await db.query( `SELECT i.*, COUNT(d.id)::int AS uploaded_count, COALESCE(SUM(d.file_size), 0)::bigint AS total_file_size FROM upload_document i LEFT JOIN uploaded_documents d ON d.upload_document_id = i.id WHERE ($1 = 'admin' OR i.user_id = $2) GROUP BY i.id ORDER BY i.id DESC`, [req.session.role, req.session.userId] );
         const integrations = result.rows;
 
         let tableRows = "";
@@ -248,7 +252,7 @@ router.get("/upload", checkAuth, (req, res) => {
 });
 
 
-router.post( "/upload", checkAuth, upload.array("documents", MAX_FILES), async (req, res) => {
+router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (req, res) => {
     const folderName = `integration-${randomUUID()}`;
     const folderPath = path.join(STORAGE_ROOT, folderName);
 
@@ -299,10 +303,16 @@ router.post( "/upload", checkAuth, upload.array("documents", MAX_FILES), async (
       transactionStarted = true;
 
       const integrationResult = await client.query(
-        `INSERT INTO upload_document (name, api_name, folder_name, created_at, updated_at)
-        VALUES ($1, $2, $3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        `INSERT INTO upload_document
+          (name, api_name, folder_name, user_id, created_at, updated_at)
+        VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
         RETURNING id`,
-        [institution, apiName, folderName],
+        [
+          institution,
+          apiName,
+          folderName,
+          req.session.userId
+        ]
       );
       
       const integrationId = integrationResult.rows[0].id;
@@ -393,7 +403,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
       return res.status(400).send("ID integrasi tidak valid.");
     }
 
-    const integration = await getIntegration(id);
+    const integration = await getIntegration(id, req);
 
     if (!integration) {
       return res.status(404).send("Data integrasi tidak ditemukan.");
@@ -552,7 +562,7 @@ router.get("/download_zip", checkAuth, async (req, res) => {
       return res.status(400).send("ID integrasi tidak valid.");
     }
 
-    const integration = await getIntegration(id);
+    const integration = await getIntegration(id, req);
 
     if (!integration) {
       return res.status(404).send("Data integrasi tidak ditemukan.");
@@ -756,10 +766,12 @@ router.get("/view_file", checkAuth, async (req, res) => {
 
     const result = await db.query(
       `SELECT d.*, i.folder_name
-       FROM uploaded_documents d
-       JOIN upload_document i ON i.id = d.upload_document_id
-       WHERE d.id = $1`,
-      [docId]
+      FROM uploaded_documents d
+      JOIN upload_document i
+          ON i.id = d.upload_document_id
+      WHERE d.id = $1
+        AND ($2 = 'admin' OR i.user_id = $3)`,
+      [docId, req.session.role, req.session.userId]
     );
 
     const doc = result.rows[0];
@@ -793,7 +805,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
       return res.status(400).send("ID integrasi tidak valid.");
     }
 
-    const integration = await getIntegration(id);
+    const integration = await getIntegration(id, req);
 
     if (!integration) {
       return res.status(404).send("Data integrasi tidak ditemukan.");
@@ -908,7 +920,7 @@ router.post("/update_data",checkAuth,upload.fields([
     try {
       if (!Number.isInteger(id) || id <= 0) return res.status(400).send("ID integrasi tidak valid.");
 
-      const integration = await getIntegration(id);
+      const integration = await getIntegration(id, req);
       if (!integration) return res.status(404).send("Data integrasi tidak ditemukan.");
 
       const newFiles = req.files?.newDocuments || [];
@@ -1089,7 +1101,7 @@ router.get("/delete_file", checkAuth, async (req, res) => {
       await client.query("UPDATE upload_document SET updated_at = CURRENT_TIMESTAMP WHERE id = $1", [id]);
       await client.query("COMMIT");
 
-      const integration = await getIntegration(id);
+      const integration = await getIntegration(id, req);
       if (integration) {
         await fs.unlink(path.join(STORAGE_ROOT, integration.folder_name, result.rows[0].stored_filename)).catch(err => {
           if (err.code !== "ENOENT") console.error(err);
@@ -1126,7 +1138,7 @@ router.get("/delete", checkAuth, async (req, res) => {
     }
 
     for (const id of ids) {
-      const integration = await getIntegration(id);
+      const integration = await getIntegration(id, req);
       
       if (integration) {
         await db.query("DELETE FROM upload_document WHERE id = $1", [id]);
@@ -1163,7 +1175,7 @@ router.post("/login", async (req, res) => {
     const username = text(req.body.username, 150);
     const password = typeof req.body.password === "string" ? req.body.password : "";
     const result = await db.query(
-      "SELECT id, username, password FROM users WHERE username = $1",
+      "SELECT id, username, password, role FROM users WHERE username = $1",
       [username]
     );
     const user = result.rows[0];
@@ -1171,9 +1183,26 @@ router.post("/login", async (req, res) => {
       req.flash("error", "Username atau password salah.");
       return res.redirect("/login");
     }
-    req.session.userId = user.id;
-    req.session.username = user.username;
-    return res.redirect("/");
+    
+    req.session.regenerate((sessionError) => {
+      if (sessionError) {
+        console.error("Gagal membuat session baru:", sessionError);
+        return res.status(500).send("Gagal membuat session login.");
+      }
+
+      req.session.userId = user.id;
+      req.session.username = user.username;
+      req.session.role = user.role || "user";
+
+      req.session.save((saveError) => {
+        if (saveError) {
+          console.error("Gagal menyimpan session login:", saveError);
+          return res.status(500).send("Gagal menyimpan session login.");
+        }
+
+        return res.redirect("/");
+      });
+    });
   } catch (err) {
     console.error("POST /login error:", err);
     res.status(500).send("Terjadi kesalahan saat login.");
