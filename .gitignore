@@ -1,3 +1,4 @@
 node_modules/
 .env
 data/uploaded_file/
+env_production.js

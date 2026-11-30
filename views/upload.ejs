@@ -81,10 +81,36 @@
       let selected = [], isUploading = false, currentModalPage = 1;
       const itemsPerPage = 10;
 
-    function triggerFlashError(msg) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      flashContainer.innerHTML = `<div class="alert alert-danger alert-dismissible text-center fade show shadow-sm w-100"><strong>${msg}</strong><button type="button" class="close" data-dismiss="alert">&times;</button></div>`;
-    }
+    function triggerFlashError(message) {
+      window.scrollTo({
+          top: 0,
+          behavior: "smooth"
+      });
+
+      const alert = document.createElement("div");
+      alert.className =
+          "alert alert-danger alert-dismissible fade show text-center shadow-sm w-100";
+      alert.setAttribute("role", "alert");
+
+      const strong = document.createElement("strong");
+      strong.textContent = String(message);
+
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.className = "close";
+      closeButton.setAttribute("data-dismiss", "alert");
+      closeButton.setAttribute("aria-label", "Close");
+
+      const closeText = document.createElement("span");
+      closeText.setAttribute("aria-hidden", "true");
+      closeText.textContent = "×";
+
+      closeButton.appendChild(closeText);
+      alert.appendChild(strong);
+      alert.appendChild(closeButton);
+
+      flashContainer.replaceChildren(alert);
+  }
 
       const formatSize = (s) => s < 1048576
           ? (s / 1024).toFixed(1) + " KB"
@@ -156,28 +182,79 @@
       ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.toggle("drag", ev.includes('over')); if (ev === 'drop' && !isUploading) addFiles(e.dataTransfer.files); }));
 
       function renderModalDocuments() {
-        const docList = $('#reviewDocList').empty(), controls = $('#reviewPaginationControls').empty();
+        const docList = $("#reviewDocList").empty();
+        const controls = $("#reviewPaginationControls").empty();
+
         const totalPages = Math.ceil(selected.length / itemsPerPage);
         const startIndex = (currentModalPage - 1) * itemsPerPage;
-        
-        selected.slice(startIndex, currentModalPage * itemsPerPage).forEach((item, index) => {
-          const itemNumber = startIndex + index + 1;
-          docList.append(`<li class="list-group-item d-flex align-items-center py-2">
-                            <span class="text-muted mr-3 font-weight-bold" style="min-width: 25px;">${itemNumber}.</span>
-                            <span class="text-primary mr-2">📄</span>
-                            <span class="text-truncate font-weight-medium">${item.name.trim()}</span>
-                          </li>`);
-        });
+
+        selected
+            .slice(startIndex, currentModalPage * itemsPerPage)
+            .forEach((item, index) => {
+                const itemNumber = startIndex + index + 1;
+
+                const listItem = $("<li>")
+                    .addClass("list-group-item d-flex align-items-center py-2");
+
+                $("<span>")
+                    .addClass("text-muted mr-3 font-weight-bold")
+                    .css("min-width", "25px")
+                    .text(`${itemNumber}.`)
+                    .appendTo(listItem);
+
+                $("<span>")
+                    .addClass("text-primary mr-2")
+                    .text("📄")
+                    .appendTo(listItem);
+
+                $("<span>")
+                    .addClass("text-truncate font-weight-medium")
+                    .text(item.name.trim())
+                    .appendTo(listItem);
+
+                docList.append(listItem);
+            });
 
         if (totalPages > 1) {
-          const createPageBtn = (label, targetPage, disabled, active) => {
-            return $(`<li class="page-item ${disabled ? 'disabled' : ''} ${active ? 'active' : ''}"><a class="page-link" href="#">${label}</a></li>`).on('click', (e) => { e.preventDefault(); if(!disabled) { currentModalPage = targetPage; renderModalDocuments(); } });
-          };
-          controls.append(createPageBtn('&laquo;', currentModalPage - 1, currentModalPage === 1));
-          for (let i = 1; i <= totalPages; i++) controls.append(createPageBtn(i, i, false, currentModalPage === i));
-          controls.append(createPageBtn('&raquo;', currentModalPage + 1, currentModalPage === totalPages));
+            const createPageBtn = (label, targetPage, disabled, active) => {
+                const item = $("<li>")
+                    .addClass("page-item")
+                    .toggleClass("disabled", disabled)
+                    .toggleClass("active", active);
+
+                $("<a>")
+                    .addClass("page-link")
+                    .attr("href", "#")
+                    .text(label)
+                    .appendTo(item);
+
+                item.on("click", (event) => {
+                    event.preventDefault();
+
+                    if (!disabled) {
+                        currentModalPage = targetPage;
+                        renderModalDocuments();
+                    }
+                });
+
+                return item;
+            };
+
+            controls.append(
+                createPageBtn("&laquo;", currentModalPage - 1, currentModalPage === 1, false)
+            );
+
+            for (let i = 1; i <= totalPages; i++) {
+                controls.append(
+                    createPageBtn(i, i, false, currentModalPage === i)
+                );
+            }
+
+            controls.append(
+                createPageBtn("&raquo;", currentModalPage + 1, currentModalPage === totalPages, false)
+            );
         }
-      }
+    }
 
       btnPreview.addEventListener("click", () => {
         if (!form.checkValidity()) { form.reportValidity(); return; }
