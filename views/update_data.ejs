@@ -126,6 +126,16 @@
             let currentReviewPage = 1;
             let currentReplacements = [];
 
+            const messages = <%- JSON.stringify(uploadMessages) %>;
+
+            function getMessage(key) {
+                return messages[key]
+                    .replaceAll("{formats}", "<%= allowedFormatLabel %>")
+                    .replaceAll("{maxMB}", String(maxFile / 1048576))
+                    .replaceAll("{maxFiles}", String(maxFiles))
+                    .replaceAll("{maxTotalMB}", String(maxTotal / 1048576));
+            }
+
             const mainItemsPerPage = 10;
             const reviewItemsPerPage = 10;
 
@@ -209,37 +219,30 @@
 
             function addFiles(files) {
                 for (const file of Array.from(files || [])) {
-                    const ext = file.name.split('.').pop().toLowerCase();
+                    const ext = file.name.split(".").pop().toLowerCase();
 
                     if (!allowed.includes(ext)) {
-                        showAlertMessage(
-                            'Format file tidak didukung: ' + file.name,
-                            'error'
-                        );
+                        showAlertMessage(getMessage("unsupportedExtension"), "error");
+                        continue;
+                    }
+
+                    if (file.size === 0) {
+                        showAlertMessage(getMessage("emptyFile"), "error");
                         continue;
                     }
 
                     if (file.size > maxFile) {
-                        showAlertMessage(
-                            'Ukuran file terlalu besar: ' + file.name,
-                            'error'
-                        );
+                        showAlertMessage(getMessage("fileTooLarge"), "error");
                         continue;
                     }
 
                     if (added.length >= maxFiles) {
-                        showAlertMessage(
-                            'Maksimal ' + maxFiles + ' file.',
-                            'error'
-                        );
+                        showAlertMessage(getMessage("maxFilesExceeded"), "error");
                         break;
                     }
 
                     if (getAddedTotalSize() + file.size > maxTotal) {
-                        showAlertMessage(
-                            'Total ukuran file melebihi batas.',
-                            'error'
-                        );
+                        showAlertMessage(getMessage("totalSizeExceeded"), "error");
                         break;
                     }
 
@@ -249,7 +252,7 @@
                     });
                 }
 
-                input.value = '';
+                input.value = "";
                 render();
             }
 
@@ -416,10 +419,7 @@
                 }
 
                 if (replacements.length > maxFiles) {
-                    showAlertMessage(
-                        "Maksimal " + maxFiles + " file pengganti.",
-                        "error"
-                    );
+                    showAlertMessage(getMessage("maxFilesExceeded"), "error");
                     return;
                 }
 
@@ -431,20 +431,14 @@
                 );
 
                 if (replacementSize > maxTotal) {
-                    showAlertMessage(
-                        "Total ukuran file pengganti melebihi batas.",
-                        "error"
-                    );
+                    showAlertMessage(getMessage("totalSizeExceeded"), "error");
                     return;
                 }
 
                 if (replacements.some(function(fileInput) {
                     return fileInput.files[0].size > maxFile;
                 })) {
-                    showAlertMessage(
-                        "Ukuran salah satu file pengganti melebihi batas.",
-                        "error"
-                    );
+                    showAlertMessage(getMessage("fileTooLarge"), "error");
                     return;
                 }
 
@@ -492,27 +486,27 @@
                 if (added.some(function(item) {
                     return !item.name.trim();
                 })) {
-                    showAlertMessage(
-                        "Nama dokumen baru tidak boleh kosong.",
-                        "error"
-                    );
+                    showAlertMessage(getMessage("emptyDocumentName"), "error");
                     return;
                 }
 
-                if (added.length > maxFiles) {
-                    showAlertMessage(
-                        "Maksimal " + maxFiles + " dokumen baru.",
-                        "error"
+                if (totalFiles.length > MAX_FILES) {
+                    throw new Error(
+                        getUploadMessage("maxFilesExceeded", {
+                            maxFiles: MAX_FILES
+                        })
                     );
-                    return;
                 }
 
-                if (getAddedTotalSize() > maxTotal) {
-                    showAlertMessage(
-                        "Total ukuran dokumen baru melebihi batas.",
-                        "error"
+                if (
+                    totalFiles.reduce((sum, file) => sum + file.size, 0) >
+                    MAX_TOTAL_SIZE
+                ) {
+                    throw new Error(
+                        getUploadMessage("totalSizeExceeded", {
+                            maxTotalMB: MAX_TOTAL_MB
+                        })
                     );
-                    return;
                 }
 
                 currentAction = "save";

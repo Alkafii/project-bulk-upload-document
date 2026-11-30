@@ -54,3 +54,37 @@ export const ALLOWED_ACCEPT = ALLOWED_EXTENSIONS.join(",");
 export const ALLOWED_FORMAT_LABEL = ALLOWED_EXTENSIONS
   .map(extension => extension.replace(".", "").toUpperCase())
   .join(", ");
+
+export const UPLOAD_MESSAGES = {
+    unsupportedExtension:
+        "Format file tidak didukung. Format yang diperbolehkan: {formats}.",
+
+    emptyFile:
+        "File tidak boleh kosong.",
+
+    fileTooLarge:
+        "Ukuran maksimal setiap file adalah {maxMB} MB.",
+
+    maxFilesExceeded:
+        "Maksimal {maxFiles} file dalam satu kali upload.",
+
+    totalSizeExceeded:
+        "Total ukuran seluruh file maksimal {maxTotalMB} MB.",
+
+    noFileSelected:
+        "Pilih setidaknya satu dokumen untuk diunggah."
+};
+
+export function getUploadMessage(key, values = {}) {
+    let message = UPLOAD_MESSAGES[key];
+
+    if (!message) {
+        return "Terjadi kesalahan saat mengunggah dokumen.";
+    }
+
+    for (const [name, value] of Object.entries(values)) {
+        message = message.replaceAll(`{${name}}`, String(value));
+    }
+
+    return message;
+}

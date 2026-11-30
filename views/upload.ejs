@@ -82,6 +82,16 @@
       let selected = [], isUploading = false, currentModalPage = 1;
       const itemsPerPage = 10;
 
+      const messages = <%- JSON.stringify(uploadMessages) %>;
+
+      function getMessage(key) {
+          return messages[key]
+              .replaceAll("{formats}", "<%= allowedFormatLabel %>")
+              .replaceAll("{maxMB}", String(maxFile / 1048576))
+              .replaceAll("{maxFiles}", String(maxFiles))
+              .replaceAll("{maxTotalMB}", String(maxTotal / 1048576));
+      }
+
     function triggerFlashError(message) {
       window.scrollTo({
           top: 0,
@@ -165,18 +175,47 @@
 
       function addFiles(files) {
         if (isUploading) return;
-        for (const file of Array.from(files || [])) {
-          const ext = file.name.split('.').pop().toLowerCase();
-          if (!allowed.includes(ext)) { triggerFlashError(`Format file tidak didukung! Gunakan ${allowed}!.`); continue; }
-          if (file.size === 0) { triggerFlashError(`File '${file.name}' tidak boleh kosong!.`); continue; }
-          if (file.size > maxFile) { triggerFlashError(`Batas maksimal ukuran per file adalah ${maxFile / 1048576} MB!.`); continue; }
-          if (selected.length >= maxFiles) { triggerFlashError(`Maksimal ${maxFiles} file!.`); break; }
-          if (getTotalSize() + file.size > maxTotal) { triggerFlashError("Total ukuran seluruh file melebihi batas!."); break; }
 
-          selected.push({ file, name: file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() });
+        for (const file of Array.from(files || [])) {
+            const ext = file.name.split(".").pop().toLowerCase();
+
+            if (!allowed.includes(ext)) {
+                triggerFlashError(getMessage("unsupportedExtension"));
+                continue;
+            }
+
+            if (file.size === 0) {
+                triggerFlashError(getMessage("emptyFile"));
+                continue;
+            }
+
+            if (file.size > maxFile) {
+                triggerFlashError(getMessage("fileTooLarge"));
+                continue;
+            }
+
+            if (selected.length >= maxFiles) {
+                triggerFlashError(getMessage("maxFilesExceeded"));
+                break;
+            }
+
+            if (getTotalSize() + file.size > maxTotal) {
+                triggerFlashError(getMessage("totalSizeExceeded"));
+                break;
+            }
+
+            selected.push({
+                file,
+                name: file.name
+                    .replace(/\.[^.]+$/, "")
+                    .replace(/[_-]+/g, " ")
+                    .trim()
+            });
         }
+
+        input.value = "";
         render();
-      }
+    }
 
       drop.addEventListener("click", () => !isUploading && input.click());
       input.addEventListener("change", () => addFiles(input.files));

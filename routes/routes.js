@@ -8,13 +8,15 @@ import rateLimit from "express-rate-limit";
 import { randomUUID } from "node:crypto";
 import upload from "../middleware/upload.js";
 import {
-  MAX_MB,
-  MAX_FILES,
-  MAX_TOTAL_SIZE,
-  MAX_TOTAL_MB,
-  ALLOWED_EXTENSIONS,
-  ALLOWED_ACCEPT,
-  ALLOWED_FORMAT_LABEL
+    MAX_MB,
+    MAX_FILES,
+    MAX_TOTAL_SIZE,
+    MAX_TOTAL_MB,
+    ALLOWED_EXTENSIONS,
+    ALLOWED_ACCEPT,
+    ALLOWED_FORMAT_LABEL,
+    UPLOAD_MESSAGES,
+    getUploadMessage
 } from "../config/uploadConfig.js";
 
 const router = express.Router();
@@ -366,7 +368,9 @@ router.get("/upload", checkAuth, (req, res) => {
 
         allowedExtensions: ALLOWED_EXTENSIONS,
         allowedAccept: ALLOWED_ACCEPT,
-        allowedFormatLabel: ALLOWED_FORMAT_LABEL
+        allowedFormatLabel: ALLOWED_FORMAT_LABEL,
+
+        uploadMessages: UPLOAD_MESSAGES
     });
 });
 
@@ -389,6 +393,12 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
       const documentNames = ensureArray(req.body.documentNames).map((name) =>
         text(name, 255),
       );
+
+      if (files.length === 0) {
+        throw new Error(
+            getUploadMessage("noFileSelected")
+        );
+      }
 
       if (!institution || !apiName) {
         throw new Error("Nama mitra (Partner Name) dan API Name wajib diisi.");
@@ -1020,7 +1030,9 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
         allowedExtensions: ALLOWED_EXTENSIONS,
         allowedAccept: ALLOWED_ACCEPT,
-        allowedFormatLabel: ALLOWED_FORMAT_LABEL
+        allowedFormatLabel: ALLOWED_FORMAT_LABEL,
+
+        uploadMessages: UPLOAD_MESSAGES
     });
   } catch (err) {
     console.error("GET /update_data error:", err);
