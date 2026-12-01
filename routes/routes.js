@@ -1067,6 +1067,11 @@ router.get("/update_data", checkAuth, async (req, res) => {
     const errorMessage = req.flash("error")[0] || "";
 
     return res.render("update_data.ejs", {
+        integration,
+
+        documentsHTML,
+        totalDocuments: documents.length,
+
         maxMB: uploadConfig.maxMB,
         maxFiles: uploadConfig.maxFiles,
         maxTotalMB: uploadConfig.maxTotalMB,
@@ -1075,7 +1080,10 @@ router.get("/update_data", checkAuth, async (req, res) => {
         allowedAccept: uploadConfig.allowedAccept,
         allowedFormatLabel: uploadConfig.allowedFormatLabel,
 
-        uploadMessages: UPLOAD_MESSAGES
+        uploadMessages: UPLOAD_MESSAGES,
+
+        successMessage,
+        errorMessage
     });
   } catch (err) {
     console.error("GET /update_data error:", err);
@@ -1113,6 +1121,20 @@ router.post("/update_data", checkAuth, upload.fields([
       ];
 
       const config = req.uploadConfig;
+
+      for (const file of totalFiles) {
+          const extension = path.extname(
+              file.originalname || ""
+          ).toLowerCase();
+
+          if (!config.allowedExtensions.includes(extension)) {
+              throw new Error(
+                  getUploadMessage("unsupportedExtension", {
+                      formats: config.allowedFormatLabel
+                  })
+              );
+          }
+      }
 
       if (totalFiles.length > config.maxFiles) {
           throw new Error(
@@ -1206,6 +1228,21 @@ router.post("/update_data", checkAuth, upload.fields([
           if (!name) {
               throw new Error(getUploadMessage("emptyDocumentName"));
           }
+      }
+
+      const hasMetadataChanges =
+          institution !== integration.name ||
+          apiName !== integration.api_name;
+
+      const hasDocumentChanges =
+          deleteIds.length > 0 ||
+          replacementFiles.length > 0 ||
+          newFiles.length > 0;
+
+      if (!hasMetadataChanges && !hasDocumentChanges) {
+          throw new Error(
+              "Tidak ada perubahan yang perlu disimpan."
+          );
       }
 
       folderPath = path.join(STORAGE_ROOT, integration.folder_name);

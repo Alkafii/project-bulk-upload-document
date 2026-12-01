@@ -104,12 +104,6 @@ app.use((err, req, res, next) => {
                 });
                 break;
 
-            case "LIMIT_FILE_COUNT":
-                message = getUploadMessage("maxFilesExceeded", {
-                    maxFiles: MAX_FILES
-                });
-                break;
-
             case "LIMIT_UNEXPECTED_FILE":
                 message =
                     `Field upload tidak sesuai: ${err.field || "tidak diketahui"}.`;
