@@ -3,8 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>Manage API Name</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css">
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css"
+    >
+
     <link rel="stylesheet" href="/style/style.css">
 </head>
 
@@ -12,14 +18,15 @@
 
     <div class="app-layout">
 
-    <%- include('./partials/sidebar.ejs') %>
+        <%- include('./partials/sidebar.ejs') %>
 
         <main class="app-main">
 
             <div class="container-fluid px-0 app-content">
 
                 <!-- PAGE HEADER -->
-                <div class="mb-4 flex-shrink-0">
+                <div class="mb-4">
+
                     <h3 class="font-weight-bold text-primary mb-2">
                         Manage API Name
                     </h3>
@@ -27,31 +34,32 @@
                     <p class="text-muted mb-0">
                         Manage the list of API names used during integration uploads.
                     </p>
+
                 </div>
 
                 <!-- ALERT -->
-                <div class="flex-shrink-0">
-                    <%- include('./partials/alerts.ejs') %>
-                </div>
+                <%- include('./partials/alerts.ejs') %>
 
                 <!-- ADD API -->
-                <div class="card shadow-sm border-0 rounded-lg mb-4 flex-shrink-0">
+                <div class="card shadow-sm border-0 rounded-lg mb-4">
 
                     <div class="card-body p-4">
 
-                        <div>
-                            <h6 class="font-weight-bold mb-1">
-                                Add New API
-                            </h6>
+                        <h6 class="font-weight-bold mb-1">
+                            Add New API
+                        </h6>
 
-                            <small class="text-muted">
-                                Input API name with max 150 characters.
-                            </small>
-                        </div>
+                        <small class="text-muted">
+                            Input API name with max 150 characters.
+                        </small>
 
                         <hr>
 
-                        <form action="/add_api" method="POST" id="formAddApi">
+                        <form
+                            action="/add_api"
+                            method="POST"
+                            id="formAddApi"
+                        >
 
                             <input
                                 type="hidden"
@@ -95,6 +103,7 @@
                         </form>
 
                     </div>
+
                 </div>
 
                 <!-- REGISTERED API -->
@@ -102,8 +111,8 @@
 
                     <div class="card-body p-4 api-card-body">
 
-                        <!-- HEADER -->
-                        <div class="d-flex justify-content-between align-items-center mb-3 flex-shrink-0">
+                        <!-- TABLE HEADER -->
+                        <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
 
                             <div>
                                 <h6 class="font-weight-bold mb-1">
@@ -115,12 +124,19 @@
                                 </small>
                             </div>
 
+                            <span
+                                class="badge badge-primary px-3 py-2 mt-2 mt-sm-0"
+                                id="apiTotalBadge"
+                            >
+                                <%= dataLength %> API
+                            </span>
+
                         </div>
 
                         <hr>
 
                         <!-- SEARCH -->
-                        <div class="api-search-wrapper mb-3 flex-shrink-0 w-100">
+                        <div class="api-search-wrapper mb-3 w-100">
 
                             <div class="input-group">
 
@@ -140,6 +156,7 @@
                                 >
 
                                 <div class="input-group-append">
+
                                     <button
                                         type="button"
                                         id="clearApiSearch"
@@ -148,6 +165,7 @@
                                     >
                                         Clear
                                     </button>
+
                                 </div>
 
                             </div>
@@ -162,14 +180,18 @@
 
                         </div>
 
-                        <!-- TABLE SCROLL AREA -->
+                        <!-- TABLE -->
                         <div class="api-table-scroll">
 
                             <table class="table table-hover mb-0 api-table">
 
                                 <thead>
                                     <tr>
-                                        <th scope="col" class="text-center api-number-column">
+
+                                        <th
+                                            scope="col"
+                                            class="text-center api-number-column"
+                                        >
                                             No.
                                         </th>
 
@@ -177,9 +199,13 @@
                                             API Name
                                         </th>
 
-                                        <th scope="col" class="text-center api-action-column">
+                                        <th
+                                            scope="col"
+                                            class="text-center api-action-column"
+                                        >
                                             Action
                                         </th>
+
                                     </tr>
                                 </thead>
 
@@ -187,7 +213,9 @@
 
                                     <%- rowsData %>
 
+                                    <!-- SEARCH EMPTY STATE -->
                                     <tr id="apiNoResults" hidden>
+
                                         <td colspan="3" class="text-center py-5">
 
                                             <div class="font-weight-bold text-dark mb-1">
@@ -199,6 +227,7 @@
                                             </small>
 
                                         </td>
+
                                     </tr>
 
                                 </tbody>
@@ -208,18 +237,21 @@
                         </div>
 
                         <!-- PAGINATION -->
-                        <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top flex-shrink-0">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap pt-3 mt-2 border-top">
 
                             <small
-                                class="text-muted"
+                                class="text-muted mb-2 mb-md-0"
                                 id="apiPaginationInfo"
+                                aria-live="polite"
                             ></small>
 
                             <nav aria-label="API table pagination">
+
                                 <ul
                                     class="pagination pagination-sm mb-0"
                                     id="apiPagination"
                                 ></ul>
+
                             </nav>
 
                         </div>
@@ -229,10 +261,16 @@
                 </div>
 
             </div>
+
         </main>
+
     </div>
 
-    <!-- EDIT MODAL -->
+
+    <!-- =====================================
+         EDIT API MODAL
+    ====================================== -->
+
     <div
         class="modal fade"
         id="modalEditApi"
@@ -241,6 +279,7 @@
         aria-labelledby="modalEditApiTitle"
         aria-hidden="true"
     >
+
         <div class="modal-dialog modal-dialog-centered" role="document">
 
             <form
@@ -251,6 +290,7 @@
             >
 
                 <div class="modal-header">
+
                     <h5 class="modal-title" id="modalEditApiTitle">
                         Edit API Name
                     </h5>
@@ -263,6 +303,7 @@
                     >
                         <span aria-hidden="true">&times;</span>
                     </button>
+
                 </div>
 
                 <div class="modal-body">
@@ -280,6 +321,7 @@
                     >
 
                     <div class="form-group mb-0">
+
                         <label for="editApiName">
                             API Name <span class="text-danger">*</span>
                         </label>
@@ -292,6 +334,7 @@
                             maxlength="150"
                             required
                         >
+
                     </div>
 
                 </div>
@@ -316,10 +359,16 @@
                 </div>
 
             </form>
+
         </div>
+
     </div>
 
-    <!-- DELETE MODAL -->
+
+    <!-- =====================================
+         DELETE API MODAL
+    ====================================== -->
+
     <div
         class="modal fade"
         id="modalDeleteApi"
@@ -328,6 +377,7 @@
         aria-labelledby="modalDeleteApiTitle"
         aria-hidden="true"
     >
+
         <div class="modal-dialog modal-dialog-centered" role="document">
 
             <form
@@ -338,6 +388,7 @@
             >
 
                 <div class="modal-header">
+
                     <h5 class="modal-title" id="modalDeleteApiTitle">
                         Delete API Name
                     </h5>
@@ -350,6 +401,7 @@
                     >
                         <span aria-hidden="true">&times;</span>
                     </button>
+
                 </div>
 
                 <div class="modal-body">
@@ -393,13 +445,26 @@
                 </div>
 
             </form>
+
         </div>
+
     </div>
 
-    <!-- SCRIPTS -->
+
+    <!-- =====================================
+         BOOTSTRAP SCRIPTS
+    ====================================== -->
+
     <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js"></script>
+
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/js/bootstrap.min.js"></script>
+
+
+    <!-- =====================================
+         EDIT AND DELETE MODAL
+    ====================================== -->
 
     <script>
         (() => {
@@ -409,6 +474,7 @@
             const deleteModal = document.getElementById("modalDeleteApi");
 
             $(editModal).on("show.bs.modal", function (event) {
+
                 const button = event.relatedTarget;
 
                 document.getElementById("editApiId").value =
@@ -416,13 +482,17 @@
 
                 document.getElementById("editApiName").value =
                     button.getAttribute("data-name");
+
             });
 
             $(editModal).on("shown.bs.modal", function () {
+
                 document.getElementById("editApiName").focus();
+
             });
 
             $(deleteModal).on("show.bs.modal", function (event) {
+
                 const button = event.relatedTarget;
 
                 document.getElementById("deleteApiId").value =
@@ -430,21 +500,53 @@
 
                 document.getElementById("deleteApiName").textContent =
                     button.getAttribute("data-name");
-            });
-        })();
 
-        // API TABLE: SEARCH AND PAGINATION
+            });
+
+        })();
+    </script>
+
+
+    <!-- =====================================
+         API SEARCH AND PAGINATION
+    ====================================== -->
+
+    <script>
         (() => {
             "use strict";
 
-            const searchInput = document.getElementById("apiSearch");
-            const clearButton = document.getElementById("clearApiSearch");
-            const tableBody = document.getElementById("apiTableBody");
-            const searchStatus = document.getElementById("apiSearchStatus");
-            const paginationInfo = document.getElementById("apiPaginationInfo");
-            const pagination = document.getElementById("apiPagination");
-            const noResults = document.getElementById("apiNoResults");
-            const totalBadge = document.getElementById("apiTotalBadge");
+            /* ---------------------------------
+               ELEMENTS
+            --------------------------------- */
+
+            const searchInput =
+                document.getElementById("apiSearch");
+
+            const clearButton =
+                document.getElementById("clearApiSearch");
+
+            const tableBody =
+                document.getElementById("apiTableBody");
+
+            const searchStatus =
+                document.getElementById("apiSearchStatus");
+
+            const paginationInfo =
+                document.getElementById("apiPaginationInfo");
+
+            const pagination =
+                document.getElementById("apiPagination");
+
+            const noResults =
+                document.getElementById("apiNoResults");
+
+            const totalBadge =
+                document.getElementById("apiTotalBadge");
+
+
+            /* ---------------------------------
+               VALIDATE ELEMENTS
+            --------------------------------- */
 
             if (
                 !searchInput ||
@@ -456,24 +558,55 @@
                 !noResults ||
                 !totalBadge
             ) {
+                console.error(
+                    "API table initialization failed: required elements are missing."
+                );
+
                 return;
             }
+
+
+            /* ---------------------------------
+               CONFIGURATION
+            --------------------------------- */
+
+            const itemsPerPage = 10;
 
             const allRows = Array.from(
                 tableBody.querySelectorAll("tr[data-api-row]")
             );
 
-            const itemsPerPage = 8;
-
-            let currentPage = 1;
             let filteredRows = [...allRows];
 
+            let currentPage = 1;
+
+
+            /* ---------------------------------
+               TOTAL PAGES
+            --------------------------------- */
+
             function getTotalPages() {
-                return Math.ceil(filteredRows.length / itemsPerPage);
+
+                return Math.ceil(
+                    filteredRows.length / itemsPerPage
+                );
+
             }
 
-            function createPageButton(label, targetPage, disabled, active) {
+
+            /* ---------------------------------
+               CREATE PAGINATION BUTTON
+            --------------------------------- */
+
+            function createPageButton(
+                label,
+                targetPage,
+                disabled = false,
+                active = false
+            ) {
+
                 const item = document.createElement("li");
+
                 item.className = "page-item";
 
                 if (disabled) {
@@ -485,22 +618,51 @@
                 }
 
                 const button = document.createElement("button");
+
                 button.type = "button";
+
                 button.className = "page-link";
+
                 button.textContent = label;
+
                 button.disabled = disabled;
 
+                button.setAttribute(
+                    "aria-label",
+                    active
+                        ? `Page ${targetPage}, current page`
+                        : `Go to page ${targetPage}`
+                );
+
+                if (active) {
+                    button.setAttribute("aria-current", "page");
+                }
+
                 button.addEventListener("click", () => {
+
+                    if (disabled || targetPage === currentPage) {
+                        return;
+                    }
+
                     currentPage = targetPage;
+
                     renderTable();
+
                 });
 
                 item.appendChild(button);
 
                 return item;
+
             }
 
+
+            /* ---------------------------------
+               RENDER PAGINATION
+            --------------------------------- */
+
             function renderPagination() {
+
                 pagination.innerHTML = "";
 
                 const totalPages = getTotalPages();
@@ -509,16 +671,22 @@
                     return;
                 }
 
+                // Previous
                 pagination.appendChild(
                     createPageButton(
                         "‹",
                         currentPage - 1,
-                        currentPage === 1,
-                        false
+                        currentPage === 1
                     )
                 );
 
-                for (let page = 1; page <= totalPages; page++) {
+                // Page numbers
+                for (
+                    let page = 1;
+                    page <= totalPages;
+                    page++
+                ) {
+
                     pagination.appendChild(
                         createPageButton(
                             String(page),
@@ -527,103 +695,181 @@
                             currentPage === page
                         )
                     );
+
                 }
 
+                // Next
                 pagination.appendChild(
                     createPageButton(
                         "›",
                         currentPage + 1,
-                        currentPage === totalPages,
-                        false
+                        currentPage === totalPages
                     )
                 );
+
             }
 
+
+            /* ---------------------------------
+               RENDER TABLE
+            --------------------------------- */
+
             function renderTable() {
+
                 const total = filteredRows.length;
+
                 const totalPages = getTotalPages();
 
-                if (totalPages > 0 && currentPage > totalPages) {
+                // Keep current page within valid range
+                if (totalPages === 0) {
+
+                    currentPage = 1;
+
+                } else if (currentPage > totalPages) {
+
                     currentPage = totalPages;
+
                 }
 
-                const startIndex = (currentPage - 1) * itemsPerPage;
+                const startIndex =
+                    (currentPage - 1) * itemsPerPage;
+
                 const endIndex = Math.min(
                     startIndex + itemsPerPage,
                     total
                 );
 
+
+                // Hide all API rows first
                 allRows.forEach(row => {
+
                     row.hidden = true;
+
                 });
 
-                const visibleRows = filteredRows.slice(startIndex, endIndex);
+
+                // Show only rows for current page
+                const visibleRows = filteredRows.slice(
+                    startIndex,
+                    endIndex
+                );
 
                 visibleRows.forEach((row, index) => {
+
                     row.hidden = false;
 
-                    const numberCell = row.querySelector(".api-row-number");
+                    const numberCell = row.querySelector(
+                        ".api-row-number"
+                    );
 
                     if (numberCell) {
-                        numberCell.textContent = startIndex + index + 1;
+
+                        numberCell.textContent =
+                            startIndex + index + 1;
+
                     }
+
                 });
 
-                // Hindari pesan kosong ganda ketika database belum memiliki data.
-                noResults.hidden = total !== 0 || allRows.length === 0;
 
+                // Empty search state
+                noResults.hidden = !(
+                    total === 0 && allRows.length > 0
+                );
+
+
+                // Search clear button
                 clearButton.hidden =
                     searchInput.value.trim().length === 0;
 
-                totalBadge.textContent = `${allRows.length} API`;
 
+                // Total API badge
+                totalBadge.textContent =
+                    `${allRows.length} API`;
+
+
+                // Search information
                 if (total === 0) {
+
                     searchStatus.textContent =
                         allRows.length === 0
                             ? "No API names registered yet."
                             : "No matching API names found.";
 
-                    paginationInfo.textContent = "0 results";
+                    paginationInfo.textContent =
+                        "0 results";
+
                 } else {
+
                     searchStatus.textContent =
                         `${total} API name${total === 1 ? "" : "s"} found`;
 
                     paginationInfo.textContent =
                         `Showing ${startIndex + 1}–${endIndex} of ${total}`;
+
                 }
 
+
+                // Update pagination controls
                 renderPagination();
+
             }
 
+
+            /* ---------------------------------
+               FILTER API NAMES
+            --------------------------------- */
+
             function filterApiNames() {
+
                 const keyword = searchInput.value
                     .trim()
                     .toLocaleLowerCase("id-ID");
 
                 filteredRows = allRows.filter(row => {
+
                     const apiName = (
                         row.dataset.search || ""
                     ).toLocaleLowerCase("id-ID");
 
                     return apiName.includes(keyword);
+
                 });
 
+                // Always return to first page after searching
                 currentPage = 1;
 
                 renderTable();
+
             }
 
-            searchInput.addEventListener("input", filterApiNames);
+
+            /* ---------------------------------
+               SEARCH EVENT
+            --------------------------------- */
+
+            searchInput.addEventListener(
+                "input",
+                filterApiNames
+            );
+
+
+            /* ---------------------------------
+               CLEAR SEARCH EVENT
+            --------------------------------- */
 
             clearButton.addEventListener("click", () => {
+
                 searchInput.value = "";
 
                 filterApiNames();
 
                 searchInput.focus();
+
             });
 
             renderTable();
+
         })();
     </script>
 
