@@ -11,8 +11,6 @@ import {
 import documentRoutes from "./routes/routes.js";
 
 import {
-    MAX_MB,
-    MAX_FILES,
     getUploadMessage
 } from "./config/uploadConfig.js";
 
@@ -100,9 +98,9 @@ app.use((err, req, res, next) => {
         statusCode = 400;
 
         switch (err.code) {
-            case "LIMIT_FILE_SIZE":
-                message = getUploadMessage("fileTooLarge", {
-                    maxMB: MAX_MB
+            case "LIMIT_FILE_COUNT":
+                message = getUploadMessage("maxFilesExceeded", {
+                    maxFiles: req.uploadConfig?.maxFiles ?? "tidak diketahui"
                 });
                 break;
 

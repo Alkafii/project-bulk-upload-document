@@ -1,59 +1,4 @@
-export const MAX_MB = 3;
-export const MAX_FILE_SIZE = MAX_MB * 1024 * 1024;
-
-export const MAX_FILES = 20;
-
-export const MAX_TOTAL_MB = 60;
-export const MAX_TOTAL_SIZE = MAX_TOTAL_MB * 1024 * 1024;
-
-export const ALLOWED_FILES = [
-  {
-    extension: ".pdf",
-    mimeTypes: ["application/pdf"]
-  },
-  {
-    extension: ".doc",
-    mimeTypes: ["application/msword"]
-  },
-  {
-    extension: ".docx",
-    mimeTypes: [
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    ]
-  },
-  {
-    extension: ".xls",
-    mimeTypes: ["application/vnd.ms-excel"]
-  },
-  {
-    extension: ".xlsx",
-    mimeTypes: [
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    ]
-  },
-  {
-    extension: ".csv",
-    mimeTypes: [
-      "text/csv",
-      "application/csv",
-      "application/vnd.ms-excel"
-    ]
-  }
-];
-
-export const ALLOWED_EXTENSIONS = ALLOWED_FILES.map(
-  file => file.extension
-);
-
-export const ALLOWED_MIME_TYPES = new Set(
-  ALLOWED_FILES.flatMap(file => file.mimeTypes)
-);
-
-export const ALLOWED_ACCEPT = ALLOWED_EXTENSIONS.join(",");
-
-export const ALLOWED_FORMAT_LABEL = ALLOWED_EXTENSIONS
-  .map(extension => extension.replace(".", "").toUpperCase())
-  .join(", ");
+import db from "./database.js";
 
 export const UPLOAD_MESSAGES = {
     unsupportedExtension:
@@ -81,7 +26,9 @@ export const UPLOAD_MESSAGES = {
         "Isi file tidak sesuai dengan format dokumen yang dipilih."
 };
 
+
 export function getUploadMessage(key, values = {}) {
+
     let message = UPLOAD_MESSAGES[key];
 
     if (!message) {
@@ -89,8 +36,100 @@ export function getUploadMessage(key, values = {}) {
     }
 
     for (const [name, value] of Object.entries(values)) {
-        message = message.replaceAll(`{${name}}`, String(value));
+        message = message.replaceAll(
+            `{${name}}`,
+            String(value)
+        );
     }
 
     return message;
+}
+
+
+export async function getUploadConfig() {
+
+    const settingsResult = await db.query(
+        `SELECT
+            max_file_mb,
+            max_files,
+            max_total_mb
+         FROM upload_settings
+         WHERE id = 1`
+    );
+
+    const settings = settingsResult.rows[0];
+
+    if (!settings) {
+        throw new Error(
+            "Konfigurasi upload tidak ditemukan di database."
+        );
+    }
+
+    const extensionsResult = await db.query(
+        `SELECT
+            extension,
+            mime_types
+         FROM upload_allowed_extensions
+         WHERE is_active = TRUE
+         ORDER BY extension ASC`
+    );
+
+    const allowedFiles = extensionsResult.rows;
+
+    if (allowedFiles.length === 0) {
+        throw new Error(
+            "Belum ada ekstensi dokumen yang diaktifkan."
+        );
+    }
+
+    const maxMB = Number(settings.max_file_mb);
+    const maxFiles = Number(settings.max_files);
+    const maxTotalMB = Number(settings.max_total_mb);
+
+    if (
+        !Number.isSafeInteger(maxMB) ||
+        !Number.isSafeInteger(maxFiles) ||
+        !Number.isSafeInteger(maxTotalMB) ||
+        maxMB <= 0 ||
+        maxFiles <= 0 ||
+        maxTotalMB < maxMB
+    ) {
+        throw new Error(
+            "Konfigurasi upload di database tidak valid."
+        );
+    }
+
+    const allowedExtensions = allowedFiles.map(
+        item => item.extension.toLowerCase()
+    );
+
+    const allowedMimeTypes = new Set(
+        allowedFiles.flatMap(item => item.mime_types || [])
+    );
+
+    return {
+
+        maxMB,
+
+        maxFiles,
+
+        maxTotalMB,
+
+        maxFileSize: maxMB * 1024 * 1024,
+
+        maxTotalSize: maxTotalMB * 1024 * 1024,
+
+        allowedFiles,
+
+        allowedExtensions,
+
+        allowedMimeTypes,
+
+        allowedAccept: allowedExtensions.join(","),
+
+        allowedFormatLabel: allowedExtensions
+            .map(extension => extension.replace(".", "").toUpperCase())
+            .join(", ")
+
+    };
 }

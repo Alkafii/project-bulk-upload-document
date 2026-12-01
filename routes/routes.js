@@ -7,14 +7,9 @@ import bcrypt from "bcrypt";
 import rateLimit from "express-rate-limit";
 import { randomUUID } from "node:crypto";
 import upload from "../middleware/upload.js";
+
 import {
-    MAX_MB,
-    MAX_FILES,
-    MAX_TOTAL_SIZE,
-    MAX_TOTAL_MB,
-    ALLOWED_EXTENSIONS,
-    ALLOWED_ACCEPT,
-    ALLOWED_FORMAT_LABEL,
+    getUploadConfig,
     UPLOAD_MESSAGES,
     getUploadMessage
 } from "../config/uploadConfig.js";
@@ -156,17 +151,18 @@ async function validateFileSignatures(files = []) {
     }
 }
 
-async function validateUploadBatch(files) {
+async function validateUploadBatch(files, config) {
+
     if (!files?.length) {
         throw new Error(
             getUploadMessage("noFileSelected")
         );
     }
 
-    if (files.length > MAX_FILES) {
+    if (files.length > config.maxFiles) {
         throw new Error(
             getUploadMessage("maxFilesExceeded", {
-                maxFiles: MAX_FILES
+                maxFiles: config.maxFiles
             })
         );
     }
@@ -176,28 +172,42 @@ async function validateUploadBatch(files) {
         0
     );
 
-    if (total > MAX_TOTAL_SIZE) {
+    if (total > config.maxTotalSize) {
         throw new Error(
             getUploadMessage("totalSizeExceeded", {
-                maxTotalMB: MAX_TOTAL_MB
+                maxTotalMB: config.maxTotalMB
             })
         );
     }
 
     for (const file of files) {
-        if (!ALLOWED_EXTENSIONS.includes(
-            path.extname(file.originalname || "").toLowerCase()
-        )) {
+
+        if (file.size > config.maxFileSize) {
             throw new Error(
-                getUploadMessage("unsupportedExtension", {
-                    formats: ALLOWED_FORMAT_LABEL
+                getUploadMessage("fileTooLarge", {
+                    maxMB: config.maxMB
                 })
             );
         }
+
+        const extension = path
+            .extname(file.originalname || "")
+            .toLowerCase();
+
+        if (!config.allowedExtensions.includes(extension)) {
+            throw new Error(
+                getUploadMessage("unsupportedExtension", {
+                    formats: config.allowedFormatLabel
+                })
+            );
+        }
+
     }
 
     await validateFileSignatures(files);
+
 }
+
 
 async function writeUploadedFile(file, folderPath) {
     const originalName = safeOriginalName(file.originalname);
@@ -386,25 +396,31 @@ router.get("/", checkAuth, async (req, res) => {
 });
 
 
-router.get("/upload", checkAuth, (req, res) => {
-    res.render("upload.ejs", {
-        successMessage: req.flash("success")[0] || "",
-        errorMessage: req.flash("error")[0] || "",
+router.get("/upload", checkAuth, async (req, res) => {
+    try {
+        const config = await getUploadConfig();
+        return res.render("upload.ejs", {
+            successMessage: req.flash("success")[0] || "",
+            errorMessage: req.flash("error")[0] || "",
+            maxMB: config.maxMB,
+            maxFiles: config.maxFiles,
+            maxTotalMB: config.maxTotalMB,
+            allowedExtensions: config.allowedExtensions,
+            allowedAccept: config.allowedAccept,
+            allowedFormatLabel: config.allowedFormatLabel,
+            uploadMessages: UPLOAD_MESSAGES
+        });
 
-        maxMB: MAX_MB,
-        maxFiles: MAX_FILES,
-        maxTotalMB: MAX_TOTAL_MB,
-
-        allowedExtensions: ALLOWED_EXTENSIONS,
-        allowedAccept: ALLOWED_ACCEPT,
-        allowedFormatLabel: ALLOWED_FORMAT_LABEL,
-
-        uploadMessages: UPLOAD_MESSAGES
-    });
+    } catch (err) {
+        console.error("GET /upload error:", err);
+        return res.status(500).send(
+            "Gagal mengambil konfigurasi upload."
+        );
+    }
 });
 
 
-router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (req, res) => {
+router.post( "/upload", checkAuth, upload.array("documents"), async (req, res) => {
     const folderName = `integration-${randomUUID()}`;
     const folderPath = path.join(STORAGE_ROOT, folderName);
 
@@ -415,7 +431,10 @@ router.post("/upload", checkAuth, upload.array("documents", MAX_FILES), async (r
     try {
       const files = req.files || [];
 
-      await validateUploadBatch(files);
+      await validateUploadBatch(
+          files,
+          req.uploadConfig
+      );
 
       const institution = text(req.body.institutionName, 256);
       const apiName = text(req.body.integrationType, 128);
@@ -950,6 +969,7 @@ router.get("/view_file", checkAuth, async (req, res) => {
 router.get("/update_data", checkAuth, async (req, res) => {
   try {
     const id = Number(req.query.id);
+    const uploadConfig = await getUploadConfig();
 
     if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).send("ID integrasi tidak valid.");
@@ -980,11 +1000,9 @@ router.get("/update_data", checkAuth, async (req, res) => {
     let documentsHTML = "";
 
     if (documents.length === 0) {
-      documentsHTML = `
-        <p class="text-muted text-center py-4">
-          There are no documents yet.
-        </p>
-      `;
+      documentsHTML = `<p class="text-muted text-center py-4">
+                         There are no documents yet.
+                       </p>`;
     } else {
       for (let i = 0; i < documents.length; i++) {
         const doc = documents[i];
@@ -1022,7 +1040,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
                                 <div class="w-100">
                                   <label class="small font-weight-bold mb-2 text-dark"> Replace (optional) </label>
                                   <div class="custom-file w-100">
-                                    <input type="file" class="custom-file-input replacement-file" id="replace_${doc.id}" name="replacementFiles" data-id="${doc.id}" accept="${ALLOWED_ACCEPT}" >
+                                    <input type="file" class="custom-file-input replacement-file" id="replace_${doc.id}" name="replacementFiles" data-id="${doc.id}" accept="${uploadConfig.allowedAccept}" >
                                     <label class="custom-file-label small text-muted" for="replace_${doc.id}" style="border-color: #ced4da; background-color: #fff;" >
                                       Choose file or drag here...
                                     </label>
@@ -1038,19 +1056,13 @@ router.get("/update_data", checkAuth, async (req, res) => {
     const errorMessage = req.flash("error")[0] || "";
 
     return res.render("update_data.ejs", {
-        integration,
-        totalDocuments: documents.length,
-        documentsHTML,
-        successMessage,
-        errorMessage,
+        maxMB: uploadConfig.maxMB,
+        maxFiles: uploadConfig.maxFiles,
+        maxTotalMB: uploadConfig.maxTotalMB,
 
-        maxMB: MAX_MB,
-        maxFiles: MAX_FILES,
-        maxTotalMB: MAX_TOTAL_MB,
-
-        allowedExtensions: ALLOWED_EXTENSIONS,
-        allowedAccept: ALLOWED_ACCEPT,
-        allowedFormatLabel: ALLOWED_FORMAT_LABEL,
+        allowedExtensions: uploadConfig.allowedExtensions,
+        allowedAccept: uploadConfig.allowedAccept,
+        allowedFormatLabel: uploadConfig.allowedFormatLabel,
 
         uploadMessages: UPLOAD_MESSAGES
     });
@@ -1061,10 +1073,10 @@ router.get("/update_data", checkAuth, async (req, res) => {
 });
 
 
-router.post("/update_data",checkAuth,upload.fields([
-    { name: "newDocuments", maxCount: MAX_FILES },
-    { name: "replacementFiles", maxCount: MAX_FILES }
-  ]),
+router.post("/update_data", checkAuth, upload.fields([
+        { name: "newDocuments" },
+        { name: "replacementFiles" }
+    ]),
   async (req, res) => {
     const id = Number(req.query.id);
     const redirectUrl = `/update_data?id=${encodeURIComponent(id)}`;
@@ -1089,10 +1101,12 @@ router.post("/update_data",checkAuth,upload.fields([
           ...replacementFiles
       ];
 
-      if (totalFiles.length > MAX_FILES) {
+      const config = req.uploadConfig;
+
+      if (totalFiles.length > config.maxFiles) {
           throw new Error(
               getUploadMessage("maxFilesExceeded", {
-                  maxFiles: MAX_FILES
+                  maxFiles: config.maxFiles
               })
           );
       }
@@ -1102,12 +1116,23 @@ router.post("/update_data",checkAuth,upload.fields([
           0
       );
 
-      if (totalFileSize > MAX_TOTAL_SIZE) {
+      if (totalFileSize > config.maxTotalSize) {
           throw new Error(
               getUploadMessage("totalSizeExceeded", {
-                  maxTotalMB: MAX_TOTAL_MB
+                  maxTotalMB: config.maxTotalMB
               })
           );
+      }
+
+      for (const file of totalFiles) {
+          if (file.size > config.maxFileSize) {
+              throw new Error(
+                  getUploadMessage("fileTooLarge", {
+                      maxMB: config.maxMB
+                  })
+              );
+          }
+
       }
 
       await validateFileSignatures(totalFiles);
