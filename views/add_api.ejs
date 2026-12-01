@@ -39,9 +39,15 @@
 
                     <div class="card-body p-4">
 
-                        <h6 class="font-weight-bold mb-3">
-                            Add New API
-                        </h6>
+                        <div>
+                            <h6 class="font-weight-bold mb-1">
+                                Add New API
+                            </h6>
+
+                            <small class="text-muted">
+                                Input API name with max 150 characters.
+                            </small>
+                        </div>
 
                         <hr>
 
@@ -55,10 +61,6 @@
 
                             <div class="form-group mb-3">
 
-                                <label for="apiName" class="font-weight-bold">
-                                    API Name <span class="text-danger">*</span>
-                                </label>
-
                                 <input
                                     type="text"
                                     class="form-control"
@@ -69,10 +71,6 @@
                                     autocomplete="off"
                                     required
                                 >
-
-                                <small class="form-text text-muted">
-                                    API Name maksimal 150 karakter.
-                                </small>
 
                             </div>
 
@@ -117,14 +115,12 @@
                                 </small>
                             </div>
 
-                            <span class="badge badge-primary px-3 py-2" id="apiTotalBadge">
-                                <%= dataLength %> API
-                            </span>
-
                         </div>
 
+                        <hr>
+
                         <!-- SEARCH -->
-                        <div class="api-search-wrapper mb-3 flex-shrink-0">
+                        <div class="api-search-wrapper mb-3 flex-shrink-0 w-100">
 
                             <div class="input-group">
 
@@ -165,8 +161,6 @@
                             </small>
 
                         </div>
-
-                        <hr class="mt-0 flex-shrink-0">
 
                         <!-- TABLE SCROLL AREA -->
                         <div class="api-table-scroll">
