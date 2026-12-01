@@ -1,77 +1,108 @@
+<body class="bg-light">
 
-let rowsData = "";
+    <div class="app-layout">
 
-if (result.rows.length === 0) {
-    rowsData = `
-        <tr>
-            <td colspan="3" class="text-center text-muted py-5">
-                No registered API names found.
-            </td>
-        </tr>
-    `;
-} else {
-    for (let i = 0; i < result.rows.length; i++) {
-        const item = result.rows[i];
-        const searchableName = escapeHTML(
-            item.api_name.toLocaleLowerCase("id-ID")
-        );
+        <%- include('./partials/sidebar.ejs') %>
 
-        rowsData += `
-            <tr
-                data-api-row
-                data-search="${searchableName}"
-            >
-                <td class="text-center text-muted">
-                    ${i + 1}
-                </td>
+        <main class="app-main">
 
-                <td>
-                    <span class="font-weight-semibold">
-                        ${escapeHTML(item.api_name)}
-                    </span>
-                </td>
+            <div class="container-fluid px-0 app-content">
 
-                <td class="text-center text-nowrap">
-                    <button
-                        type="button"
-                        class="btn btn-sm btn-outline-primary mr-1"
-                        data-toggle="modal"
-                        data-target="#modalEditApi"
-                        data-id="${item.id}"
-                        data-name="${escapeHTML(item.api_name)}"
-                        aria-label="Edit ${escapeHTML(item.api_name)}"
-                    >
-                        Edit
-                    </button>
+                <!-- PAGE HEADER -->
+                <div class="mb-4 flex-shrink-0">
+                    <h3 class="font-weight-bold text-primary mb-2">
+                        Manage API Name
+                    </h3>
 
-                    <button
-                        type="button"
-                        class="btn btn-sm btn-outline-danger"
-                        data-toggle="modal"
-                        data-target="#modalDeleteApi"
-                        data-id="${item.id}"
-                        data-name="${escapeHTML(item.api_name)}"
-                        aria-label="Delete ${escapeHTML(item.api_name)}"
-                    >
-                        Delete
-                    </button>
-                </td>
-            </tr>
-        `;
-    }
-}
+                    <p class="text-muted mb-0">
+                        Manage the list of API names used during integration uploads.
+                    </p>
+                </div>
 
+                <!-- ALERT -->
+                <div class="flex-shrink-0">
+                    <%- include('./partials/alerts.ejs') %>
+                </div>
 
+                <!-- ADD API -->
+                <div class="card shadow-sm border-0 rounded-lg mb-4 flex-shrink-0">
 
+                    <div class="card-body p-4">
 
+                        <h6 class="font-weight-bold mb-3">
+                            Add New API
+                        </h6>
 
+                        <hr>
 
+                        <form action="/add_api" method="POST" id="formAddApi">
 
-<div class="card shadow-sm border-0 rounded-lg overflow-hidden d-flex flex-column flex-fill min-height-0">
+                            <input
+                                type="hidden"
+                                name="_csrf"
+                                value="<%= csrfToken %>"
+                            >
 
-    <div class="card-body p-4 d-flex flex-column overflow-hidden flex-fill">
+                            <div class="form-group mb-3">
 
-        <!-- TABLE HEADER -->
+                                <label for="apiName" class="font-weight-bold">
+                                    API Name <span class="text-danger">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="apiName"
+                                    name="apiName"
+                                    placeholder="Example: QRIS MPM SNAP"
+                                    maxlength="150"
+                                    autocomplete="off"
+                                    required
+                                >
+
+                                <small class="form-text text-muted">
+                                    API Name maksimal 150 karakter.
+                                </small>
+
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+
+                                <button
+                                    type="reset"
+                                    class="btn btn-light text-secondary mr-2"
+                                >
+                                    Reset
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary px-4"
+                                >
+                                    Save
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+<!-- REGISTERED API -->
+<div class="card shadow-sm border-0 rounded-lg api-card">
+
+    <div class="card-body p-4 api-card-body">
+
+        <!-- HEADER -->
         <div class="d-flex justify-content-between align-items-center mb-3 flex-shrink-0">
 
             <div>
@@ -135,8 +166,8 @@ if (result.rows.length === 0) {
 
         <hr class="mt-0 flex-shrink-0">
 
-        <!-- TABLE -->
-        <div class="api-table-scroll flex-fill">
+        <!-- TABLE SCROLL AREA -->
+        <div class="api-table-scroll">
 
             <table class="table table-hover mb-0 api-table">
 
@@ -162,6 +193,7 @@ if (result.rows.length === 0) {
 
                     <tr id="apiNoResults" hidden>
                         <td colspan="3" class="text-center py-5">
+
                             <div class="font-weight-bold text-dark mb-1">
                                 No matching API found
                             </div>
@@ -169,6 +201,7 @@ if (result.rows.length === 0) {
                             <small class="text-muted">
                                 Try another API name or clear your search.
                             </small>
+
                         </td>
                     </tr>
 
@@ -206,210 +239,94 @@ if (result.rows.length === 0) {
 
 
 
-(() => {
-    "use strict";
-
-    const searchInput = document.getElementById("apiSearch");
-    const clearButton = document.getElementById("clearApiSearch");
-    const tableBody = document.getElementById("apiTableBody");
-    const searchStatus = document.getElementById("apiSearchStatus");
-    const paginationInfo = document.getElementById("apiPaginationInfo");
-    const pagination = document.getElementById("apiPagination");
-    const noResults = document.getElementById("apiNoResults");
-    const totalBadge = document.getElementById("apiTotalBadge");
-
-    if (
-        !searchInput ||
-        !clearButton ||
-        !tableBody ||
-        !searchStatus ||
-        !paginationInfo ||
-        !pagination ||
-        !noResults ||
-        !totalBadge
-    ) {
-        return;
-    }
-
-    const allRows = Array.from(
-        tableBody.querySelectorAll("tr[data-api-row]")
-    );
-
-    const itemsPerPage = 8;
-
-    let currentPage = 1;
-    let filteredRows = [...allRows];
-
-    function getTotalPages() {
-        return Math.ceil(filteredRows.length / itemsPerPage);
-    }
-
-    function renderPagination() {
-        pagination.innerHTML = "";
-
-        const totalPages = getTotalPages();
-
-        if (totalPages <= 1) {
-            return;
-        }
-
-        function createButton(label, targetPage, disabled, active) {
-            const item = document.createElement("li");
-            item.className = "page-item";
-
-            if (disabled) item.classList.add("disabled");
-            if (active) item.classList.add("active");
-
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "page-link";
-            button.textContent = label;
-            button.disabled = disabled;
-
-            button.addEventListener("click", () => {
-                currentPage = targetPage;
-                renderTable();
-            });
-
-            item.appendChild(button);
-            return item;
-        }
-
-        pagination.appendChild(
-            createButton(
-                "‹",
-                currentPage - 1,
-                currentPage === 1,
-                false
-            )
-        );
-
-        for (let page = 1; page <= totalPages; page++) {
-            pagination.appendChild(
-                createButton(
-                    String(page),
-                    page,
-                    false,
-                    currentPage === page
-                )
-            );
-        }
-
-        pagination.appendChild(
-            createButton(
-                "›",
-                currentPage + 1,
-                currentPage === totalPages,
-                false
-            )
-        );
-    }
-
-    function renderTable() {
-        const total = filteredRows.length;
-        const totalPages = getTotalPages();
-
-        if (totalPages > 0 && currentPage > totalPages) {
-            currentPage = totalPages;
-        }
-
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        const endIndex = Math.min(
-            startIndex + itemsPerPage,
-            total
-        );
-
-        allRows.forEach(row => {
-            row.hidden = true;
-        });
-
-        filteredRows
-            .slice(startIndex, endIndex)
-            .forEach(row => {
-                row.hidden = false;
-            });
-
-        noResults.hidden = total !== 0;
-
-        clearButton.hidden = searchInput.value.trim().length === 0;
-
-        totalBadge.textContent = `${allRows.length} API`;
-
-        if (total === 0) {
-            searchStatus.textContent =
-                allRows.length === 0
-                    ? "No API names registered yet."
-                    : "No matching API names found.";
-
-            paginationInfo.textContent = "0 results";
-        } else {
-            searchStatus.textContent =
-                `${total} API name${total === 1 ? "" : "s"} found`;
-
-            paginationInfo.textContent =
-                `Showing ${startIndex + 1}–${endIndex} of ${total}`;
-        }
-
-        renderPagination();
-    }
-
-    function filterApiNames() {
-        const keyword = searchInput.value
-            .trim()
-            .toLocaleLowerCase("id-ID");
-
-        filteredRows = allRows.filter(row => {
-            const apiName = (
-                row.dataset.search || ""
-            ).toLocaleLowerCase("id-ID");
-
-            return apiName.includes(keyword);
-        });
-
-        currentPage = 1;
-        renderTable();
-    }
-
-    searchInput.addEventListener("input", filterApiNames);
-
-    clearButton.addEventListener("click", () => {
-        searchInput.value = "";
-        filterApiNames();
-        searchInput.focus();
-    });
-
-    renderTable();
-
-})();
 
 
 
+/* =========================================
+   API NAME PAGE LAYOUT
+========================================= */
 
-
-
-
-
-/* API NAME TABLE */
-
-.min-height-0 {
-    min-height: 0;
+.app-layout {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
 }
+
+.app-main {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.app-content {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================================
+   API REGISTERED CARD
+========================================= */
+
+.api-card {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.api-card-body {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* =========================================
+   API SEARCH
+========================================= */
 
 .api-search-wrapper {
-    max-width: 480px;
     width: 100%;
+    max-width: 480px;
+    flex-shrink: 0;
 }
 
+/* =========================================
+   API TABLE SCROLL
+========================================= */
+
 .api-table-scroll {
+    flex: 1 1 0;
     min-height: 0;
+    min-width: 0;
+    width: 100%;
     overflow: auto;
+    position: relative;
+    border: 1px solid #e2e8f0;
     border-radius: 6px;
+    background: #fff;
 }
 
 .api-table {
+    width: 100%;
     min-width: 520px;
+    margin-bottom: 0;
     border-collapse: separate;
     border-spacing: 0;
+    table-layout: fixed;
 }
 
 .api-table thead th {
@@ -418,8 +335,7 @@ if (result.rows.length === 0) {
     z-index: 2;
     background: #2563eb;
     color: #fff;
-    border-top: 0;
-    border-bottom: 0;
+    border: 0;
     padding: 13px 16px;
     font-size: 13px;
     font-weight: 600;
@@ -430,6 +346,7 @@ if (result.rows.length === 0) {
     padding: 13px 16px;
     vertical-align: middle;
     font-size: 14px;
+    overflow-wrap: anywhere;
 }
 
 .api-table tbody tr:hover {
@@ -448,6 +365,14 @@ if (result.rows.length === 0) {
     display: none !important;
 }
 
+/* =========================================
+   API PAGINATION
+========================================= */
+
+#apiPagination {
+    flex-wrap: wrap;
+}
+
 #apiPagination .page-link {
     color: #2563eb;
     cursor: pointer;
@@ -464,7 +389,16 @@ if (result.rows.length === 0) {
     color: #adb5bd;
 }
 
+/* =========================================
+   RESPONSIVE
+========================================= */
+
 @media (max-width: 768px) {
+
+    .app-main {
+        padding: 24px;
+    }
+
     .api-search-wrapper {
         max-width: 100%;
     }
@@ -472,12 +406,13 @@ if (result.rows.length === 0) {
     .api-table tbody td {
         padding: 11px 12px;
     }
+
 }
 
+@media (max-width: 576px) {
 
+    .app-main {
+        padding: 16px;
+    }
 
-
-
-
-
-noResults.hidden = total !== 0 || allRows.length === 0;
+}
