@@ -26,14 +26,14 @@
 
                     <%- include('./partials/alerts.ejs') %>
 
-                    <div class="dashboard-search mb-3">
-                        <div class="dashboard-search-input-wrap">
+                    <div class="dashboard-search mb-3 w-100">
+                        <div class="dashboard-search-input-wrap w-100" style="max-width: 100%;">
                             <span class="dashboard-search-icon" aria-hidden="true">⌕</span>
 
                             <input
                                 type="search"
                                 id="integrationSearch"
-                                class="form-control dashboard-search-input"
+                                class="form-control dashboard-search-input w-100"
                                 placeholder="Search partner, API name, or date..."
                                 aria-label="Search integration documents"
                                 autocomplete="off"
@@ -48,16 +48,6 @@
                             >
                                 &times;
                             </button>
-                        </div>
-
-                        <div class="dashboard-search-meta">
-                            <small
-                                id="integrationSearchStatus"
-                                class="text-muted"
-                                aria-live="polite"
-                            >
-                                Search integration documents
-                            </small>
                         </div>
                     </div>
 
@@ -180,21 +170,22 @@
 
             const searchInput = document.getElementById("integrationSearch");
             const clearButton = document.getElementById("clearIntegrationSearch");
-            const searchStatus = document.getElementById("integrationSearchStatus");
             const tableBody = document.querySelector(".table tbody");
 
-            if (!searchInput || !clearButton || !searchStatus || !tableBody) {
+            // Jika elemen tidak ditemukan di halaman, hentikan script
+            if (!searchInput || !clearButton || !tableBody) {
                 return;
             }
 
+            // Mengambil semua baris yang memiliki atribut data-search
             const rows = Array.from(
                 tableBody.querySelectorAll("tr[data-search]")
             );
 
             const initialEmptyRow = tableBody.querySelector("tr:not([data-search])");
 
+            // Membuat baris notifikasi ketika data tidak ditemukan
             const noResultsRow = document.createElement("tr");
-
             noResultsRow.innerHTML = `
                 <td colspan="8" class="text-center text-muted py-5">
                     <div class="font-weight-bold mb-1">
@@ -213,13 +204,13 @@
 
                 let visibleCount = 0;
 
+                // Memfilter baris tabel secara real-time
                 rows.forEach((row) => {
                     const searchableText = (
                         row.dataset.search || ""
                     ).toLocaleLowerCase("id-ID");
 
                     const isMatch = searchableText.includes(query);
-
                     row.hidden = !isMatch;
 
                     if (isMatch) {
@@ -231,6 +222,7 @@
                     initialEmptyRow.hidden = query.length > 0;
                 }
 
+                // Menampilkan notifikasi "No matching" jika filter kosong
                 if (query && visibleCount === 0 && rows.length > 0) {
                     if (!noResultsRow.isConnected) {
                         tableBody.appendChild(noResultsRow);
@@ -239,31 +231,21 @@
                     noResultsRow.remove();
                 }
 
+                // Menyembunyikan/menampilkan tombol kustom silang (X)
                 clearButton.hidden = query.length === 0;
-
-                if (rows.length === 0) {
-                    searchStatus.textContent = "No integration data available";
-                } else if (query.length === 0) {
-                    searchStatus.textContent =
-                        rows.length + (
-                            rows.length === 1
-                                ? " integration available"
-                                : " integrations available"
-                        );
-                } else {
-                    searchStatus.textContent =
-                        visibleCount + " of " + rows.length + " integrations found";
-                }
             }
 
+            // Menjalankan fungsi setiap kali ada input teks
             searchInput.addEventListener("input", filterIntegrations);
 
+            // Fungsi tombol silang untuk membersihkan input data
             clearButton.addEventListener("click", () => {
                 searchInput.value = "";
                 filterIntegrations();
                 searchInput.focus();
             });
 
+            // Inisialisasi awal saat halaman pertama dimuat
             filterIntegrations();
         })();
     </script>

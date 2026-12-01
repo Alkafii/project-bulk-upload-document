@@ -1532,6 +1532,85 @@ router.post("/delete", checkAuth, async (req, res) => {
 });
 
 
+router.get("/add_api", checkAuth, async (req, res) => {
+  try {
+    const result = (await db.query("SELECT api_name FROM add_api_name")).rows;
+    const dataDb = result.map(row => row.api_name);
+    
+    let rowsData = "";
+
+    if (dataDb.length === 0) {
+      rowsData = `<tr>
+                    <td colspan="3" class="text-center text-muted py-4">
+                      No registered API names found.
+                    </td>
+                  </tr>`;
+    } else {
+      for (let i = 0; i < dataDb.length; i++) {
+        rowsData += `<tr class="align-middle">
+                        <td class="text-center font-weight-bold text-muted">${i + 1}</td>
+                        <td class="font-weight-bold">${dataDb[i]}</td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-primary mr-1" data-toggle="modal" data-target="#modalEditDocument" data-name="${dataDb[i]}">Edit</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-trigger-delete" data-toggle="modal" data-target="#modalDeleteConfirmation" data-document="${dataDb[i]}">Delete</button>
+                        </td>
+                    </tr>`;
+      }
+    }
+
+    res.render("add_api.ejs", { 
+      rowsData: rowsData,
+      dataLength: result.length,
+
+      csrfToken: req.csrfToken ? req.csrfToken() : null
+    });
+  } catch(err) {
+    console.error("Error fetching api names:", err);
+    res.status(500).send("Internal Server Error");
+  }
+});
+
+
+router.post("/add_api", checkAuth, async (req, res) => {
+  try {
+    let apiName = req.body.apiName;
+    
+    if (!apiName || apiName.trim() === "") {
+        req.flash("error", "Nama API tidak boleh kosong!");
+        return res.redirect("/add_api"); // Diubah ke /add_api
+    }
+
+    apiName = apiName.trim();
+
+    if (apiName.length > 150) {
+        req.flash("error", "Nama API terlalu panjang! Maksimal 150 karakter.");
+        return res.redirect("/add_api"); // Diubah ke /add_api
+    }
+
+    const checkDuplicate = await db.query(
+        "SELECT id FROM add_api_name WHERE api_name ILIKE $1", 
+        [apiName]
+    );
+
+    if (checkDuplicate.rows.length > 0) {
+        req.flash("error", `API dengan nama "${apiName}" sudah terdaftar!`);
+        return res.redirect("/add_api"); // Diubah ke /add_api
+    }
+
+    console.log("Menambahkan API Baru yang Aman:", apiName);
+    await db.query("INSERT INTO add_api_name (api_name) VALUES ($1)", [apiName]);
+
+    req.flash("success", "API Baru berhasil ditambahkan!");
+    return res.redirect("/add_api"); // Diubah ke /add_api
+
+  } catch(err) {
+    console.error("Error POST /add_api:", err); 
+    req.flash("error", "Terjadi kesalahan server saat menyimpan data API baru.");
+    return res.redirect("/add_api"); // Diubah ke /add_api
+  }
+});
+
+
 router.get("/login", isAlreadyLoggedIn, (req, res) => {
   res.render("login.ejs", { errorMessage: req.flash("error")[0] || "" });
 });
