@@ -1,799 +1,483 @@
 
-router.get("/add_api", checkAuth, async (req, res) => {
-    try {
-        const result = await db.query(
-            `SELECT id, api_name
-             FROM api_name
-             ORDER BY api_name ASC`
+let rowsData = "";
+
+if (result.rows.length === 0) {
+    rowsData = `
+        <tr>
+            <td colspan="3" class="text-center text-muted py-5">
+                No registered API names found.
+            </td>
+        </tr>
+    `;
+} else {
+    for (let i = 0; i < result.rows.length; i++) {
+        const item = result.rows[i];
+        const searchableName = escapeHTML(
+            item.api_name.toLocaleLowerCase("id-ID")
         );
 
-        let rowsData = "";
+        rowsData += `
+            <tr
+                data-api-row
+                data-search="${searchableName}"
+            >
+                <td class="text-center text-muted">
+                    ${i + 1}
+                </td>
 
-        if (result.rows.length === 0) {
-            rowsData = `
-                <tr>
-                    <td colspan="3" class="text-center text-muted py-4">
-                        No registered API names found.
-                    </td>
-                </tr>
-            `;
-        } else {
-            for (let i = 0; i < result.rows.length; i++) {
-                const item = result.rows[i];
+                <td>
+                    <span class="font-weight-semibold">
+                        ${escapeHTML(item.api_name)}
+                    </span>
+                </td>
 
-                rowsData += `
-                    <tr class="align-middle">
-                        <td class="text-center text-muted font-weight-bold">
-                            ${i + 1}
-                        </td>
+                <td class="text-center text-nowrap">
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary mr-1"
+                        data-toggle="modal"
+                        data-target="#modalEditApi"
+                        data-id="${item.id}"
+                        data-name="${escapeHTML(item.api_name)}"
+                        aria-label="Edit ${escapeHTML(item.api_name)}"
+                    >
+                        Edit
+                    </button>
 
-                        <td class="font-weight-bold">
-                            ${escapeHTML(item.api_name)}
-                        </td>
-
-                        <td class="text-center text-nowrap">
-                            <button
-                                type="button"
-                                class="btn btn-sm btn-outline-primary mr-1"
-                                data-toggle="modal"
-                                data-target="#modalEditApi"
-                                data-id="${item.id}"
-                                data-name="${escapeHTML(item.api_name)}"
-                            >
-                                Edit
-                            </button>
-
-                            <button
-                                type="button"
-                                class="btn btn-sm btn-outline-danger"
-                                data-toggle="modal"
-                                data-target="#modalDeleteApi"
-                                data-id="${item.id}"
-                                data-name="${escapeHTML(item.api_name)}"
-                            >
-                                Delete
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }
-        }
-
-        return res.render("add_api.ejs", {
-            rowsData,
-            dataLength: result.rows.length,
-            successMessage: req.flash("success")[0] || "",
-            errorMessage: req.flash("error")[0] || ""
-        });
-
-    } catch (err) {
-        console.error("GET /add_api error:", err);
-
-        return res.status(500).send(
-            "Gagal mengambil daftar API Name."
-        );
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        data-toggle="modal"
+                        data-target="#modalDeleteApi"
+                        data-id="${item.id}"
+                        data-name="${escapeHTML(item.api_name)}"
+                        aria-label="Delete ${escapeHTML(item.api_name)}"
+                    >
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        `;
     }
-});
-
-
-// CREATE API NAME
-router.post("/add_api", checkAuth, async (req, res) => {
-    try {
-        const apiName = typeof req.body.apiName === "string"
-            ? req.body.apiName.trim()
-            : "";
-
-        if (!apiName) {
-            return flashError(
-                req, res,
-                "API Name tidak boleh kosong.",
-                "/add_api"
-            );
-        }
-
-        if (apiName.length > 150) {
-            return flashError(
-                req, res,
-                "API Name maksimal 150 karakter.",
-                "/add_api"
-            );
-        }
-
-        const duplicate = await db.query(
-            `SELECT id
-             FROM api_name
-             WHERE LOWER(TRIM(api_name)) = LOWER($1)
-             LIMIT 1`,
-            [apiName]
-        );
-
-        if (duplicate.rows.length > 0) {
-            return flashError(
-                req, res,
-                "API Name tersebut sudah terdaftar.",
-                "/add_api"
-            );
-        }
-
-        await db.query(
-            `INSERT INTO api_name (api_name)
-             VALUES ($1)`,
-            [apiName]
-        );
-
-        req.flash(
-            "success",
-            "API Name berhasil ditambahkan."
-        );
-
-        return res.redirect("/add_api");
-
-    } catch (err) {
-        console.error("POST /add_api error:", err);
-
-        if (err.code === "23505") {
-            return flashError(
-                req, res,
-                "API Name tersebut sudah terdaftar.",
-                "/add_api"
-            );
-        }
-
-        return flashError(
-            req, res,
-            "Terjadi kesalahan saat menambahkan API Name.",
-            "/add_api"
-        );
-    }
-});
-
-
-// UPDATE API NAME
-router.post("/add_api/update", checkAuth, async (req, res) => {
-    let client;
-
-    try {
-        const id = Number(req.body.id);
-
-        const apiName = typeof req.body.apiName === "string"
-            ? req.body.apiName.trim()
-            : "";
-
-        if (!Number.isSafeInteger(id) || id <= 0) {
-            return flashError(
-                req, res,
-                "ID API Name tidak valid.",
-                "/add_api"
-            );
-        }
-
-        if (!apiName) {
-            return flashError(
-                req, res,
-                "API Name tidak boleh kosong.",
-                "/add_api"
-            );
-        }
-
-        if (apiName.length > 150) {
-            return flashError(
-                req, res,
-                "API Name maksimal 150 karakter.",
-                "/add_api"
-            );
-        }
-
-        const duplicate = await db.query(
-            `SELECT id
-             FROM api_name
-             WHERE LOWER(TRIM(api_name)) = LOWER($1)
-               AND id <> $2
-             LIMIT 1`,
-            [apiName, id]
-        );
-
-        if (duplicate.rows.length > 0) {
-            return flashError(
-                req, res,
-                "API Name tersebut sudah digunakan.",
-                "/add_api"
-            );
-        }
-
-        client = await db.connect();
-
-        await client.query("BEGIN");
-
-        const existing = await client.query(
-            `SELECT api_name
-             FROM api_name
-             WHERE id = $1
-             FOR UPDATE`,
-            [id]
-        );
-
-        if (!existing.rows[0]) {
-            await client.query("ROLLBACK");
-
-            return flashError(
-                req, res,
-                "API Name tidak ditemukan.",
-                "/add_api"
-            );
-        }
-
-        const oldApiName = existing.rows[0].api_name;
-
-        await client.query(
-            `UPDATE api_name
-             SET api_name = $1,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $2`,
-            [apiName, id]
-        );
-
-        // Sinkronkan nama API pada data integrasi yang sudah ada.
-        await client.query(
-            `UPDATE upload_document
-             SET api_name = $1
-             WHERE LOWER(TRIM(api_name)) = LOWER($2)`,
-            [apiName, oldApiName]
-        );
-
-        await client.query("COMMIT");
-
-        req.flash(
-            "success",
-            "API Name berhasil diperbarui."
-        );
-
-        return res.redirect("/add_api");
-
-    } catch (err) {
-        if (client) {
-            await client.query("ROLLBACK").catch(() => {});
-        }
-
-        console.error("POST /add_api/update error:", err);
-
-        if (err.code === "23505") {
-            return flashError(
-                req, res,
-                "API Name tersebut sudah terdaftar.",
-                "/add_api"
-            );
-        }
-
-        return flashError(
-            req, res,
-            "Terjadi kesalahan saat memperbarui API Name.",
-            "/add_api"
-        );
-
-    } finally {
-        client?.release();
-    }
-});
-
-
-// DELETE API NAME
-router.post("/add_api/delete", checkAuth, async (req, res) => {
-    let client;
-
-    try {
-        const id = Number(req.body.id);
-
-        if (!Number.isSafeInteger(id) || id <= 0) {
-            return flashError(
-                req, res,
-                "ID API Name tidak valid.",
-                "/add_api"
-            );
-        }
-
-        client = await db.connect();
-
-        await client.query("BEGIN");
-
-        const existing = await client.query(
-            `SELECT id, api_name
-             FROM api_name
-             WHERE id = $1
-             FOR UPDATE`,
-            [id]
-        );
+}
 
-        if (!existing.rows[0]) {
-            await client.query("ROLLBACK");
 
-            return flashError(
-                req, res,
-                "API Name tidak ditemukan.",
-                "/add_api"
-            );
-        }
 
-        const apiName = existing.rows[0].api_name;
 
-        const usage = await client.query(
-            `SELECT COUNT(*)::int AS total
-             FROM upload_document
-             WHERE LOWER(TRIM(api_name)) = LOWER($1)`,
-            [apiName]
-        );
 
-        if (usage.rows[0].total > 0) {
-            await client.query("ROLLBACK");
 
-            return flashError(
-                req, res,
-                "API Name tidak dapat dihapus karena masih digunakan oleh data integrasi.",
-                "/add_api"
-            );
-        }
 
-        await client.query(
-            `DELETE FROM api_name
-             WHERE id = $1`,
-            [id]
-        );
+<div class="card shadow-sm border-0 rounded-lg overflow-hidden d-flex flex-column flex-fill min-height-0">
 
-        await client.query("COMMIT");
+    <div class="card-body p-4 d-flex flex-column overflow-hidden flex-fill">
 
-        req.flash(
-            "success",
-            "API Name berhasil dihapus."
-        );
+        <!-- TABLE HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-shrink-0">
 
-        return res.redirect("/add_api");
+            <div>
+                <h6 class="font-weight-bold mb-1">
+                    Registered API
+                </h6>
 
-    } catch (err) {
-        if (client) {
-            await client.query("ROLLBACK").catch(() => {});
-        }
+                <small class="text-muted">
+                    Browse and manage your registered API names.
+                </small>
+            </div>
 
-        console.error("POST /add_api/delete error:", err);
+            <span class="badge badge-primary px-3 py-2" id="apiTotalBadge">
+                <%= dataLength %> API
+            </span>
 
-        return flashError(
-            req, res,
-            "Terjadi kesalahan saat menghapus API Name.",
-            "/add_api"
-        );
+        </div>
 
-    } finally {
-        client?.release();
-    }
-});
+        <!-- SEARCH -->
+        <div class="api-search-wrapper mb-3 flex-shrink-0">
 
+            <div class="input-group">
 
-
-
-
-
-
-
-
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>Manage API Name</title>
-
-    <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css"
-        integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh"
-        crossorigin="anonymous"
-    >
-
-    <link rel="stylesheet" href="/style/style.css">
-</head>
-
-<body class="bg-light">
-
-    <div class="d-flex w-100" style="min-height: 100vh;">
-
-        <%- include('./partials/sidebar.ejs') %>
-
-        <main class="flex-fill p-5 overflow-auto">
-
-            <div class="container-fluid px-0">
-
-                <div class="mb-4">
-                    <h3 class="font-weight-bold text-primary mb-2">
-                        Manage API Name
-                    </h3>
-
-                    <p class="text-muted mb-0">
-                        Manage the list of API names used during integration uploads.
-                    </p>
+                <div class="input-group-prepend">
+                    <span class="input-group-text bg-white text-muted">
+                        <span aria-hidden="true">&#128269;</span>
+                    </span>
                 </div>
 
-                <%- include('./partials/alerts.ejs') %>
+                <input
+                    type="search"
+                    id="apiSearch"
+                    class="form-control"
+                    placeholder="Search API name..."
+                    aria-label="Search registered API names"
+                    autocomplete="off"
+                >
 
-                <!-- ADD API NAME -->
-                <div class="card shadow-sm border-0 rounded-lg mb-4">
-
-                    <div class="card-body p-4">
-
-                        <h6 class="font-weight-bold mb-3">
-                            Add New API
-                        </h6>
-
-                        <hr>
-
-                        <form
-                            action="/add_api"
-                            method="POST"
-                            id="formAddApi"
-                        >
-
-                            <input
-                                type="hidden"
-                                name="_csrf"
-                                value="<%= csrfToken %>"
-                            >
-
-                            <div class="form-group">
-
-                                <label for="apiName">
-                                    API Name
-                                    <span class="text-danger">*</span>
-                                </label>
-
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    id="apiName"
-                                    name="apiName"
-                                    placeholder="Example: QRIS MPM SNAP"
-                                    maxlength="150"
-                                    autocomplete="off"
-                                    required
-                                >
-
-                                <small class="form-text text-muted">
-                                    API Name maksimal 150 karakter.
-                                </small>
-
-                            </div>
-
-                            <div class="d-flex justify-content-end">
-
-                                <button
-                                    type="reset"
-                                    class="btn btn-light text-secondary mr-2"
-                                >
-                                    Reset
-                                </button>
-
-                                <button
-                                    type="submit"
-                                    class="btn btn-primary px-4"
-                                >
-                                    Save
-                                </button>
-
-                            </div>
-
-                        </form>
-
-                    </div>
-
-                </div>
-
-
-                <!-- API NAME TABLE -->
-                <div class="card shadow-sm border-0 rounded-lg overflow-hidden">
-
-                    <div class="card-body p-4">
-
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-
-                            <h6 class="font-weight-bold mb-0">
-                                Registered API
-                            </h6>
-
-                            <span class="badge badge-primary px-2 py-1">
-                                Found <%= dataLength %> API
-                            </span>
-
-                        </div>
-
-                        <hr>
-
-                        <div class="table-responsive">
-
-                            <table class="table table-hover mb-0">
-
-                                <thead class="bg-primary text-white">
-                                    <tr>
-                                        <th width="10%" class="text-center">
-                                            No
-                                        </th>
-
-                                        <th width="60%">
-                                            API Name
-                                        </th>
-
-                                        <th width="30%" class="text-center">
-                                            Action
-                                        </th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    <%- rowsData %>
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
-                    </div>
-
+                <div class="input-group-append">
+                    <button
+                        type="button"
+                        id="clearApiSearch"
+                        class="btn btn-light border"
+                        hidden
+                    >
+                        Clear
+                    </button>
                 </div>
 
             </div>
 
-        </main>
-
-    </div>
-
-
-    <!-- EDIT API MODAL -->
-    <div
-        class="modal fade"
-        id="modalEditApi"
-        tabindex="-1"
-        role="dialog"
-        aria-labelledby="modalEditApiTitle"
-        aria-hidden="true"
-    >
-
-        <div class="modal-dialog modal-dialog-centered" role="document">
-
-            <form
-                action="/add_api/update"
-                method="POST"
-                class="modal-content"
-                id="formEditApi"
+            <small
+                class="text-muted d-block mt-2"
+                id="apiSearchStatus"
+                aria-live="polite"
             >
+                Showing <%= dataLength %> API names
+            </small>
 
-                <div class="modal-header">
+        </div>
 
-                    <h5 class="modal-title" id="modalEditApiTitle">
-                        Edit API Name
-                    </h5>
+        <hr class="mt-0 flex-shrink-0">
 
-                    <button
-                        type="button"
-                        class="close"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                    >
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+        <!-- TABLE -->
+        <div class="api-table-scroll flex-fill">
 
-                </div>
+            <table class="table table-hover mb-0 api-table">
 
-                <div class="modal-body">
+                <thead>
+                    <tr>
+                        <th scope="col" class="text-center api-number-column">
+                            No.
+                        </th>
 
-                    <input
-                        type="hidden"
-                        name="_csrf"
-                        value="<%= csrfToken %>"
-                    >
-
-                    <input
-                        type="hidden"
-                        name="id"
-                        id="editApiId"
-                    >
-
-                    <div class="form-group mb-0">
-
-                        <label for="editApiName">
+                        <th scope="col">
                             API Name
-                            <span class="text-danger">*</span>
-                        </label>
+                        </th>
 
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="editApiName"
-                            name="apiName"
-                            maxlength="150"
-                            required
-                        >
+                        <th scope="col" class="text-center api-action-column">
+                            Action
+                        </th>
+                    </tr>
+                </thead>
 
-                    </div>
+                <tbody id="apiTableBody">
 
-                </div>
+                    <%- rowsData %>
 
-                <div class="modal-footer">
+                    <tr id="apiNoResults" hidden>
+                        <td colspan="3" class="text-center py-5">
+                            <div class="font-weight-bold text-dark mb-1">
+                                No matching API found
+                            </div>
 
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        data-dismiss="modal"
-                    >
-                        Cancel
-                    </button>
+                            <small class="text-muted">
+                                Try another API name or clear your search.
+                            </small>
+                        </td>
+                    </tr>
 
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                    >
-                        Save Changes
-                    </button>
+                </tbody>
 
-                </div>
+            </table>
 
-            </form>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top flex-shrink-0">
+
+            <small
+                class="text-muted"
+                id="apiPaginationInfo"
+            ></small>
+
+            <nav aria-label="API table pagination">
+                <ul
+                    class="pagination pagination-sm mb-0"
+                    id="apiPagination"
+                ></ul>
+            </nav>
 
         </div>
 
     </div>
 
-
-    <!-- DELETE API MODAL -->
-    <div
-        class="modal fade"
-        id="modalDeleteApi"
-        tabindex="-1"
-        role="dialog"
-        aria-labelledby="modalDeleteApiTitle"
-        aria-hidden="true"
-    >
-
-        <div class="modal-dialog modal-dialog-centered" role="document">
-
-            <form
-                action="/add_api/delete"
-                method="POST"
-                class="modal-content"
-                id="formDeleteApi"
-            >
-
-                <div class="modal-header">
-
-                    <h5 class="modal-title" id="modalDeleteApiTitle">
-                        Delete API Name
-                    </h5>
-
-                    <button
-                        type="button"
-                        class="close"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                    >
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-
-                </div>
-
-                <div class="modal-body">
-
-                    <input
-                        type="hidden"
-                        name="_csrf"
-                        value="<%= csrfToken %>"
-                    >
-
-                    <input
-                        type="hidden"
-                        name="id"
-                        id="deleteApiId"
-                    >
-
-                    <p class="mb-0">
-                        Are you sure you want to delete API Name
-                        <strong id="deleteApiName"></strong>?
-                    </p>
-
-                </div>
-
-                <div class="modal-footer">
-
-                    <button
-                        type="button"
-                        class="btn btn-light"
-                        data-dismiss="modal"
-                    >
-                        Cancel
-                    </button>
-
-                    <button
-                        type="submit"
-                        class="btn btn-danger"
-                    >
-                        Delete
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-
-    </div>
+</div>
 
 
-    <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/js/bootstrap.min.js"></script>
 
-    <script>
-        (() => {
-            "use strict";
 
-            const editModal = document.getElementById("modalEditApi");
-            const deleteModal = document.getElementById("modalDeleteApi");
 
-            // EDIT API
-            $(editModal).on("show.bs.modal", function (event) {
 
-                const button = event.relatedTarget;
+(() => {
+    "use strict";
 
-                document.getElementById("editApiId").value =
-                    button.getAttribute("data-id");
+    const searchInput = document.getElementById("apiSearch");
+    const clearButton = document.getElementById("clearApiSearch");
+    const tableBody = document.getElementById("apiTableBody");
+    const searchStatus = document.getElementById("apiSearchStatus");
+    const paginationInfo = document.getElementById("apiPaginationInfo");
+    const pagination = document.getElementById("apiPagination");
+    const noResults = document.getElementById("apiNoResults");
+    const totalBadge = document.getElementById("apiTotalBadge");
 
-                document.getElementById("editApiName").value =
-                    button.getAttribute("data-name");
+    if (
+        !searchInput ||
+        !clearButton ||
+        !tableBody ||
+        !searchStatus ||
+        !paginationInfo ||
+        !pagination ||
+        !noResults ||
+        !totalBadge
+    ) {
+        return;
+    }
 
+    const allRows = Array.from(
+        tableBody.querySelectorAll("tr[data-api-row]")
+    );
+
+    const itemsPerPage = 8;
+
+    let currentPage = 1;
+    let filteredRows = [...allRows];
+
+    function getTotalPages() {
+        return Math.ceil(filteredRows.length / itemsPerPage);
+    }
+
+    function renderPagination() {
+        pagination.innerHTML = "";
+
+        const totalPages = getTotalPages();
+
+        if (totalPages <= 1) {
+            return;
+        }
+
+        function createButton(label, targetPage, disabled, active) {
+            const item = document.createElement("li");
+            item.className = "page-item";
+
+            if (disabled) item.classList.add("disabled");
+            if (active) item.classList.add("active");
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "page-link";
+            button.textContent = label;
+            button.disabled = disabled;
+
+            button.addEventListener("click", () => {
+                currentPage = targetPage;
+                renderTable();
             });
 
-            $(editModal).on("shown.bs.modal", function () {
-                document.getElementById("editApiName").focus();
+            item.appendChild(button);
+            return item;
+        }
+
+        pagination.appendChild(
+            createButton(
+                "‹",
+                currentPage - 1,
+                currentPage === 1,
+                false
+            )
+        );
+
+        for (let page = 1; page <= totalPages; page++) {
+            pagination.appendChild(
+                createButton(
+                    String(page),
+                    page,
+                    false,
+                    currentPage === page
+                )
+            );
+        }
+
+        pagination.appendChild(
+            createButton(
+                "›",
+                currentPage + 1,
+                currentPage === totalPages,
+                false
+            )
+        );
+    }
+
+    function renderTable() {
+        const total = filteredRows.length;
+        const totalPages = getTotalPages();
+
+        if (totalPages > 0 && currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = Math.min(
+            startIndex + itemsPerPage,
+            total
+        );
+
+        allRows.forEach(row => {
+            row.hidden = true;
+        });
+
+        filteredRows
+            .slice(startIndex, endIndex)
+            .forEach(row => {
+                row.hidden = false;
             });
 
+        noResults.hidden = total !== 0;
 
-            // DELETE API
-            $(deleteModal).on("show.bs.modal", function (event) {
+        clearButton.hidden = searchInput.value.trim().length === 0;
 
-                const button = event.relatedTarget;
+        totalBadge.textContent = `${allRows.length} API`;
 
-                document.getElementById("deleteApiId").value =
-                    button.getAttribute("data-id");
+        if (total === 0) {
+            searchStatus.textContent =
+                allRows.length === 0
+                    ? "No API names registered yet."
+                    : "No matching API names found.";
 
-                document.getElementById("deleteApiName").textContent =
-                    button.getAttribute("data-name");
+            paginationInfo.textContent = "0 results";
+        } else {
+            searchStatus.textContent =
+                `${total} API name${total === 1 ? "" : "s"} found`;
 
-            });
+            paginationInfo.textContent =
+                `Showing ${startIndex + 1}–${endIndex} of ${total}`;
+        }
 
-        })();
-    </script>
+        renderPagination();
+    }
 
-</body>
-</html>
+    function filterApiNames() {
+        const keyword = searchInput.value
+            .trim()
+            .toLocaleLowerCase("id-ID");
+
+        filteredRows = allRows.filter(row => {
+            const apiName = (
+                row.dataset.search || ""
+            ).toLocaleLowerCase("id-ID");
+
+            return apiName.includes(keyword);
+        });
+
+        currentPage = 1;
+        renderTable();
+    }
+
+    searchInput.addEventListener("input", filterApiNames);
+
+    clearButton.addEventListener("click", () => {
+        searchInput.value = "";
+        filterApiNames();
+        searchInput.focus();
+    });
+
+    renderTable();
+
+})();
 
 
 
 
 
 
-<li>
-    <a href="/add_api" class="sidebar-link">
-        <span class="sidebar-link-icon">⚙</span>
-        <span>Manage API Name</span>
-    </a>
-</li>
+
+
+/* API NAME TABLE */
+
+.min-height-0 {
+    min-height: 0;
+}
+
+.api-search-wrapper {
+    max-width: 480px;
+    width: 100%;
+}
+
+.api-table-scroll {
+    min-height: 0;
+    overflow: auto;
+    border-radius: 6px;
+}
+
+.api-table {
+    min-width: 520px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.api-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #2563eb;
+    color: #fff;
+    border-top: 0;
+    border-bottom: 0;
+    padding: 13px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.api-table tbody td {
+    padding: 13px 16px;
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.api-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.api-number-column {
+    width: 65px;
+}
+
+.api-action-column {
+    width: 160px;
+}
+
+.api-table tbody tr[hidden] {
+    display: none !important;
+}
+
+#apiPagination .page-link {
+    color: #2563eb;
+    cursor: pointer;
+}
+
+#apiPagination .page-item.active .page-link {
+    background-color: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+#apiPagination .page-item.disabled .page-link {
+    cursor: not-allowed;
+    color: #adb5bd;
+}
+
+@media (max-width: 768px) {
+    .api-search-wrapper {
+        max-width: 100%;
+    }
+
+    .api-table tbody td {
+        padding: 11px 12px;
+    }
+}
 
 
 
 
 
 
-SELECT *
-FROM api_name
-ORDER BY id;
 
-
-CREATE UNIQUE INDEX IF NOT EXISTS unique_api_name_lower
-ON api_name (LOWER(TRIM(api_name)));
+noResults.hidden = total !== 0 || allRows.length === 0;
