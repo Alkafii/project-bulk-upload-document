@@ -53,7 +53,7 @@ export async function getUploadConfig() {
             max_file_mb,
             max_files,
             max_total_mb
-         FROM upload_settings
+         FROM upload_config
          WHERE id = 1`
     );
 

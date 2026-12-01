@@ -399,6 +399,15 @@ router.get("/", checkAuth, async (req, res) => {
 router.get("/upload", checkAuth, async (req, res) => {
     try {
         const config = await getUploadConfig();
+        const result = (await db.query("SELECT id, api_name FROM api_name ORDER BY id ASC;")).rows;
+
+        let rowsData = "";
+        if (result.length > 0) {
+            for (let i = 0; i < result.length; i++) {
+                rowsData += `<option value="${result[i].api_name}">${result[i].api_name}</option>`;
+            }
+        }
+
         return res.render("upload.ejs", {
             successMessage: req.flash("success")[0] || "",
             errorMessage: req.flash("error")[0] || "",
@@ -408,7 +417,9 @@ router.get("/upload", checkAuth, async (req, res) => {
             allowedExtensions: config.allowedExtensions,
             allowedAccept: config.allowedAccept,
             allowedFormatLabel: config.allowedFormatLabel,
-            uploadMessages: UPLOAD_MESSAGES
+            uploadMessages: UPLOAD_MESSAGES,
+
+            rowsData: rowsData
         });
 
     } catch (err) {
@@ -1300,13 +1311,8 @@ router.post("/update_data", checkAuth, upload.fields([
         if (rollbackSucceeded && folderPath) {
             for (const filename of filesWritten) {
                 try {
-                    await fs.unlink(
-                        path.join(folderPath, filename)
-                    );
-
-                    console.log(
-                        `File baru dibersihkan: ${filename}`
-                    );
+                    await fs.unlink(path.join(folderPath, filename));
+                    console.log(`File baru dibersihkan: ${filename}`);
                 } catch (cleanupError) {
                     if (cleanupError.code !== "ENOENT") {
                         console.error(
@@ -1995,7 +2001,7 @@ router.get("/upload_config", checkAdmin, async (req, res) => {
                 max_file_mb,
                 max_files,
                 max_total_mb
-             FROM upload_settings
+             FROM upload_config
              WHERE id = 1`
         );
 
@@ -2128,7 +2134,7 @@ router.post("/upload_config", checkAdmin, async (req, res) => {
 
         // Update konfigurasi utama
         const settingsUpdate = await client.query(
-            `UPDATE upload_settings
+            `UPDATE upload_config
              SET
                 max_file_mb = $1,
                 max_files = $2,
