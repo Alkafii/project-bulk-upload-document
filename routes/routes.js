@@ -1542,22 +1542,24 @@ router.get("/add_api", checkAuth, async (req, res) => {
 
         let rowsData = "";
 
-if (result.rows.length === 0) {
-        rowsData = `
-            <tr>
-                <td colspan="3" class="text-center text-muted py-5">
-                    No registered API names found.
-                </td>
-            </tr>`;
-} else {
-    for (let i = 0; i < result.rows.length; i++) {
-        const item = result.rows[i];
-        const searchableName = escapeHTML(
-            item.api_name.toLocaleLowerCase("id-ID")
-        );
+        if (result.rows.length === 0) {
+            rowsData = `
+                <tr id="apiEmptyDatabaseRow">
+                    <td colspan="3" class="text-center text-muted py-5">
+                        No registered API names found.
+                    </td>
+                </tr>
+            `;
+        } else {
+            for (let i = 0; i < result.rows.length; i++) {
+                const item = result.rows[i];
 
-        rowsData += `<tr data-api-rowdata-search="${searchableName}">
-                        <td class="text-center text-muted">
+                rowsData += `
+                    <tr
+                        data-api-row
+                        data-search="${escapeHTML(item.api_name.toLocaleLowerCase("id-ID"))}"
+                    >
+                        <td class="text-center text-muted api-row-number">
                             ${i + 1}
                         </td>
 
@@ -1592,7 +1594,8 @@ if (result.rows.length === 0) {
                                 Delete
                             </button>
                         </td>
-                     </tr>`;
+                    </tr>
+                `;
             }
         }
 
