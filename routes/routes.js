@@ -1008,6 +1008,24 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
     const documents = result.rows;
 
+    const dataDb = (await db.query("SELECT api_name FROM api_name ORDER BY id ASC;")).rows;
+
+    let rowsData = "";
+
+    if (dataDb.length === 0) {
+        rowsData = `<option value="" disabled selected>No API names available</option>`;
+    } else {
+        const isSelectedDefault = !integration.api_name ? 'selected' : '';
+        rowsData = `<option value="" disabled ${isSelectedDefault}>-- Select API Name --</option>`;
+
+        for (let i = 0; i < dataDb.length; i++) {
+            const currentApiName = dataDb[i].api_name;
+            const isSelected = integration.api_name === currentApiName ? 'selected' : '';
+
+            rowsData += `<option value="${currentApiName}" ${isSelected}>${currentApiName}</option>`;
+        }
+    }
+
     let documentsHTML = "";
 
     if (documents.length === 0) {
@@ -1070,6 +1088,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
         integration,
 
         documentsHTML,
+        rowsData,
         totalDocuments: documents.length,
 
         maxMB: uploadConfig.maxMB,
