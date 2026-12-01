@@ -1559,43 +1559,56 @@ router.get("/add_api", checkAuth, async (req, res) => {
                         data-api-row
                         data-search="${escapeHTML(item.api_name.toLocaleLowerCase("id-ID"))}"
                     >
-                        <td class="text-center text-muted api-row-number">
-                            ${i + 1}
-                        </td>
-
-                        <td>
+                        <!-- Kolom 1: Max MB (Each File) -->
+                        <td class="text-center">
                             <span class="font-weight-semibold">
-                                ${escapeHTML(item.api_name)}
+                                ${item.max_file_mb} MB
                             </span>
                         </td>
 
-                        <td class="text-center text-nowrap">
-                            <button
-                                type="button"
-                                class="btn btn-sm btn-outline-primary mr-1"
-                                data-toggle="modal"
-                                data-target="#modalEditApi"
-                                data-id="${item.id}"
-                                data-name="${escapeHTML(item.api_name)}"
-                                aria-label="Edit ${escapeHTML(item.api_name)}"
-                            >
-                                Edit
-                            </button>
-
-                            <button
-                                type="button"
-                                class="btn btn-sm btn-outline-danger"
-                                data-toggle="modal"
-                                data-target="#modalDeleteApi"
-                                data-id="${item.id}"
-                                data-name="${escapeHTML(item.api_name)}"
-                                aria-label="Delete ${escapeHTML(item.api_name)}"
-                            >
-                                Delete
-                            </button>
+                        <!-- Kolom 2: Total File -->
+                        <td class="text-center">
+                            <span class="font-weight-semibold">
+                                ${item.max_files} Files
+                            </span>
                         </td>
-                    </tr>
-                `;
+
+                        <!-- Kolom 3: Max Total MB (Bulk) + Aksi Modals -->
+                        <td class="text-center text-nowrap">
+                            <span class="font-weight-semibold mr-2">
+                                ${item.max_total_mb} MB
+                            </span>
+                            
+                            <!-- Tombol Edit & Delete disisipkan tipis di samping kanan data kolom 3 -->
+                            <div class="d-inline-block ml-2">
+                                <button
+                                    type="button"
+                                    class="btn btn-xs btn-outline-primary py-0 px-2"
+                                    data-toggle="modal"
+                                    data-target="#modalEditApi"
+                                    data-id="${item.id}"
+                                    data-name="${escapeHTML(item.api_name)}"
+                                    aria-label="Edit ${escapeHTML(item.api_name)}"
+                                    style="font-size: 0.75rem;"
+                                >
+                                    Edit
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-xs btn-outline-danger py-0 px-2"
+                                    data-toggle="modal"
+                                    data-target="#modalDeleteApi"
+                                    data-id="${item.id}"
+                                    data-name="${escapeHTML(item.api_name)}"
+                                    aria-label="Delete ${escapeHTML(item.api_name)}"
+                                    style="font-size: 0.75rem;"
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
             }
         }
 
@@ -1809,6 +1822,88 @@ router.post("/add_api/update", checkAuth, async (req, res) => {
 
     } finally {
         client?.release();
+    }
+});
+
+
+router.get("/upload_config", checkAuth, async (req, res) => {
+    try {
+        const result = (await db.query("SELECT max_file_mb, max_files, max_total_mb FROM upload_settings WHERE id = 1")).rows;
+        const dataDb = result[0]
+        console.log(dataDb);
+
+        let rowsData = "";
+
+        if (result.length === 0) {
+            rowsData = `
+                <tr id="apiEmptyDatabaseRow">
+                    <td colspan="3" class="text-center text-muted py-5">
+                        No registered API names found.
+                    </td>
+                </tr>
+            `;
+        } else {
+            for (let i = 0; i < result.length; i++) {
+                const item = result[i];
+
+                rowsData += `
+                    <tr
+                        data-api-row
+                        data-search="${escapeHTML(item.api_name.toLocaleLowerCase("id-ID"))}"
+                    >
+                        <td class="text-center text-muted api-row-number">
+                            ${i + 1}
+                        </td>
+
+                        <td>
+                            <span class="font-weight-semibold">
+                                ${escapeHTML(item.api_name)}
+                            </span>
+                        </td>
+
+                        <td class="text-center text-nowrap">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-primary mr-1"
+                                data-toggle="modal"
+                                data-target="#modalEditApi"
+                                data-id="${item.id}"
+                                data-name="${escapeHTML(item.api_name)}"
+                                aria-label="Edit ${escapeHTML(item.api_name)}"
+                            >
+                                Edit
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-toggle="modal"
+                                data-target="#modalDeleteApi"
+                                data-id="${item.id}"
+                                data-name="${escapeHTML(item.api_name)}"
+                                aria-label="Delete ${escapeHTML(item.api_name)}"
+                            >
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        return res.render("upload_config.ejs", {
+            rowsData,
+            dataLength: result.length,
+            successMessage: req.flash("success")[0] || "",
+            errorMessage: req.flash("error")[0] || ""
+        });
+
+    } catch (err) {
+        console.error("GET /upload_config error:", err);
+
+        return res.status(500).send(
+            "Gagal mengambil daftar API Name."
+        );
     }
 });
 
