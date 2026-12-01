@@ -1542,26 +1542,29 @@ router.get("/add_api", checkAuth, async (req, res) => {
 
         let rowsData = "";
 
-        if (result.rows.length === 0) {
-            rowsData = `
-                <tr>
-                    <td colspan="3" class="text-center text-muted py-4">
-                        No registered API names found.
-                    </td>
-                </tr>
-            `;
-        } else {
-            for (let i = 0; i < result.rows.length; i++) {
-                const item = result.rows[i];
+if (result.rows.length === 0) {
+        rowsData = `
+            <tr>
+                <td colspan="3" class="text-center text-muted py-5">
+                    No registered API names found.
+                </td>
+            </tr>`;
+} else {
+    for (let i = 0; i < result.rows.length; i++) {
+        const item = result.rows[i];
+        const searchableName = escapeHTML(
+            item.api_name.toLocaleLowerCase("id-ID")
+        );
 
-                rowsData += `
-                    <tr class="align-middle">
-                        <td class="text-center text-muted font-weight-bold">
+        rowsData += `<tr data-api-rowdata-search="${searchableName}">
+                        <td class="text-center text-muted">
                             ${i + 1}
                         </td>
 
-                        <td class="font-weight-bold">
-                            ${escapeHTML(item.api_name)}
+                        <td>
+                            <span class="font-weight-semibold">
+                                ${escapeHTML(item.api_name)}
+                            </span>
                         </td>
 
                         <td class="text-center text-nowrap">
@@ -1572,6 +1575,7 @@ router.get("/add_api", checkAuth, async (req, res) => {
                                 data-target="#modalEditApi"
                                 data-id="${item.id}"
                                 data-name="${escapeHTML(item.api_name)}"
+                                aria-label="Edit ${escapeHTML(item.api_name)}"
                             >
                                 Edit
                             </button>
@@ -1583,12 +1587,12 @@ router.get("/add_api", checkAuth, async (req, res) => {
                                 data-target="#modalDeleteApi"
                                 data-id="${item.id}"
                                 data-name="${escapeHTML(item.api_name)}"
+                                aria-label="Delete ${escapeHTML(item.api_name)}"
                             >
                                 Delete
                             </button>
                         </td>
-                    </tr>
-                `;
+                     </tr>`;
             }
         }
 
