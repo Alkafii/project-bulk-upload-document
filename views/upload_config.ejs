@@ -59,6 +59,7 @@
                                         min="1"
                                         step="1"
                                         value="<%= settings.max_file_mb %>"
+                                        data-current-value="<%= settings.max_file_mb %>"
                                         required
                                     >
 
@@ -78,6 +79,7 @@
                                         min="1"
                                         step="1"
                                         value="<%= settings.max_files %>"
+                                        data-current-value="<%= settings.max_files %>"
                                         required
                                     >
 
@@ -98,6 +100,7 @@
                                         min="1"
                                         step="1"
                                         value="<%= settings.max_total_mb %>"
+                                        data-current-value="<%= settings.max_total_mb %>"
                                         required
                                     >
 
@@ -156,6 +159,8 @@
                                                         id="extension_<%= item.id %>"
                                                         name="allowedExtensions"
                                                         value="<%= item.id %>"
+                                                        data-extension="<%= item.extension.toUpperCase() %>"
+                                                        data-current-active="<%= item.is_active ? 'true' : 'false' %>"
                                                         <%= item.is_active ? "checked" : "" %>
                                                     >
 
@@ -192,9 +197,10 @@
             formId: 'uploadConfigForm',
             modalId: 'modalConfirmUploadConfig',
             modalTitle: 'Confirm Upload Configuration',
-            modalMessage: 'Are you sure you want to save these upload configuration changes? The new limits and allowed extensions will apply to subsequent uploads.',
-            confirmLabel: 'Yes, Save Changes',
+            modalMessage: 'Review the current and new upload settings before saving.',
+            confirmLabel: 'Save',
             confirmClass: 'btn-primary',
+            confirmationType: 'uploadConfig',
             submitButtonId: 'saveUploadConfig'
         }) %>
 
@@ -257,30 +263,22 @@
                 ) {
                     event.preventDefault();
 
-                    alert(
-                        "All upload limits must be positive whole numbers."
-                    );
-
+                    alert("All upload limits must be positive whole numbers.");
+                    
                     return;
                 }
 
                 if (totalSize < fileSize) {
                     event.preventDefault();
 
-                    alert(
-                        "Max Total MB cannot be smaller than Max MB per File."
-                    );
-
+                    alert("Max Total MB cannot be smaller than Max MB per File.");
                     return;
                 }
 
                 if (activeExtensions.length === 0) {
                     event.preventDefault();
 
-                    alert(
-                        "Select at least one allowed file extension."
-                    );
-
+                    alert("Select at least one allowed file extension.");
                     return;
                 }
             });

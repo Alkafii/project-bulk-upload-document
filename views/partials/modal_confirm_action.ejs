@@ -6,12 +6,13 @@
     aria-labelledby="<%= modalId %>Title"
     aria-hidden="true"
 >
+    <!-- Meningkatkan sedikit ukuran modal ke 'modal-md' atau tetap default jika ingin compact -->
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow">
+        <div class="modal-content border-0 shadow-lg rounded-xl">
 
-            <div class="modal-header">
+            <div class="modal-header border-0 pb-0">
                 <h5
-                    class="modal-title font-weight-bold"
+                    class="modal-title font-weight-bold text-dark"
                     id="<%= modalId %>Title"
                 >
                     <%= modalTitle %>
@@ -22,53 +23,154 @@
                     class="close"
                     data-dismiss="modal"
                     aria-label="Close"
+                    style="outline: none;"
                 >
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
 
-            <div class="modal-body">
-                <p class="mb-0 text-muted">
+            <div class="modal-body pt-2">
+
+                <p class="text-muted small mb-4">
                     <%= modalMessage %>
                 </p>
+
+                <% if (locals.confirmationType === 'api') { %>
+
+                    <div class="border-0 rounded p-3 bg-light">
+                        <small class="text-muted d-block text-uppercase font-weight-bold" style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                            API Name to be registered
+                        </small>
+
+                        <strong
+                            id="<%= modalId %>ApiName"
+                            class="text-primary d-block mt-1 font-weight-semibold"
+                        >
+                            -
+                        </strong>
+                    </div>
+
+                <% } else if (locals.confirmationType === 'uploadConfig') { %>
+
+                    <!-- SEKSI UPLOAD LIMITS -->
+                    <div class="mb-4">
+                        <h6 class="font-weight-bold text-dark mb-2" style="font-size: 0.95rem;">
+                            Upload Limits
+                        </h6>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-borderless align-middle mb-0" style="font-size: 0.9rem;">
+                                <thead>
+                                    <tr class="text-muted" style="font-size: 0.8rem; border-bottom: 1px solid #dee2e6;">
+                                        <th class="pl-0 font-weight-normal text-uppercase">Setting</th>
+                                        <th class="font-weight-normal text-uppercase text-center" style="width: 25%;">Current</th>
+                                        <th class="pr-0 font-weight-bold text-uppercase text-center text-primary" style="width: 25%;">New</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr style="border-bottom: 1px solid #f8f9fa;">
+                                        <td class="pl-0 py-2 text-secondary">Max MB per File</td>
+                                        <td class="text-center py-2 text-muted" id="<%= modalId %>OldFileMB">-</td>
+                                        <td class="pr-0 text-center py-2 font-weight-bold text-dark" id="<%= modalId %>NewFileMB">-</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px solid #f8f9fa;">
+                                        <td class="pl-0 py-2 text-secondary">Max Files</td>
+                                        <td class="text-center py-2 text-muted" id="<%= modalId %>OldFiles">-</td>
+                                        <td class="pr-0 text-center py-2 font-weight-bold text-dark" id="<%= modalId %>NewFiles">-</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px solid #f8f9fa;">
+                                        <td class="pl-0 py-2 text-secondary">Max Total MB</td>
+                                        <td class="text-center py-2 text-muted" id="<%= modalId %>OldTotalMB">-</td>
+                                        <td class="pr-0 text-center py-2 font-weight-bold text-dark" id="<%= modalId %>NewTotalMB">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- SEKSI ALLOWED EXTENSIONS -->
+                    <div class="card bg-light border-0 rounded-lg p-3">
+                        <h6 class="font-weight-bold text-dark mb-3" style="font-size: 0.95rem;">
+                            Allowed Extensions
+                        </h6>
+
+                        <div class="mb-3">
+                            <small class="text-muted d-block font-weight-medium mb-1.5" style="font-size: 0.8rem;">
+                                Current extensions
+                            </small>
+                            <div id="<%= modalId %>OldExtensions" class="text-secondary small font-weight-mono">
+                                -
+                            </div>
+                        </div>
+
+                        <div class="mb-3 pt-2" style="border-top: 1px dashed #e3e6f0;">
+                            <small class="text-muted d-block font-weight-medium mb-1.5" style="font-size: 0.8rem;">
+                                New extensions
+                            </small>
+                            <div id="<%= modalId %>NewExtensions" class="text-dark small font-weight-mono font-weight-bold">
+                                -
+                            </div>
+                        </div>
+
+                        <div class="pt-2" style="border-top: 1px dashed #e3e6f0;">
+                            <small class="text-muted d-block font-weight-medium mb-1" style="font-size: 0.8rem;">
+                                Changes
+                            </small>
+                            <div id="<%= modalId %>ExtensionChanges" class="small text-info font-weight-semibold">
+                                No changes
+                            </div>
+                        </div>
+                    </div>
+
+                <% } %>
+
             </div>
 
-            <div class="modal-footer">
+            <div class="modal-footer border-0 pt-0">
                 <button
                     type="button"
-                    class="btn btn-light"
+                    class="btn btn-link text-muted font-weight-medium"
                     data-dismiss="modal"
+                    style="text-decoration: none; font-size: 0.9rem;"
                 >
                     Cancel
                 </button>
 
                 <button
                     type="button"
-                    class="btn <%= confirmClass || 'btn-primary' %>"
+                    class="btn <%= confirmClass || 'btn-primary' %> px-4 shadow-sm"
                     id="<%= modalId %>Confirm"
+                    style="border-radius: 6px; font-size: 0.9rem;"
                 >
-                    <%= confirmLabel || 'Confirm' %>
+                    <%= confirmLabel || 'Save' %>
                 </button>
             </div>
-
         </div>
     </div>
 </div>
+
 
 <script>
     (() => {
         "use strict";
 
+        const confirmationType = "<%= locals.confirmationType || '' %>";
+
         const initializeConfirmation = () => {
+
             const form = document.getElementById("<%= formId %>");
             const modal = $("#<%= modalId %>");
+
             const confirmButton = document.getElementById(
                 "<%= modalId %>Confirm"
             );
 
-            const submitButton = document.getElementById(
-                "<%= submitButtonId || '' %>"
-            );
+            const submitButtonId =
+                "<%= locals.submitButtonId || '' %>";
+
+            const submitButton = submitButtonId
+                ? document.getElementById(submitButtonId)
+                : null;
 
             if (!form || !modal.length || !confirmButton) {
                 console.error("Confirmation modal initialization failed.");
@@ -77,19 +179,135 @@
 
             let confirmed = false;
 
-            form.addEventListener("submit", (event) => {
+            const getElement = (suffix) =>
+                document.getElementById("<%= modalId %>" + suffix);
+
+            const setText = (suffix, value) => {
+                const element = getElement(suffix);
+
+                if (element) {
+                    element.textContent = value;
+                }
+            };
+
+            const updateApiPreview = () => {
+
+                const input = document.getElementById(
+                    "<%= locals.apiNameInputId || '' %>"
+                );
+
+                setText(
+                    "ApiName",
+                    input ? input.value.trim() || "-" : "-"
+                );
+
+            };
+
+            const updateUploadConfigPreview = () => {
+
+                const fields = [
+                    {
+                        inputId: "maxFileMB",
+                        oldSuffix: "OldFileMB",
+                        newSuffix: "NewFileMB"
+                    },
+                    {
+                        inputId: "maxFiles",
+                        oldSuffix: "OldFiles",
+                        newSuffix: "NewFiles"
+                    },
+                    {
+                        inputId: "maxTotalMB",
+                        oldSuffix: "OldTotalMB",
+                        newSuffix: "NewTotalMB"
+                    }
+                ];
+
+                fields.forEach(field => {
+
+                    const input = document.getElementById(field.inputId);
+
+                    if (!input) {
+                        return;
+                    }
+
+                    setText(
+                        field.oldSuffix,
+                        input.dataset.currentValue || "-"
+                    );
+
+                    setText(
+                        field.newSuffix,
+                        input.value || "-"
+                    );
+
+                });
+
+                const extensions = Array.from(
+                    document.querySelectorAll(".extension-checkbox")
+                );
+
+                const currentExtensions = extensions
+                    .filter(item => item.dataset.currentActive === "true")
+                    .map(item => item.dataset.extension);
+
+                const newExtensions = extensions
+                    .filter(item => item.checked)
+                    .map(item => item.dataset.extension);
+
+                setText(
+                    "OldExtensions",
+                    currentExtensions.join(", ") || "None"
+                );
+
+                setText(
+                    "NewExtensions",
+                    newExtensions.join(", ") || "None"
+                );
+
+                const added = newExtensions.filter(
+                    extension => !currentExtensions.includes(extension)
+                );
+
+                const removed = currentExtensions.filter(
+                    extension => !newExtensions.includes(extension)
+                );
+
+                const changes = [];
+
+                if (added.length > 0) {
+                    changes.push("Added: " + added.join(", "));
+                }
+
+                if (removed.length > 0) {
+                    changes.push("Removed: " + removed.join(", "));
+                }
+
+                setText(
+                    "ExtensionChanges",
+                    changes.join(" | ") || "No changes"
+                );
+
+            };
+
+            form.addEventListener("submit", event => {
 
                 if (confirmed) {
                     confirmed = false;
                     return;
                 }
 
-                // Jangan tampilkan modal jika validasi form sebelumnya gagal.
                 if (event.defaultPrevented) {
                     return;
                 }
 
                 event.preventDefault();
+
+                if (confirmationType === "api") {
+                    updateApiPreview();
+                } else if (confirmationType === "uploadConfig") {
+                    updateUploadConfigPreview();
+                }
 
                 modal.modal("show");
 
@@ -117,6 +335,7 @@
                 }
 
             });
+
         };
 
         if (document.readyState === "loading") {
@@ -127,5 +346,6 @@
         } else {
             initializeConfirmation();
         }
+
     })();
 </script>
