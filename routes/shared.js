@@ -11,7 +11,7 @@ import {
 
 import {
     STORAGE_ROOT
-} from "../config/storage.js";m
+} from "../config/storage.js";
 
 function checkAuth(req, res, next) {
   if (req.session?.userId) return next();
