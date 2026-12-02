@@ -22,30 +22,23 @@ if (!fs.existsSync(schemaPath)) {
     );
 }
 
-// Membuka database utama.
 const mainConnection = new Database(databasePath, {
     timeout: 5000
 });
 
-// Konfigurasi koneksi SQLite.
 function configureConnection(connection) {
     connection.pragma("foreign_keys = ON");
     connection.pragma("busy_timeout = 5000");
 }
 
-// Aktifkan konfigurasi koneksi.
 configureConnection(mainConnection);
 
-// WAL membantu proses pembacaan dan penulisan berjalan
-// lebih baik secara bersamaan.
 mainConnection.pragma("journal_mode = WAL");
 
-// Membuat tabel apabila belum tersedia.
 mainConnection.exec(
     fs.readFileSync(schemaPath, "utf8")
 );
 
-// Menerjemahkan parameter PostgreSQL ke SQLite.
 function normalizeQuery(sql, params = []) {
     const values = [];
 
@@ -72,14 +65,11 @@ function normalizeQuery(sql, params = []) {
             }
         );
 
-    // Hapus PostgreSQL type casting.
     query = query.replace(
         /::(?:int|integer|bigint|smallint|text|boolean)\b/gi,
         ""
     );
 
-    // Mengubah parameter $1, $2, dan seterusnya
-    // menjadi parameter SQLite (?).
     query = query.replace(/\$(\d+)/g, (_, index) => {
         const value = params[Number(index) - 1];
 
@@ -92,9 +82,6 @@ function normalizeQuery(sql, params = []) {
         return "?";
     });
 
-    // SQLite tidak menggunakan FOR UPDATE.
-    // BEGIN dibuat IMMEDIATE agar transaksi penulisan
-    // memperoleh lock sebelum melakukan perubahan.
     query = query.replace(
         /^\s*BEGIN\s*;?\s*$/i,
         "BEGIN IMMEDIATE"
@@ -106,8 +93,6 @@ function normalizeQuery(sql, params = []) {
     };
 }
 
-// Menjalankan query dan mengembalikan format
-// hasil yang menyerupai node-postgres.
 async function executeQuery(connection, sql, params = []) {
     const normalized = normalizeQuery(sql, params);
 
@@ -135,7 +120,6 @@ async function executeQuery(connection, sql, params = []) {
     };
 }
 
-// Koneksi utama untuk query biasa.
 const db = {
     query(sql, params = []) {
         return executeQuery(
@@ -154,7 +138,6 @@ const db = {
         });
     },
 
-    // Setiap transaksi memperoleh koneksi sendiri.
     async connect() {
         const connection = new Database(databasePath, {
             timeout: 5000
