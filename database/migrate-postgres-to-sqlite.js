@@ -8,10 +8,6 @@ import path from "node:path";
 
 const { Pool } = pg;
 
-// ========================================================
-// 1. KONFIGURASI DATABASE
-// ========================================================
-
 const sqlitePath = path.resolve(
     process.cwd(),
     process.env.SQLITE_PATH || "./data/bulk_upload_dev.db"
@@ -51,10 +47,6 @@ sqlite.pragma("foreign_keys = ON");
 sqlite.pragma("busy_timeout = 10000");
 sqlite.pragma("journal_mode = WAL");
 
-// ========================================================
-// 2. DAFTAR TABEL YANG DIMIGRASIKAN
-// ========================================================
-
 const tableNames = [
     "users",
     "api_name",
@@ -64,38 +56,26 @@ const tableNames = [
     "uploaded_documents"
 ];
 
-// Session tidak dimigrasikan karena bersifat sementara.
-
-// ========================================================
-// 3. FUNGSI BANTU
-// ========================================================
-
-
 function convertRow(table, row) {
     const converted = {};
 
     for (const [column, value] of Object.entries(row)) {
-        // PostgreSQL DATE / TIMESTAMP / TIMESTAMPTZ
         if (value instanceof Date) {
             converted[column] = value.toISOString();
         }
 
-        // PostgreSQL ARRAY, misalnya mime_types
         else if (Array.isArray(value)) {
             converted[column] = JSON.stringify(value);
         }
 
-        // PostgreSQL BOOLEAN menjadi SQLite INTEGER
         else if (typeof value === "boolean") {
             converted[column] = value ? 1 : 0;
         }
 
-        // Buffer harus tetap menjadi Buffer
         else if (Buffer.isBuffer(value)) {
             converted[column] = value;
         }
 
-        // Objek JSON menjadi string JSON
         else if (value !== null && typeof value === "object") {
             converted[column] = JSON.stringify(value);
         }
@@ -135,10 +115,6 @@ function insertRows(table, rows) {
     }
 }
 
-// ========================================================
-// 4. PROSES MIGRASI
-// ========================================================
-
 async function migrate() {
     try {
         console.log("==================================");
@@ -157,10 +133,6 @@ async function migrate() {
             fs.readFileSync(schemaPath, "utf8")
         );
 
-        // ------------------------------------
-        // Pastikan database tujuan kosong
-        // ------------------------------------
-
         for (const table of tableNames) {
             const result = sqlite.prepare(
                 `SELECT COUNT(*) AS total FROM "${table}"`
@@ -176,10 +148,6 @@ async function migrate() {
 
         console.log("Database SQLite tujuan masih kosong.");
 
-        // ------------------------------------
-        // Ambil seluruh data PostgreSQL
-        // ------------------------------------
-
         const sourceData = {};
 
         for (const table of tableNames) {
@@ -191,10 +159,6 @@ async function migrate() {
 
             sourceData[table] = result.rows;
         }
-
-        // ------------------------------------
-        // Periksa relasi sebelum insert
-        // ------------------------------------
 
         const userIds = new Set(
             sourceData.users.map(row => Number(row.id))
@@ -230,10 +194,6 @@ async function migrate() {
             }
         }
 
-        // ------------------------------------
-        // Insert menggunakan satu transaksi
-        // ------------------------------------
-
         const insertTransaction = sqlite.transaction(() => {
             for (const table of tableNames) {
                 console.log(`Memindahkan ${table}...`);
@@ -246,10 +206,6 @@ async function migrate() {
         });
 
         insertTransaction();
-
-        // ------------------------------------
-        // Verifikasi jumlah data
-        // ------------------------------------
 
         console.log("\n==================================");
         console.log("VERIFIKASI HASIL MIGRASI");

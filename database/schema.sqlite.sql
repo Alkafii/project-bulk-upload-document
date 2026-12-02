@@ -1,10 +1,6 @@
 
 PRAGMA foreign_keys = ON;
 
--- =====================================================
--- 1. USERS
--- =====================================================
-
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE
@@ -16,22 +12,12 @@ CREATE TABLE IF NOT EXISTS users (
         CHECK (length(role) <= 50)
 );
 
-
--- =====================================================
--- 2. USER SESSIONS
--- =====================================================
-
 CREATE TABLE IF NOT EXISTS user_sessions (
     sid TEXT PRIMARY KEY NOT NULL
         CHECK (length(sid) <= 255),
     sess TEXT NOT NULL,
     expire TEXT NOT NULL
 );
-
-
--- =====================================================
--- 3. UPLOAD DOCUMENT
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS upload_document (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -50,11 +36,6 @@ CREATE TABLE IF NOT EXISTS upload_document (
         REFERENCES users(id)
         ON DELETE SET NULL
 );
-
-
--- =====================================================
--- 4. UPLOADED DOCUMENTS
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS uploaded_documents (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -75,11 +56,6 @@ CREATE TABLE IF NOT EXISTS uploaded_documents (
         ON DELETE CASCADE
 );
 
-
--- =====================================================
--- 5. API NAME
--- =====================================================
-
 CREATE TABLE IF NOT EXISTS api_name (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     api_name TEXT NOT NULL UNIQUE
@@ -90,11 +66,6 @@ CREATE TABLE IF NOT EXISTS api_name (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
-
-
--- =====================================================
--- 6. UPLOAD ALLOWED EXTENSIONS
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS upload_allowed_extensions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -110,11 +81,6 @@ CREATE TABLE IF NOT EXISTS upload_allowed_extensions (
         CHECK (is_active IN (0, 1)),
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
-
-
--- =====================================================
--- 7. UPLOAD CONFIG
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS upload_config (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

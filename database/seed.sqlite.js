@@ -4,10 +4,6 @@ import bcrypt from "bcrypt";
 
 async function seedDatabase() {
     try {
-        // =========================================
-        // 1. Konfigurasi upload
-        // =========================================
-
         await db.query(`
             INSERT OR IGNORE INTO upload_config (
                 id,
@@ -17,10 +13,6 @@ async function seedDatabase() {
             )
             VALUES (1, 3, 20, 60)
         `);
-
-        // =========================================
-        // 2. Ekstensi dokumen
-        // =========================================
 
         const extensions = [
             {
@@ -56,10 +48,6 @@ async function seedDatabase() {
             );
         }
 
-        // =========================================
-        // 3. API Name contoh
-        // =========================================
-
         const apiNames = [
             "Virtual Account",
             "QRIS",
@@ -76,10 +64,6 @@ async function seedDatabase() {
                 [apiName]
             );
         }
-
-        // =========================================
-        // 4. Akun admin awal
-        // =========================================
 
         const adminUsername =
             process.env.ADMIN_USERNAME || "admin";
@@ -123,10 +107,6 @@ async function seedDatabase() {
                 "ADMIN_PASSWORD belum diatur. Akun admin dilewati."
             );
         }
-
-        // =========================================
-        // 5. Tampilkan hasil
-        // =========================================
 
         const tables = [
             "users",

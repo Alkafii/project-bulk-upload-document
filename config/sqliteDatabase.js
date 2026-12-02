@@ -53,15 +53,12 @@ function normalizeQuery(sql, params = []) {
 
     let query = sql.replace(/FOR\s+UPDATE/gi, "");
 
-    // Proses parameter sesuai urutan kemunculannya dalam SQL.
-    // Mendukung parameter biasa ($1) dan array PostgreSQL (ANY).
     const parameterPattern =
         /=\s*ANY\s*\(\s*\$(\d+)::(?:int|integer|bigint)\[\]\s*\)|\$(\d+)/gi;
 
     query = query.replace(
         parameterPattern,
         (match, arrayIndex, parameterIndex) => {
-            // Parameter array: id = ANY($1::int[])
             if (arrayIndex !== undefined) {
                 const array = params[Number(arrayIndex) - 1];
 
@@ -80,7 +77,6 @@ function normalizeQuery(sql, params = []) {
                 return `IN (${array.map(() => "?").join(", ")})`;
             }
 
-            // Parameter biasa: $1, $2, dan seterusnya.
             const value = params[Number(parameterIndex) - 1];
 
             values.push(normalizeValue(value));
@@ -89,13 +85,11 @@ function normalizeQuery(sql, params = []) {
         }
     );
 
-    // Hapus PostgreSQL type casting.
     query = query.replace(
         /::(?:int|integer|bigint|smallint|text|boolean)\b/gi,
         ""
     );
 
-    // SQLite menggunakan BEGIN IMMEDIATE untuk transaksi tulis.
     query = query.replace(
         /^\s*BEGIN\s*;?\s*$/i,
         "BEGIN IMMEDIATE"
