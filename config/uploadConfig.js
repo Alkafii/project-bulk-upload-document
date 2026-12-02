@@ -104,7 +104,17 @@ export async function getUploadConfig() {
     );
 
     const allowedMimeTypes = new Set(
-        allowedFiles.flatMap(item => item.mime_types || [])
+        allowedFiles.flatMap(item => {
+            if (Array.isArray(item.mime_types)) {
+                return item.mime_types;
+            }
+
+            try {
+                return JSON.parse(item.mime_types || "[]");
+            } catch {
+                return [];
+            }
+        })
     );
 
     return {
