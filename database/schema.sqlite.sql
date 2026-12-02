@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE TABLE IF NOT EXISTS user_sessions (
-    sid TEXT PRIMARY KEY NOT NULL,
+    sid TEXT PRIMARY KEY NOT NULL CHECK (length(sid) <= 255),
     sess TEXT NOT NULL,
     expire TEXT NOT NULL
 );
