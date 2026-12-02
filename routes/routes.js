@@ -1412,8 +1412,7 @@ router.post("/update_data", checkAuth, upload.fields([
 
                 transactionStarted = false;
                 rollbackSucceeded = true;
-
-                console.log("Database rollback berhasil.");
+                
             } catch (rollbackError) {
                 console.error(
                     "Gagal melakukan rollback:",
@@ -1426,7 +1425,6 @@ router.post("/update_data", checkAuth, upload.fields([
             for (const filename of filesWritten) {
                 try {
                     await fs.unlink(path.join(folderPath, filename));
-                    console.log(`File baru dibersihkan: ${filename}`);
                 } catch (cleanupError) {
                     if (cleanupError.code !== "ENOENT") {
                         console.error(
@@ -1675,7 +1673,6 @@ router.post("/delete", checkAuth, async (req, res) => {
         await client.query("ROLLBACK");
         transactionStarted = false;
 
-        console.log("Rollback penghapusan berhasil.");
       } catch (rollbackError) {
         console.error(
           "Gagal melakukan rollback penghapusan:",
@@ -2277,15 +2274,6 @@ router.post("/login", loginLimiter, async (req, res) => {
   try {
     const username = text(req.body.username, 150);
     const password = typeof req.body.password === "string" ? req.body.password : "";
-
-    // ================================================ For Register ==========================================================
-    // const saltRounds = 10;
-    // bcrypt.hash(password, saltRounds, async (err, hash) => {
-    //   await db.query("INSERT INTO users (username, password, role) VALUES ($1, $2, $3)", [username, hash, "user"]);
-    // })
-    // console.log("Account has been created!")
-    // res.redirect("/login");
-    // ===================================================== END ==============================================================
 
     // ================================================== For Login ===========================================================
     const result = await db.query(

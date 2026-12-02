@@ -3,3 +3,4 @@ node_modules/
 data/uploaded_file/
 env_production.js
 data/.upload_tmp/
+views/register.js
