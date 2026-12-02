@@ -1,0 +1,89 @@
+import express from "express";
+import db from "../config/database.js";
+import bcrypt from "bcrypt";
+import rateLimit from "express-rate-limit";
+
+import {
+    isAlreadyLoggedIn,
+    text
+} from "./shared.js";
+
+const router = express.Router();
+
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: "Terlalu banyak percobaan login. Silakan coba kembali setelah 15 menit."
+});
+
+router.get("/login", isAlreadyLoggedIn, (req, res) => {
+    const expiredMessage = req.query.expired === "1"
+        ? "Sesi Anda berakhir. Silakan login kembali."
+        : "";
+
+    res.render("login.ejs", {
+        errorMessage: req.flash("error")[0] || expiredMessage
+    });
+});
+
+
+router.post("/login", loginLimiter, async (req, res) => {
+  try {
+    const username = text(req.body.username, 150);
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+
+    // ================================================== For Login ===========================================================
+    const result = await db.query(
+          "SELECT id, username, password, role FROM users WHERE username = $1",
+          [username]
+        );
+
+    const user = result.rows[0];
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      req.flash("error", "Username atau password salah.");
+      return res.redirect("/login");
+    }
+    
+    req.session.regenerate((sessionError) => {
+      if (sessionError) {
+        console.error("Gagal membuat session baru:", sessionError);
+        return res.status(500).send("Gagal membuat session login.");
+      }
+
+      const loginTimestamp = Date.now();
+
+      req.session.userId = user.id;
+      req.session.username = user.username;
+      req.session.role = user.role || "user";
+
+      req.session.loginAt = loginTimestamp;
+      req.session.lastActivityAt = loginTimestamp;
+
+      req.session.save((saveError) => {
+        if (saveError) {
+          console.error("Gagal menyimpan session login:", saveError);
+          return res.status(500).send("Gagal menyimpan session login.");
+        }
+
+        return res.redirect("/");
+      });
+    });
+    // ===================================================== END ==============================================================
+  } catch (err) {
+    console.error("POST /login error:", err);
+    res.status(500).send("Terjadi kesalahan saat login.");
+  }
+});
+
+
+router.post("/logout", (req, res) => {
+  req.session.destroy(err => {
+    if (err) return res.status(500).send("Gagal logout.");
+    res.clearCookie("connect.sid");
+    res.redirect("/login");
+  });
+});
+
+export default router;
