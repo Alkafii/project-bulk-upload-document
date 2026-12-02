@@ -2206,7 +2206,13 @@ router.post("/upload_config", checkAdmin, async (req, res) => {
 
 
 router.get("/login", isAlreadyLoggedIn, (req, res) => {
-  res.render("login.ejs", { errorMessage: req.flash("error")[0] || "" });
+    const expiredMessage = req.query.expired === "1"
+        ? "Sesi Anda berakhir. Silakan login kembali."
+        : "";
+
+    res.render("login.ejs", {
+        errorMessage: req.flash("error")[0] || expiredMessage
+    });
 });
 
 router.post("/login", loginLimiter, async (req, res) => {
@@ -2229,9 +2235,14 @@ router.post("/login", loginLimiter, async (req, res) => {
         return res.status(500).send("Gagal membuat session login.");
       }
 
+      const loginTimestamp = Date.now();
+
       req.session.userId = user.id;
       req.session.username = user.username;
       req.session.role = user.role || "user";
+
+      req.session.loginAt = loginTimestamp;
+      req.session.lastActivityAt = loginTimestamp;
 
       req.session.save((saveError) => {
         if (saveError) {

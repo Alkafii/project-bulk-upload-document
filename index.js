@@ -5,6 +5,7 @@ import multer from "multer";
 
 import {
     sessionMiddleware,
+    sessionTimeoutMiddleware,
     flashMiddleware
 } from "./middleware/session.js";
 
@@ -38,6 +39,7 @@ app.use(express.json({
 }));
 
 app.use(sessionMiddleware);
+app.use(sessionTimeoutMiddleware);
 
 app.use((req, res, next) => {
     if (!req.session.csrfToken) {

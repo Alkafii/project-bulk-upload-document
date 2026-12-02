@@ -8,6 +8,16 @@ const PgSession = connectPgSimple(session);
 const isProduction = process.env.NODE_ENV === "production";
 const sessionSecret = process.env.SESSION_SECRET;
 
+const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+const ABSOLUTE_TIMEOUT_MS = 8 * 60 * 60 * 1000;
+
+const sessionCookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax",
+    path: "/"
+};
+
 if (isProduction && !sessionSecret) {
     throw new Error(
         "SESSION_SECRET wajib diatur pada environment production."
@@ -24,7 +34,8 @@ const sessionMiddleware = session({
     store: new PgSession({
         pool: db,
         tableName: "user_sessions",
-        createTableIfMissing: true
+        createTableIfMissing: true,
+        ttl: IDLE_TIMEOUT_MS / 1000
     }),
 
     secret: sessionSecret || "development-only-secret-change-this",
@@ -32,17 +43,96 @@ const sessionMiddleware = session({
     resave: false,
     saveUninitialized: false,
 
+    rolling: true,
+
     cookie: {
-        httpOnly: true,
-        secure: isProduction,
-        sameSite: "lax",
-        maxAge: 1000 * 60 * 60 * 24
+        ...sessionCookieOptions,
+        maxAge: IDLE_TIMEOUT_MS
     }
 });
+
+function clearSessionCookie(res) {
+    res.clearCookie("connect.sid", sessionCookieOptions);
+}
+
+function destroyExpiredSession(req, res, reason) {
+    console.info(`Session berakhir: ${reason}`);
+
+    if (!req.session) {
+        clearSessionCookie(res);
+        return res.redirect("/login?expired=1");
+    }
+
+    req.session.destroy((error) => {
+        if (error) {
+            console.error(
+                "Gagal menghapus session:",
+                error
+            );
+        }
+
+        clearSessionCookie(res);
+
+        if (
+            req.get("X-Requested-With") === "XMLHttpRequest"
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Sesi Anda telah berakhir. Silakan login kembali.",
+                redirectUrl: "/login?expired=1"
+            });
+        }
+
+        return res.redirect("/login?expired=1");
+    });
+}
+
+function sessionTimeoutMiddleware(req, res, next) {
+    if (!req.session?.userId) {
+        return next();
+    }
+
+    const now = Date.now();
+
+    const loginAt = Number(req.session.loginAt);
+    const lastActivityAt = Number(req.session.lastActivityAt);
+
+    if (
+        !Number.isFinite(loginAt) ||
+        !Number.isFinite(lastActivityAt)
+    ) {
+        return destroyExpiredSession(
+            req,
+            res,
+            "Timestamp session tidak tersedia"
+        );
+    }
+
+    if (now - loginAt >= ABSOLUTE_TIMEOUT_MS) {
+        return destroyExpiredSession(
+            req,
+            res,
+            "Absolute timeout tercapai"
+        );
+    }
+
+    if (now - lastActivityAt >= IDLE_TIMEOUT_MS) {
+        return destroyExpiredSession(
+            req,
+            res,
+            "Idle timeout tercapai"
+        );
+    }
+
+    req.session.lastActivityAt = now;
+
+    return next();
+}
 
 const flashMiddleware = flash();
 
 export {
     sessionMiddleware,
+    sessionTimeoutMiddleware,
     flashMiddleware
 };
