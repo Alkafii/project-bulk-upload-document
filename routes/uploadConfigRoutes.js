@@ -33,13 +33,32 @@ router.get("/upload_config", checkAdmin, async (req, res) => {
                 extension,
                 mime_types,
                 is_active
-             FROM upload_allowed_extensions
-             ORDER BY extension ASC`
+            FROM upload_allowed_extensions
+            ORDER BY extension ASC`
         );
+
+        // Normalisasi mime_types agar selalu berbentuk array.
+        // PostgreSQL mengembalikan array, sedangkan SQLite menyimpan JSON string.
+        const allowedExtensions = extensionsResult.rows.map(item => {
+            const mimeTypes = typeof item.mime_types === "string"
+                ? JSON.parse(item.mime_types)
+                : item.mime_types;
+
+            if (!Array.isArray(mimeTypes)) {
+                throw new Error(
+                    `Format MIME types tidak valid untuk ekstensi ${item.extension}.`
+                );
+            }
+
+            return {
+                ...item,
+                mime_types: mimeTypes
+            };
+        });
 
         return res.render("upload_config.ejs", {
             settings,
-            allowedExtensions: extensionsResult.rows,
+            allowedExtensions,
             successMessage: req.flash("success")[0] || "",
             errorMessage: req.flash("error")[0] || ""
         });

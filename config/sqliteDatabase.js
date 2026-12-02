@@ -39,19 +39,35 @@ mainConnection.exec(
     fs.readFileSync(schemaPath, "utf8")
 );
 
+
 function normalizeQuery(sql, params = []) {
     const values = [];
 
-    let query = sql
-        .replace(/FOR\s+UPDATE/gi, "")
-        .replace(
-            /=\s*ANY\s*\(\s*\$(\d+)::(?:int|integer|bigint)\[\]\s*\)/gi,
-            (_, index) => {
-                const array = params[Number(index) - 1];
+    const normalizeValue = (value) => {
+        if (typeof value === "boolean") {
+            return Number(value);
+        }
+
+        return value;
+    };
+
+    let query = sql.replace(/FOR\s+UPDATE/gi, "");
+
+    // Proses parameter sesuai urutan kemunculannya dalam SQL.
+    // Mendukung parameter biasa ($1) dan array PostgreSQL (ANY).
+    const parameterPattern =
+        /=\s*ANY\s*\(\s*\$(\d+)::(?:int|integer|bigint)\[\]\s*\)|\$(\d+)/gi;
+
+    query = query.replace(
+        parameterPattern,
+        (match, arrayIndex, parameterIndex) => {
+            // Parameter array: id = ANY($1::int[])
+            if (arrayIndex !== undefined) {
+                const array = params[Number(arrayIndex) - 1];
 
                 if (!Array.isArray(array)) {
                     throw new Error(
-                        `Parameter $${index} harus berupa array.`
+                        `Parameter $${arrayIndex} harus berupa array.`
                     );
                 }
 
@@ -59,29 +75,27 @@ function normalizeQuery(sql, params = []) {
                     return "IN (NULL)";
                 }
 
-                values.push(...array);
+                values.push(...array.map(normalizeValue));
 
                 return `IN (${array.map(() => "?").join(", ")})`;
             }
-        );
 
+            // Parameter biasa: $1, $2, dan seterusnya.
+            const value = params[Number(parameterIndex) - 1];
+
+            values.push(normalizeValue(value));
+
+            return "?";
+        }
+    );
+
+    // Hapus PostgreSQL type casting.
     query = query.replace(
         /::(?:int|integer|bigint|smallint|text|boolean)\b/gi,
         ""
     );
 
-    query = query.replace(/\$(\d+)/g, (_, index) => {
-        const value = params[Number(index) - 1];
-
-        values.push(
-            typeof value === "boolean"
-                ? Number(value)
-                : value
-        );
-
-        return "?";
-    });
-
+    // SQLite menggunakan BEGIN IMMEDIATE untuk transaksi tulis.
     query = query.replace(
         /^\s*BEGIN\s*;?\s*$/i,
         "BEGIN IMMEDIATE"
