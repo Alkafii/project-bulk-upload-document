@@ -40,14 +40,25 @@
                                     <tr>
                                         <th class="pl-4 align-middle" style="width: 90px;">
                                             <div class="d-flex align-items-center justify-content-start">
-                                                <div style="width: 40px;" class="flex-shrink: 0;">
-                                                    <input type="checkbox" id="check" class="check" aria-label="..." />
+                                                <div style="width: 40px;" class="flex-shrink-0">
+                                                    <input
+                                                        type="checkbox"
+                                                        id="check"
+                                                        class="check"
+                                                        aria-label="..."
+                                                    />
                                                 </div>
                                                 <span class="pl-1">No</span>
                                             </div>
                                         </th>
+
                                         <th>Partner</th>
                                         <th>API Name</th>
+
+                                        <% if (isAdmin) { %>
+                                            <th>Created By</th>
+                                        <% } %>
+
                                         <th>Created Data</th>
                                         <th>Last Update</th>
                                         <th class="text-center">Uploaded</th>
@@ -154,30 +165,25 @@
             const clearButton = document.getElementById("clearIntegrationSearch");
             const tableBody = document.querySelector(".table tbody");
 
-            // Jika elemen tidak ditemukan di halaman, hentikan script
             if (!searchInput || !clearButton || !tableBody) {
                 return;
             }
 
-            // Mengambil semua baris yang memiliki atribut data-search
             const rows = Array.from(
                 tableBody.querySelectorAll("tr[data-search]")
             );
 
             const initialEmptyRow = tableBody.querySelector("tr:not([data-search])");
 
-            // Membuat baris notifikasi ketika data tidak ditemukan
             const noResultsRow = document.createElement("tr");
-            noResultsRow.innerHTML = `
-                <td colspan="8" class="text-center text-muted py-5">
-                    <div class="font-weight-bold mb-1">
-                        No matching integrations found
-                    </div>
-                    <small>
-                        Try another partner name or API keyword.
-                    </small>
-                </td>
-            `;
+            noResultsRow.innerHTML = `<td colspan="8" class="text-center text-muted py-5">
+                                        <div class="font-weight-bold mb-1">
+                                            No matching integrations found
+                                        </div>
+                                        <small>
+                                            Try another partner name or API keyword.
+                                        </small>
+                                     </td>`;
 
             function filterIntegrations() {
                 const query = searchInput.value
@@ -186,7 +192,6 @@
 
                 let visibleCount = 0;
 
-                // Memfilter baris tabel secara real-time
                 rows.forEach((row) => {
                     const searchableText = (
                         row.dataset.search || ""
@@ -204,7 +209,6 @@
                     initialEmptyRow.hidden = query.length > 0;
                 }
 
-                // Menampilkan notifikasi "No matching" jika filter kosong
                 if (query && visibleCount === 0 && rows.length > 0) {
                     if (!noResultsRow.isConnected) {
                         tableBody.appendChild(noResultsRow);
@@ -213,21 +217,17 @@
                     noResultsRow.remove();
                 }
 
-                // Menyembunyikan/menampilkan tombol kustom silang (X)
                 clearButton.hidden = query.length === 0;
             }
 
-            // Menjalankan fungsi setiap kali ada input teks
             searchInput.addEventListener("input", filterIntegrations);
 
-            // Fungsi tombol silang untuk membersihkan input data
             clearButton.addEventListener("click", () => {
                 searchInput.value = "";
                 filterIntegrations();
                 searchInput.focus();
             });
 
-            // Inisialisasi awal saat halaman pertama dimuat
             filterIntegrations();
         })();
     </script>
