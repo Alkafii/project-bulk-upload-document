@@ -1,6 +1,10 @@
 import multer from "multer";
 import path from "node:path";
-import fs from "node:fs";
+
+import {
+    TEMP_UPLOAD_DIR
+} from "../config/storage.js";
+
 import { randomUUID } from "node:crypto";
 
 import {

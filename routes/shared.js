@@ -9,7 +9,9 @@ import {
     getUploadMessage
 } from "../config/uploadConfig.js";
 
-const STORAGE_ROOT = path.resolve(process.cwd(), "data", "uploaded_file");
+import {
+    STORAGE_ROOT
+} from "../config/storage.js";m
 
 function checkAuth(req, res, next) {
   if (req.session?.userId) return next();
