@@ -12,7 +12,6 @@ import {
     checkAuth,
     text,
     safeOriginalName,
-    displayNameFromFile,
     ensureArray,
     cleanupTemporaryFiles,
     validateFileSignatures,

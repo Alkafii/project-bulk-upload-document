@@ -24,7 +24,7 @@ function checkAdmin(req, res, next) {
     if (req.session.role !== "admin") {
         req.flash(
             "error",
-            "Anda tidak memiliki akses untuk mengubah konfigurasi upload."
+            "Anda tidak memiliki akses untuk melakukan tindakan ini."
         );
 
         return res.redirect("/");
