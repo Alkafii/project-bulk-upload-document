@@ -1,68 +1,25 @@
 
-import fs from "node:fs";
+import multer from "multer";
 import path from "node:path";
+import { randomUUID } from "node:crypto";
 
-// Ambil lokasi penyimpanan dari environment variable.
-// Jika tidak tersedia, gunakan lokasi lokal untuk development.
-const configuredDataRoot = process.env.UPLOAD_DATA_DIR?.trim();
-
-if (
-    configuredDataRoot &&
-    !path.isAbsolute(configuredDataRoot)
-) {
-    throw new Error(
-        "UPLOAD_DATA_DIR harus menggunakan absolute path."
-    );
-}
-
-const DATA_ROOT = configuredDataRoot ||
-    path.resolve(process.cwd(), "data");
-
-// Folder penyimpanan permanen.
-const STORAGE_ROOT = path.join(
-    DATA_ROOT,
-    "uploaded_file"
-);
-
-// Folder penyimpanan sementara.
-const TEMP_UPLOAD_DIR = path.join(
-    DATA_ROOT,
-    ".upload_tmp"
-);
-
-// Pastikan folder tersedia saat aplikasi dijalankan.
-fs.mkdirSync(STORAGE_ROOT, {
-    recursive: true
-});
-
-fs.mkdirSync(TEMP_UPLOAD_DIR, {
-    recursive: true
-});
-
-export {
-    DATA_ROOT,
-    STORAGE_ROOT,
-    TEMP_UPLOAD_DIR
-};
-
-
-
-
-
-
+import { TEMP_UPLOAD_DIR } from "../config/storage.js";
 
 import {
-    STORAGE_ROOT
-} from "../config/storage.js";m
+    getUploadConfig,
+    getUploadMessage
+} from "../config/uploadConfig.js";
 
+const storage = multer.diskStorage({
+    destination: (req, file, callback) => {
+        callback(null, TEMP_UPLOAD_DIR);
+    },
 
+    filename: (req, file, callback) => {
+        const extension = path
+            .extname(file.originalname || "")
+            .toLowerCase();
 
-
-
-
-
-
-import {
-    TEMP_UPLOAD_DIR
-} from "../config/storage.js";
-
+        callback(null, `${randomUUID()}${extension}`);
+    }
+});
