@@ -2272,14 +2272,27 @@ router.get("/login", isAlreadyLoggedIn, (req, res) => {
     });
 });
 
+
 router.post("/login", loginLimiter, async (req, res) => {
   try {
     const username = text(req.body.username, 150);
     const password = typeof req.body.password === "string" ? req.body.password : "";
+
+    // ================================================ For Register ==========================================================
+    // const saltRounds = 10;
+    // bcrypt.hash(password, saltRounds, async (err, hash) => {
+    //   await db.query("INSERT INTO users (username, password, role) VALUES ($1, $2, $3)", [username, hash, "user"]);
+    // })
+    // console.log("Account has been created!")
+    // res.redirect("/login");
+    // ===================================================== END ==============================================================
+
+    // ================================================== For Login ===========================================================
     const result = await db.query(
-      "SELECT id, username, password, role FROM users WHERE username = $1",
-      [username]
-    );
+          "SELECT id, username, password, role FROM users WHERE username = $1",
+          [username]
+        );
+
     const user = result.rows[0];
     if (!user || !(await bcrypt.compare(password, user.password))) {
       req.flash("error", "Username atau password salah.");
@@ -2310,6 +2323,7 @@ router.post("/login", loginLimiter, async (req, res) => {
         return res.redirect("/");
       });
     });
+    // ===================================================== END ==============================================================
   } catch (err) {
     console.error("POST /login error:", err);
     res.status(500).send("Terjadi kesalahan saat login.");
