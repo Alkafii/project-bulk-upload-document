@@ -163,6 +163,106 @@
     pointer-events: none;
 }
 
+/* ==========================================================================
+   UPDATED SIDEBAR FOOTER & USER PROFILE POINTER
+   ========================================================================== */
+
+/* Footer Container */
+.sidebar-footer {
+    padding-top: 16px;
+    border-top: 1px solid var(--sb-border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px; /* Memberikan space jarak yang seimbang antara profile card dan tombol logout */
+}
+
+/* User Profile Card (Sekarang di bawah) */
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    background-color: rgba(51, 65, 85, 0.3); /* Dibuat sedikit lebih transparan lembut */
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 0; /* Margin bottom dinonaktifkan karena beralih menggunakan gap */
+}
+
+.user-avatar-wrap {
+    width: 32px;
+    height: 32px;
+    background-color: rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px; /* Diubah menjadi rounded kotak tumpul agar senada dengan avatar brand */
+    font-size: 0.9rem;
+}
+
+.user-meta {
+    margin-left: 12px;
+    overflow: hidden;
+    flex: 1;
+}
+
+.sidebar-user-label {
+    font-size: 0.68rem;
+    color: var(--sb-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1;
+    margin-bottom: 3px;
+}
+
+.sidebar-user-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--sb-text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Premium Logout Button */
+.sidebar-logout-btn {
+    background-color: rgba(239, 68, 68, 0.06); /* Latar belakang merah transparan sangat tipis */
+    border: 1px solid rgba(239, 68, 68, 0.15);
+    padding: 10px 14px;
+    color: #f87171; /* Warna merah pastel lembut yang tidak merusak mata */
+    font-size: 0.88rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.logout-icon {
+    font-size: 1.05rem;
+    margin-right: 10px;
+    transition: transform 0.2s ease;
+}
+
+/* Hover State untuk Tombol Logout */
+.sidebar-logout-btn:hover {
+    background-color: #ef4444; /* Berubah menjadi merah solid saat di-hover */
+    color: #ffffff;
+    border-color: #ef4444;
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+}
+
+/* Efek animasi ikon keluar bergerak sedikit ke kanan saat di-hover */
+.sidebar-logout-btn:hover .logout-icon {
+    transform: translateX(3px); 
+}
+
+.sidebar-logout-btn:focus {
+    outline: none;
+}
+
+
 .app-sidebar {
     flex: 0 0 260px;
     width: 260px;

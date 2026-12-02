@@ -1,49 +1,61 @@
-<link rel="stylesheet" href="/style/style.css">
-
 <aside class="app-sidebar d-flex flex-column">
-  <a href="/" class="sidebar-brand">
-    <span class="sidebar-brand-icon">D</span>
-    <span class="sidebar-brand-title">Document Hub</span>
+  <a href="/" class="sidebar-brand pt-4">
+      <span class="sidebar-brand-icon">D</span>
+      <span class="sidebar-brand-title">Document Hub</span>
   </a>
-
   <div class="sidebar-caption">Main Menu</div>
-
   <ul class="sidebar-nav">
     <li>
-        <a href="/" class="sidebar-link">
-            <span class="sidebar-link-icon">⌂</span>
-            <span>Dashboard</span>
-        </a>
+      <a href="/" class="sidebar-link">
+        <span class="sidebar-link-icon">⌂</span>
+        <span class="sidebar-link-text">Dashboard</span>
+      </a>
     </li>
     <li>
-        <a href="/upload" class="sidebar-link">
-            <span class="sidebar-link-icon">＋</span>
-            <span>Upload Documents</span>
-        </a>
+      <a href="/upload" class="sidebar-link">
+        <span class="sidebar-link-icon">＋</span>
+        <span class="sidebar-link-text">Upload Documents</span>
+      </a>
     </li>
 
     <% if (currentUserRole === "admin") { %>
 
-        <li>
-            <a href="/add_api" class="sidebar-link">
-                <span class="sidebar-link-icon">🗐</span>
-                <span>Manage API Name</span>
-            </a>
-        </li>
-        <li>
-            <a href="/upload_config" class="sidebar-link">
-                <span class="sidebar-link-icon">⛭</span>
-                <span>Upload Config</span>
-            </a>
-        </li>
+      <li>
+        <a href="/add_api" class="sidebar-link">
+          <span class="sidebar-link-icon">🗐</span>
+          <span class="sidebar-link-text">Manage API Name</span>
+        </a>
+      </li>
+      <li>
+        <a href="/upload_config" class="sidebar-link">
+          <span class="sidebar-link-icon">⛭</span>
+          <span class="sidebar-link-text">Upload Config</span>
+        </a>
+      </li>
 
     <% } %>
-  </ul>
 
+  </ul>
   <div class="sidebar-footer mt-auto">
-    <form action="/logout" method="POST" class="d-inline w-100">
+
+    <% if (currentUsername) { %>
+
+      <div class="sidebar-user">
+        <div class="user-avatar-wrap">
+          <span class="user-avatar-icon">👤</span>
+        </div>
+        <div class="user-meta">
+          <div class="sidebar-user-label">Signed in as</div>
+          <div class="sidebar-user-name" title="<%= currentUsername %>"><%= currentUsername %></div>
+        </div>
+      </div>
+
+    <% } %>
+
+    <form action="/logout" method="POST" class="w-100 m-0">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <button type="submit" class="sidebar-link sidebar-logout" style="background: none; border: none; padding: 0; width: 100; text-align: left;">
+      <button type="submit" class="sidebar-logout-btn w-100">
+        <span class="logout-icon">⎋</span>
         <span>Sign Out</span>
       </button>
     </form>

@@ -43,6 +43,7 @@ app.use(sessionTimeoutMiddleware);
 
 app.use((req, res, next) => {
     res.locals.currentUserRole = req.session?.role || null;
+    res.locals.currentUsername = req.session?.username || null;
 
     next();
 });
