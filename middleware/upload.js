@@ -28,12 +28,7 @@ function createUploadMiddleware(method, options) {
     return async (req, res, next) => {
 
         try {
-
-            // Ambil konfigurasi terbaru dari database.
             const config = await getUploadConfig();
-
-            // Simpan konfigurasi pada request agar dapat
-            // digunakan oleh route dan error handler.
             req.uploadConfig = config;
 
             function fileFilter(req, file, callback) {

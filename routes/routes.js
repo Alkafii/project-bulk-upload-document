@@ -8,19 +8,14 @@ import uploadConfigRoutes from "./uploadConfigRoutes.js";
 
 const router = express.Router();
 
-// Authentication
 router.use(authRoutes);
 
-// Dashboard
 router.use(dashboardRoutes);
 
-// Document management
 router.use(documentRoutes);
 
-// API Name management
 router.use(apiRoutes);
 
-// Upload configuration
 router.use(uploadConfigRoutes);
 
 export default router;

@@ -321,7 +321,6 @@
                     ".extension-checkbox:checked"
                 );
 
-                // Validasi angka
                 if (
                     !Number.isInteger(fileSize) ||
                     !Number.isInteger(fileCount) ||
@@ -339,7 +338,6 @@
                     return;
                 }
 
-                // Validasi hubungan ukuran file dan total upload
                 if (totalSize < fileSize) {
                     event.preventDefault();
 
@@ -350,7 +348,6 @@
                     return;
                 }
 
-                // Validasi ekstensi
                 if (activeExtensions.length === 0) {
                     event.preventDefault();
 
@@ -361,7 +358,6 @@
                     return;
                 }
 
-                // Validasi apakah ada perubahan
                 if (!hasUploadConfigChanges()) {
                     event.preventDefault();
 
