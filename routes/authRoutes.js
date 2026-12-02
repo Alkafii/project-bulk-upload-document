@@ -10,12 +10,15 @@ import {
 
 const router = express.Router();
 
+const WINDOW_MINUTES = 15;
+const WINDOW_LIMIT = 20;
+
 const loginLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 10,
+    windowMs: WINDOW_MINUTES * 60 * 1000,
+    limit: WINDOW_LIMIT,
     standardHeaders: true,
     legacyHeaders: false,
-    message: "Terlalu banyak percobaan login. Silakan coba kembali setelah 15 menit."
+    message: `Terlalu banyak percobaan login. Silakan coba kembali setelah ${WINDOW_MINUTES} menit.`
 });
 
 router.get("/login", isAlreadyLoggedIn, (req, res) => {

@@ -301,51 +301,71 @@ router.get("/read_data", checkAuth, async (req, res) => {
     let paginationHTML = "";
 
     if (totalPages > 1) {
-      paginationHTML += `<nav class="mt-4" aria-label="Document pagination">
-                           <ul class="pagination pagination-sm justify-content-left mb-0">`;
+        const pageNumbers = new Set();
 
-      let previousClass = "";
+        pageNumbers.add(1);
+        pageNumbers.add(totalPages);
 
-      if (currentPage === 1) {
-        previousClass = "disabled";
-      }
+        const startPage = Math.max(1, currentPage - 2);
+        const endPage = Math.min(totalPages, currentPage + 2);
 
-      paginationHTML += `<li class="page-item ${previousClass}">
-                           <a class="page-link" href="/read_data?id=${id}&page=${currentPage - 1}" >
-                              &laquo;
-                           </a>
-                         </li>`;
-
-      for (let page = 1; page <= totalPages; page++) {
-        let activeClass = "";
-
-        if (page === currentPage) {
-          activeClass = "active";
+        for (let page = startPage; page <= endPage; page++) {
+            pageNumbers.add(page);
         }
 
-        paginationHTML += `<li class="page-item ${activeClass}">
-                             <a class="page-link" href="/read_data?id=${id}&page=${page}">
-                                ${page}
-                             </a>
-                           </li>`;
-      }
+        const visiblePages = [...pageNumbers].sort((a, b) => a - b);
 
-      let nextClass = "";
+        paginationHTML = `
+            <nav class="mt-4" aria-label="Document pagination">
+                <ul class="pagination pagination-sm mb-0">
+        `;
 
-      if (currentPage === totalPages) {
-        nextClass = "disabled";
-      }
+        paginationHTML += `
+            <li class="page-item ${currentPage === 1 ? "disabled" : ""}">
+                ${
+                    currentPage === 1
+                        ? `<span class="page-link">&laquo;</span>`
+                        : `<a class="page-link" href="/read_data?id=${id}&page=${currentPage - 1}">&laquo;</a>`
+                }
+            </li>
+        `;
 
-      paginationHTML += `<li class="page-item ${nextClass}">
-                            <a class="page-link" href="/read_data?id=${id}&page=${currentPage + 1}" >
-                              &raquo;
-                            </a>
-                         </li>`;
+        let previousPage = 0;
 
-      paginationHTML += `
-          </ul>
-        </nav>
-      `;
+        for (const page of visiblePages) {
+            if (previousPage > 0 && page - previousPage > 1) {
+                paginationHTML += `
+                    <li class="page-item disabled">
+                        <span class="page-link">&hellip;</span>
+                    </li>
+                `;
+            }
+
+            paginationHTML += `
+                <li class="page-item ${page === currentPage ? "active" : ""}">
+                    <a class="page-link" href="/read_data?id=${id}&page=${page}">
+                        ${page}
+                    </a>
+                </li>
+            `;
+
+            previousPage = page;
+        }
+
+        paginationHTML += `
+            <li class="page-item ${currentPage === totalPages ? "disabled" : ""}">
+                ${
+                    currentPage === totalPages
+                        ? `<span class="page-link">&raquo;</span>`
+                        : `<a class="page-link" href="/read_data?id=${id}&page=${currentPage + 1}">&raquo;</a>`
+                }
+            </li>
+        `;
+
+        paginationHTML += `
+                </ul>
+            </nav>
+        `;
     }
 
     return res.render("read_data.ejs", {
