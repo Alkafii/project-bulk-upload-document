@@ -1637,7 +1637,7 @@ router.post("/delete", checkAuth, async (req, res) => {
 });
 
 
-router.get("/add_api", checkAuth, async (req, res) => {
+router.get("/add_api", checkAdmin, async (req, res) => {
     try {
         const result = await db.query(
             `SELECT id, api_name
@@ -1721,7 +1721,7 @@ router.get("/add_api", checkAuth, async (req, res) => {
 });
 
 
-router.post("/add_api", checkAuth, async (req, res) => {
+router.post("/add_api", checkAdmin, async (req, res) => {
     try {
         const apiName = typeof req.body.apiName === "string"
             ? req.body.apiName.trim()
@@ -1792,7 +1792,7 @@ router.post("/add_api", checkAuth, async (req, res) => {
 });
 
 
-router.post("/add_api/update", checkAuth, async (req, res) => {
+router.post("/add_api/update", checkAdmin, async (req, res) => {
     let client;
 
     try {
@@ -1918,7 +1918,7 @@ router.post("/add_api/update", checkAuth, async (req, res) => {
 });
 
 
-router.post("/add_api/delete", checkAuth, async (req, res) => {
+router.post("/add_api/delete", checkAdmin, async (req, res) => {
     let client;
 
     try {

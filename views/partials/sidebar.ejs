@@ -10,29 +10,34 @@
 
   <ul class="sidebar-nav">
     <li>
-      <a href="/" class="sidebar-link">
-        <span class="sidebar-link-icon">⌂</span>
-        <span>Dashboard</span>
-      </a>
+        <a href="/" class="sidebar-link">
+            <span class="sidebar-link-icon">⌂</span>
+            <span>Dashboard</span>
+        </a>
     </li>
     <li>
-      <a href="/upload" class="sidebar-link">
-        <span class="sidebar-link-icon">＋</span>
-        <span>Upload Documents</span>
-      </a>
+        <a href="/upload" class="sidebar-link">
+            <span class="sidebar-link-icon">＋</span>
+            <span>Upload Documents</span>
+        </a>
     </li>
-    <li>
-      <a href="/add_api" class="sidebar-link">
-          <span class="sidebar-link-icon">🗐</span>
-          <span>Manage API Name</span>
-      </a>
-    </li>
-    <li>
-      <a href="/upload_config" class="sidebar-link">
-          <span class="sidebar-link-icon">⛭</span>
-          <span>Upload Config</span>
-      </a>
-    </li>
+
+    <% if (currentUserRole === "admin") { %>
+
+        <li>
+            <a href="/add_api" class="sidebar-link">
+                <span class="sidebar-link-icon">🗐</span>
+                <span>Manage API Name</span>
+            </a>
+        </li>
+        <li>
+            <a href="/upload_config" class="sidebar-link">
+                <span class="sidebar-link-icon">⛭</span>
+                <span>Upload Config</span>
+            </a>
+        </li>
+
+    <% } %>
   </ul>
 
   <div class="sidebar-footer mt-auto">

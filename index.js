@@ -42,6 +42,12 @@ app.use(sessionMiddleware);
 app.use(sessionTimeoutMiddleware);
 
 app.use((req, res, next) => {
+    res.locals.currentUserRole = req.session?.role || null;
+
+    next();
+});
+
+app.use((req, res, next) => {
     if (!req.session.csrfToken) {
         req.session.csrfToken = randomBytes(32).toString("hex");
     }
