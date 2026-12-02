@@ -70,24 +70,46 @@ const tableNames = [
 // 3. FUNGSI BANTU
 // ========================================================
 
+
 function convertRow(table, row) {
-    const converted = { ...row };
+    const converted = {};
 
-    if (table === "upload_allowed_extensions") {
-        converted.mime_types = JSON.stringify(
-            row.mime_types || []
-        );
+    for (const [column, value] of Object.entries(row)) {
+        // PostgreSQL DATE / TIMESTAMP / TIMESTAMPTZ
+        if (value instanceof Date) {
+            converted[column] = value.toISOString();
+        }
 
-        converted.is_active = row.is_active ? 1 : 0;
+        // PostgreSQL ARRAY, misalnya mime_types
+        else if (Array.isArray(value)) {
+            converted[column] = JSON.stringify(value);
+        }
+
+        // PostgreSQL BOOLEAN menjadi SQLite INTEGER
+        else if (typeof value === "boolean") {
+            converted[column] = value ? 1 : 0;
+        }
+
+        // Buffer harus tetap menjadi Buffer
+        else if (Buffer.isBuffer(value)) {
+            converted[column] = value;
+        }
+
+        // Objek JSON menjadi string JSON
+        else if (value !== null && typeof value === "object") {
+            converted[column] = JSON.stringify(value);
+        }
+
+        else {
+            converted[column] = value;
+        }
     }
 
     return converted;
 }
 
 function insertRows(table, rows) {
-    if (rows.length === 0) {
-        return;
-    }
+    if (rows.length === 0) return;
 
     const columns = Object.keys(rows[0]);
 
@@ -99,10 +121,10 @@ function insertRows(table, rows) {
         .map(() => "?")
         .join(", ");
 
-    const statement = sqlite.prepare(`
-        INSERT INTO "${table}" (${columnSQL})
-        VALUES (${placeholders})
-    `);
+    const statement = sqlite.prepare(
+        `INSERT INTO "${table}" (${columnSQL})
+         VALUES (${placeholders})`
+    );
 
     for (const row of rows) {
         const converted = convertRow(table, row);
