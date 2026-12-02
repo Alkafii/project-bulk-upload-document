@@ -659,7 +659,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
                               </div>
                             </div>
                             <div class="pt-1">
-                              <a class="btn btn-sm btn-outline-primary" href="/view_file?documentId=${encodeURIComponent(doc.id)}" > View </a>
+                              <a class="btn btn-sm btn-outline-primary" href="/view_file?documentId=${encodeURIComponent(doc.id)}" target="_blank"> View </a>
                             </div>
                           </div>
                         `;
@@ -728,6 +728,45 @@ router.get("/read_data", checkAuth, async (req, res) => {
   } catch (err) {
     console.error("GET /read_data error:", err);
     return res.status(500).send("Gagal membaca data integrasi.");
+  }
+});
+
+
+router.get("/view_file", checkAuth, async (req, res) => {
+  try {
+    const docId = Number(req.query.documentId);
+    if (!Number.isInteger(docId) || docId <= 0) return res.status(400).send("ID dokumen tidak valid.");
+
+    const result = await db.query(
+      `SELECT d.*, i.folder_name
+      FROM uploaded_documents d
+      JOIN upload_document i
+          ON i.id = d.upload_document_id
+      WHERE d.id = $1
+        AND ($2 = 'admin' OR i.user_id = $3)`,
+      [docId, req.session.role, req.session.userId]
+    );
+
+    const doc = result.rows[0];
+    if (!doc) return res.status(404).send("Dokumen tidak ditemukan.");
+
+    const absolutePath = path.resolve(STORAGE_ROOT, doc.folder_name, doc.stored_filename);
+    const relative = path.relative(STORAGE_ROOT, absolutePath);
+    if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
+      return res.status(403).send("Akses file ditolak.");
+    }
+
+    await fs.access(absolutePath);
+    const ext = path.extname(doc.original_filename).toLowerCase();
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Type", doc.mime_type || "application/octet-stream");
+    const disposition = ext === ".pdf" ? "inline" : "attachment";
+    res.setHeader("Content-Disposition", `${disposition}; filename*=UTF-8''${encodeURIComponent(doc.original_filename)}`);
+    return res.sendFile(absolutePath);
+  } catch (err) {
+    if (err.code === "ENOENT") return res.status(404).send("File fisik tidak ditemukan.");
+    console.error("POST /view_file error:", err);
+    res.status(500).send("Gagal membuka dokumen.");
   }
 });
 
@@ -938,44 +977,6 @@ router.get("/download_zip", checkAuth, async (req, res) => {
   }
 });
 
-
-router.get("/view_file", checkAuth, async (req, res) => {
-  try {
-    const docId = Number(req.query.documentId);
-    if (!Number.isInteger(docId) || docId <= 0) return res.status(400).send("ID dokumen tidak valid.");
-
-    const result = await db.query(
-      `SELECT d.*, i.folder_name
-      FROM uploaded_documents d
-      JOIN upload_document i
-          ON i.id = d.upload_document_id
-      WHERE d.id = $1
-        AND ($2 = 'admin' OR i.user_id = $3)`,
-      [docId, req.session.role, req.session.userId]
-    );
-
-    const doc = result.rows[0];
-    if (!doc) return res.status(404).send("Dokumen tidak ditemukan.");
-
-    const absolutePath = path.resolve(STORAGE_ROOT, doc.folder_name, doc.stored_filename);
-    const relative = path.relative(STORAGE_ROOT, absolutePath);
-    if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
-      return res.status(403).send("Akses file ditolak.");
-    }
-
-    await fs.access(absolutePath);
-    const ext = path.extname(doc.original_filename).toLowerCase();
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Content-Type", doc.mime_type || "application/octet-stream");
-    const disposition = ext === ".pdf" ? "inline" : "attachment";
-    res.setHeader("Content-Disposition", `${disposition}; filename*=UTF-8''${encodeURIComponent(doc.original_filename)}`);
-    return res.sendFile(absolutePath);
-  } catch (err) {
-    if (err.code === "ENOENT") return res.status(404).send("File fisik tidak ditemukan.");
-    console.error("POST /view_file error:", err);
-    res.status(500).send("Gagal membuka dokumen.");
-  }
-});
 
 router.get("/update_data", checkAuth, async (req, res) => {
   try {
@@ -2006,50 +2007,6 @@ router.post("/add_api/delete", checkAuth, async (req, res) => {
 });
 
 
-router.get("/login", isAlreadyLoggedIn, (req, res) => {
-  res.render("login.ejs", { errorMessage: req.flash("error")[0] || "" });
-});
-
-router.post("/login", loginLimiter, async (req, res) => {
-  try {
-    const username = text(req.body.username, 150);
-    const password = typeof req.body.password === "string" ? req.body.password : "";
-    const result = await db.query(
-      "SELECT id, username, password, role FROM users WHERE username = $1",
-      [username]
-    );
-    const user = result.rows[0];
-    if (!user || !(await bcrypt.compare(password, user.password))) {
-      req.flash("error", "Username atau password salah.");
-      return res.redirect("/login");
-    }
-    
-    req.session.regenerate((sessionError) => {
-      if (sessionError) {
-        console.error("Gagal membuat session baru:", sessionError);
-        return res.status(500).send("Gagal membuat session login.");
-      }
-
-      req.session.userId = user.id;
-      req.session.username = user.username;
-      req.session.role = user.role || "user";
-
-      req.session.save((saveError) => {
-        if (saveError) {
-          console.error("Gagal menyimpan session login:", saveError);
-          return res.status(500).send("Gagal menyimpan session login.");
-        }
-
-        return res.redirect("/");
-      });
-    });
-  } catch (err) {
-    console.error("POST /login error:", err);
-    res.status(500).send("Terjadi kesalahan saat login.");
-  }
-});
-
-
 router.get("/upload_config", checkAdmin, async (req, res) => {
     try {
         const settingsResult = await db.query(
@@ -2119,7 +2076,6 @@ router.post("/upload_config", checkAdmin, async (req, res) => {
             )
         ];
 
-        // Validasi angka
         if (
             !Number.isSafeInteger(maxFileMB) ||
             !Number.isSafeInteger(maxFiles) ||
@@ -2136,7 +2092,6 @@ router.post("/upload_config", checkAdmin, async (req, res) => {
             );
         }
 
-        // Validasi hubungan ukuran file dan total upload
         if (maxTotalMB < maxFileMB) {
             return flashError(
                 req,
@@ -2172,7 +2127,6 @@ router.post("/upload_config", checkAdmin, async (req, res) => {
 
         await client.query("BEGIN");
 
-        // Pastikan semua ID ekstensi memang tersedia
         const extensionCheck = await client.query(
             `SELECT id
              FROM upload_allowed_extensions
@@ -2188,7 +2142,6 @@ router.post("/upload_config", checkAdmin, async (req, res) => {
             );
         }
 
-        // Update konfigurasi utama
         const settingsUpdate = await client.query(
             `UPDATE upload_config
              SET
@@ -2211,13 +2164,11 @@ router.post("/upload_config", checkAdmin, async (req, res) => {
             );
         }
 
-        // Nonaktifkan seluruh ekstensi terlebih dahulu
         await client.query(
             `UPDATE upload_allowed_extensions
              SET is_active = FALSE`
         );
 
-        // Aktifkan kembali ekstensi yang dipilih
         await client.query(
             `UPDATE upload_allowed_extensions
              SET is_active = TRUE
@@ -2251,6 +2202,50 @@ router.post("/upload_config", checkAdmin, async (req, res) => {
     } finally {
         client?.release();
     }
+});
+
+
+router.get("/login", isAlreadyLoggedIn, (req, res) => {
+  res.render("login.ejs", { errorMessage: req.flash("error")[0] || "" });
+});
+
+router.post("/login", loginLimiter, async (req, res) => {
+  try {
+    const username = text(req.body.username, 150);
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+    const result = await db.query(
+      "SELECT id, username, password, role FROM users WHERE username = $1",
+      [username]
+    );
+    const user = result.rows[0];
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      req.flash("error", "Username atau password salah.");
+      return res.redirect("/login");
+    }
+    
+    req.session.regenerate((sessionError) => {
+      if (sessionError) {
+        console.error("Gagal membuat session baru:", sessionError);
+        return res.status(500).send("Gagal membuat session login.");
+      }
+
+      req.session.userId = user.id;
+      req.session.username = user.username;
+      req.session.role = user.role || "user";
+
+      req.session.save((saveError) => {
+        if (saveError) {
+          console.error("Gagal menyimpan session login:", saveError);
+          return res.status(500).send("Gagal menyimpan session login.");
+        }
+
+        return res.redirect("/");
+      });
+    });
+  } catch (err) {
+    console.error("POST /login error:", err);
+    res.status(500).send("Terjadi kesalahan saat login.");
+  }
 });
 
 
