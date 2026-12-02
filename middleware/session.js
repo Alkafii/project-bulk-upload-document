@@ -1,9 +1,9 @@
 import session from "express-session";
 import flash from "connect-flash";
-import connectPgSimple from "connect-pg-simple";
-import db from "../config/database.js";
 
-const PgSession = connectPgSimple(session);
+const databaseClient = (
+    process.env.DB_CLIENT || "postgres"
+).toLowerCase();
 
 const isProduction = process.env.NODE_ENV === "production";
 const sessionSecret = process.env.SESSION_SECRET;
@@ -30,15 +30,52 @@ if (sessionSecret && sessionSecret.length < 32) {
     );
 }
 
-const sessionMiddleware = session({
-    store: new PgSession({
+// ========================================================
+// Session Store
+// ========================================================
+
+let sessionStore;
+
+if (databaseClient === "sqlite") {
+    const { default: SQLiteSessionStore } =
+        await import("./sqliteSessionStore.js");
+
+    sessionStore = new SQLiteSessionStore({
+        ttl: IDLE_TIMEOUT_MS
+    });
+
+} else if (databaseClient === "postgres") {
+    const { default: connectPgSimple } =
+        await import("connect-pg-simple");
+
+    const { default: db } =
+        await import("../config/database.js");
+
+    const PgSession = connectPgSimple(session);
+
+    sessionStore = new PgSession({
         pool: db,
         tableName: "user_sessions",
         createTableIfMissing: true,
         ttl: IDLE_TIMEOUT_MS / 1000
-    }),
+    });
 
-    secret: sessionSecret || "development-only-secret-change-this",
+} else {
+    throw new Error(
+        `DB_CLIENT tidak dikenal: ${databaseClient}`
+    );
+}
+
+// ========================================================
+// Express Session
+// ========================================================
+
+const sessionMiddleware = session({
+    store: sessionStore,
+
+    secret:
+        sessionSecret ||
+        "development-only-secret-change-this",
 
     resave: false,
     saveUninitialized: false,
@@ -52,7 +89,10 @@ const sessionMiddleware = session({
 });
 
 function clearSessionCookie(res) {
-    res.clearCookie("connect.sid", sessionCookieOptions);
+    res.clearCookie(
+        "connect.sid",
+        sessionCookieOptions
+    );
 }
 
 function destroyExpiredSession(req, res, reason) {
