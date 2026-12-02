@@ -4,3 +4,8 @@ data/uploaded_file/
 env_production.js
 data/.upload_tmp/
 views/register.js
+
+# SQLite database files
+data/*.db
+data/*.db-shm
+data/*.db-wal
