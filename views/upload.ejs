@@ -15,7 +15,6 @@
         <main class="flex-fill p-5 overflow-auto">
             <div class="container-fluid px-0 upload-container">
 
-                <!-- PAGE HEADER -->
                 <div class="upload-page-header">
                     <div>
                         <span class="page-eyebrow">DOCUMENT MANAGEMENT</span>
@@ -35,12 +34,10 @@
                     </a>
                 </div>
 
-                <!-- ALERT -->
                 <div id="flashContainer">
                     <%- include('./partials/alerts.ejs') %>
                 </div>
 
-                <!-- UPLOAD FORM -->
                 <form
                     id="uploadForm"
                     action="/upload"
@@ -57,7 +54,6 @@
 
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-                    <!-- SECTION 1: INTEGRATION INFORMATION -->
                     <section class="upload-section">
 
                         <div class="upload-section-heading">
@@ -112,7 +108,6 @@
 
                     <div class="upload-section-divider"></div>
 
-                    <!-- SECTION 2: DOCUMENTS -->
                     <section class="upload-section">
 
                         <div class="upload-section-heading">
@@ -137,7 +132,6 @@
 
                     </section>
 
-                    <!-- FOOTER ACTIONS -->
                     <div class="upload-form-footer">
 
                         <div class="upload-footer-note">
