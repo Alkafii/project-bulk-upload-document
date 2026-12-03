@@ -27,7 +27,7 @@
                         <a href="#"
                         id="btnBulkDelete"
                         class="btn btn-outline-danger d-none bulk-delete-btn">
-                            Delete selected
+                            Delete
                         </a>
 
                         <a href="/upload" class="btn btn-primary add-document-btn">
@@ -588,24 +588,53 @@ const userFilterLabel = document.getElementById("userFilterLabel");
             }
 
             function filterIntegrations() {
-                const searchQuery = searchInput.value.trim().toLocaleLowerCase("id-ID");
+                const searchQuery = searchInput.value
+                    .trim()
+                    .toLocaleLowerCase("id-ID");
+
                 const selectedApi = apiFilter.value;
+
                 const selectedUser = userFilter
                     ? userFilter.value.trim().toLocaleLowerCase("id-ID")
                     : "";
 
                 filteredRows = rows.filter(row => {
-                    const searchableText = (row.dataset.search || "").toLocaleLowerCase("id-ID");
+                    const searchableText = (row.dataset.search || "")
+                        .toLocaleLowerCase("id-ID");
+
                     const rowApi = row.dataset.api || "";
 
                     const matchesSearch = searchableText.includes(searchQuery);
-                    const matchesApi = !selectedApi || rowApi.trim() === selectedApi.trim();
-                    const matchesUser = !selectedUser || searchableText.includes(selectedUser);
+                    const matchesApi = !selectedApi ||
+                        rowApi.trim() === selectedApi.trim();
+                    const matchesUser = !selectedUser ||
+                        searchableText.includes(selectedUser);
 
                     return matchesSearch && matchesApi && matchesUser;
                 });
 
                 clearButton.hidden = searchQuery.length === 0;
+
+                // Update informasi filter
+                const hasSearch = searchQuery.length > 0;
+                const hasApiFilter = selectedApi.length > 0;
+                const hasUserFilter = selectedUser.length > 0;
+
+                if (activeFilterInfo) {
+                    if (hasSearch || hasApiFilter || hasUserFilter) {
+                        activeFilterInfo.textContent =
+                            `Filtered results: ${filteredRows.length} integrations`;
+                    } else {
+                        activeFilterInfo.textContent =
+                            `Showing all ${rows.length} integrations`;
+                    }
+                }
+
+                resetFilters.hidden = !(
+                    hasSearch ||
+                    hasApiFilter ||
+                    hasUserFilter
+                );
             }
 
             function updateAndRender() {
@@ -656,8 +685,6 @@ const userFilterLabel = document.getElementById("userFilterLabel");
 
                 searchInput.focus();
             });
-
-            userFilter.addEventListener("change", () => { currentPage = 1; filterIntegrations(); updateAndRender(); });
             
             clearButton.addEventListener("click", () => {
                 searchInput.value = "";
@@ -758,26 +785,6 @@ const userFilterLabel = document.getElementById("userFilterLabel");
                     }
                 });
             });
-
-            const hasSearch = searchQuery.length > 0;
-            const hasApiFilter = selectedApi.length > 0;
-            const hasUserFilter = selectedUser.length > 0;
-
-            if (activeFilterInfo) {
-                if (hasSearch || hasApiFilter || hasUserFilter) {
-                    activeFilterInfo.textContent =
-                        `Filtered results: ${filteredRows.length} integrations`;
-                } else {
-                    activeFilterInfo.textContent =
-                        `Showing all ${rows.length} integrations`;
-                }
-            }
-
-            resetFilters.hidden = !(
-                hasSearch ||
-                hasApiFilter ||
-                hasUserFilter
-            );
             
         })();
     </script>
