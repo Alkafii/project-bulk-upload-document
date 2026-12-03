@@ -26,24 +26,79 @@
 
                     <%- include('./partials/alerts.ejs') %>
 
-                    <%- include('./partials/search.ejs', {
-                        searchInputId: 'integrationSearch',
-                        clearButtonId: 'clearIntegrationSearch',
-                        searchPlaceholder: 'Search partner, API name, or date...',
-                        searchAriaLabel: 'Search integration documents'
-                    }) %>
+                    <div class="integration-toolbar mb-3">
 
-                    <div class="form-row mb-3">
-                        <div class="form-group col-md-6 mb-2 mb-md-0">
-                            <%- include('./partials/dropdown.ejs', { isFilter: true }) %>
+                        <div class="integration-toolbar-header">
+                            <div>
+                                <h6 class="font-weight-bold mb-1">
+                                    Integration List
+                                </h6>
+                                <small class="text-muted">
+                                    Search and filter your integration data.
+                                </small>
+                            </div>
+
+                            <button
+                                type="button"
+                                id="resetFilters"
+                                class="btn btn-sm btn-light integration-reset-btn"
+                            >
+                                <span class="mr-1">&times;</span>
+                                Clear filters
+                            </button>
                         </div>
 
-                        <div class="form-group col-md-6 mb-0">
-                            <select id="userFilter" class="form-control" aria-label="Filter Created By">
-                                <option value="">All Users</option>
-                                <%- rowsUserData %>
-                            </select>
+                        <div class="integration-filter-row">
+
+                            <div class="integration-search-column">
+                                <label for="integrationSearch" class="filter-label">
+                                    Search
+                                </label>
+
+                                <%- include('./partials/search.ejs', {
+                                    searchInputId: 'integrationSearch',
+                                    clearButtonId: 'clearIntegrationSearch',
+                                    searchPlaceholder: 'Search partner, API name, or date...',
+                                    searchAriaLabel: 'Search integration documents'
+                                }) %>
+                            </div>
+
+                            <div class="integration-api-column">
+                                <label for="apiFilter" class="filter-label">
+                                    API Name
+                                </label>
+
+                                <%- include('./partials/dropdown.ejs', {
+                                    isFilter: true
+                                }) %>
+                            </div>
+
+                            <% if (isAdmin) { %>
+                                <div class="integration-user-column">
+                                    <label for="userFilter" class="filter-label">
+                                        Created By
+                                    </label>
+
+                                    <select
+                                        id="userFilter"
+                                        class="form-control"
+                                        aria-label="Filter Created By"
+                                    >
+                                        <option value="">All Users</option>
+                                        <%- rowsUserData %>
+                                    </select>
+                                </div>
+                            <% } %>
+
                         </div>
+
+                        <div
+                            id="activeFilterInfo"
+                            class="integration-filter-info text-muted"
+                        >
+                            Showing all integrations
+                        </div>
+
                     </div>
 
                     <div class="card border-0 shadow-sm w-100 rounded-lg overflow-hidden">
@@ -139,7 +194,14 @@
             const paginationUl = document.getElementById("integrationPagination");
             const headers = document.querySelectorAll(".sortable-header");
 
-            if (!searchInput || !clearButton || !tableBody || !apiFilter || !userFilter || !tableInfo || !paginationUl) {
+            if (
+                !searchInput ||
+                !clearButton ||
+                !tableBody ||
+                !apiFilter ||
+                !tableInfo ||
+                !paginationUl
+            ) {
                 return;
             }
 
@@ -300,7 +362,9 @@
             function filterIntegrations() {
                 const searchQuery = searchInput.value.trim().toLocaleLowerCase("id-ID");
                 const selectedApi = apiFilter.value;
-                const selectedUser = userFilter.value.trim().toLocaleLowerCase("id-ID");
+                const selectedUser = userFilter
+                    ? userFilter.value.trim().toLocaleLowerCase("id-ID")
+                    : "";
 
                 filteredRows = rows.filter(row => {
                     const searchableText = (row.dataset.search || "").toLocaleLowerCase("id-ID");
@@ -324,6 +388,33 @@
 
             searchInput.addEventListener("input", () => { currentPage = 1; filterIntegrations(); updateAndRender(); });
             apiFilter.addEventListener("change", () => { currentPage = 1; filterIntegrations(); updateAndRender(); });
+            
+            if (userFilter) {
+                userFilter.addEventListener("change", () => {
+                    currentPage = 1;
+                    filterIntegrations();
+                    updateAndRender();
+                });
+            }
+
+            const resetFilters = document.getElementById("resetFilters");
+            const activeFilterInfo = document.getElementById("activeFilterInfo");
+
+            resetFilters.addEventListener("click", () => {
+                searchInput.value = "";
+                apiFilter.value = "";
+
+                if (userFilter) {
+                    userFilter.value = "";
+                }
+
+                currentPage = 1;
+                filterIntegrations();
+                updateAndRender();
+
+                searchInput.focus();
+            });
+
             userFilter.addEventListener("change", () => { currentPage = 1; filterIntegrations(); updateAndRender(); });
             
             clearButton.addEventListener("click", () => {
@@ -408,6 +499,26 @@
                     }
                 });
             });
+
+            const hasSearch = searchQuery.length > 0;
+            const hasApiFilter = selectedApi.length > 0;
+            const hasUserFilter = selectedUser.length > 0;
+
+            if (activeFilterInfo) {
+                if (hasSearch || hasApiFilter || hasUserFilter) {
+                    activeFilterInfo.textContent =
+                        `Filtered results: ${filteredRows.length} integrations`;
+                } else {
+                    activeFilterInfo.textContent =
+                        `Showing all ${rows.length} integrations`;
+                }
+            }
+
+            resetFilters.hidden = !(
+                hasSearch ||
+                hasApiFilter ||
+                hasUserFilter
+            );
             
         })();
     </script>

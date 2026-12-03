@@ -1,13 +1,22 @@
-<select 
-    class="form-control" 
-    id="<%= (typeof isFilter !== 'undefined' && isFilter) ? 'apiFilter' : 'integrationType' %>" 
-    name="<%= (typeof isFilter !== 'undefined' && isFilter) ? 'apiFilter' : 'integrationType' %>" 
-    required
+<select
+    class="form-control integration-filter-control"
+    id="<%= (typeof isFilter !== 'undefined' && isFilter)
+        ? 'apiFilter'
+        : 'integrationType' %>"
+    name="<%= (typeof isFilter !== 'undefined' && isFilter)
+        ? 'apiFilter'
+        : 'integrationType' %>"
+    <% if (!(typeof isFilter !== 'undefined' && isFilter)) { %>
+        required
+    <% } %>
 >
     <% if (typeof isFilter !== 'undefined' && isFilter) { %>
-        <option value="" selected>All API</option>
+        <option value="">All API</option>
     <% } else { %>
-        <option value="" disabled selected>-- Select API Name --</option>
+        <option value="" disabled selected>
+            -- Select API Name --
+        </option>
     <% } %>
+
     <%- rowsData %>
 </select>
