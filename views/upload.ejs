@@ -29,12 +29,10 @@
               <label for="institutionName">Partner Name <span class="text-danger">*</span></label>
               <input type="text" class="form-control" id="institutionName" name="institutionName" maxlength="256" placeholder="ex: Pemda Kota Bandung" autocomplete="organization" required >
             </div>
+
             <div class="form-group">
                 <label for="integrationType">API Name <span class="text-danger">*</span></label>
-                <select class="form-control" id="integrationType" name="integrationType" required>
-                    <option value="" disabled selected>-- Select API Name --</option>
-                     <%- rowsData %>
-                </select>
+                <%- include('./partials/dropdown.ejs') %>
             </div>
 
             <hr>

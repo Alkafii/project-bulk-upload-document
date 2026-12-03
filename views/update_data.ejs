@@ -30,12 +30,14 @@
                                     <label>Partner Name</label>
                                     <input class="form-control" name="institutionName" maxlength="256" value="<%= integration.name %>" required>
                                 </div>
+
                                 <div class="form-group col-md-6">
-                                    <label for="integrationType">API Name <span class="text-danger">*</span></label>
-                                    <select class="form-control" id="integrationType" name="integrationType" required>
-                                        <%- rowsData %>
-                                    </select>
+                                    <div class="form-group">
+                                        <label for="integrationType">API Name <span class="text-danger">*</span></label>
+                                        <%- include('./partials/dropdown.ejs') %>
+                                    </div>
                                 </div>
+
                             </div>
                         </div>
                     </div>

@@ -10,6 +10,24 @@ const router = express.Router();
 
 router.get("/", checkAuth, async (req, res) => {
     try {
+        const dataDB = (await db.query("SELECT id, api_name FROM api_name ORDER BY id ASC;")).rows;
+
+        let rowsData = "";
+        if (dataDB.length > 0) {
+            for (let i = 0; i < dataDB.length; i++) {
+                rowsData += `<option value="${dataDB[i].api_name}">${dataDB[i].api_name}</option>`;
+            }
+        }
+
+        const dataUserDb = (await db.query("SELECT username FROM users ORDER BY id ASC;")).rows;
+
+        let rowsUserData = "";
+        if (dataUserDb.length > 0) {
+            for (let i = 0; i < dataUserDb.length; i++) {
+                rowsUserData += `<option value="${dataUserDb[i].username}">${dataUserDb[i].username}</option>`;
+            }
+        }
+
         const isAdmin = req.session.role === "admin";
 
         const result = await db.query(`SELECT i.*, u.username AS created_by, COUNT(d.id)::int AS uploaded_count,
@@ -80,7 +98,7 @@ router.get("/", checkAuth, async (req, res) => {
                     ...(isAdmin ? [createdBy] : [])
                 ];
 
-                tableRows += `<tr data-search="${escapeHTML(searchableValues.join(" "))}" >
+                tableRows += `<tr data-search="${escapeHTML(searchableValues.join(" "))}" data-api="${escapeHTML(item.api_name)}" >
                                 <td class="pl-4 align-middle" style="width: 110px;">
                                     <div class="d-flex align-items-center">
                                         <input
@@ -154,6 +172,8 @@ router.get("/", checkAuth, async (req, res) => {
         const errorMessage = req.flash("error")[0] || "";
 
         return res.render("index.ejs", {
+            rowsData,
+            rowsUserData,
             tableRows,
             successMessage,
             errorMessage,
