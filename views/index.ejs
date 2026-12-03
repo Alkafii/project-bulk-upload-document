@@ -38,32 +38,32 @@
                             <table class="table mb-0">
                                 <thead class="bg-primary text-white font-weight-bold">
                                     <tr>
-                                        <th class="pl-4 align-middle" style="width: 90px;">
-                                            <div class="d-flex align-items-center justify-content-start">
-                                                <div style="width: 40px;" class="flex-shrink-0">
-                                                    <input
-                                                        type="checkbox"
-                                                        id="check"
-                                                        class="check"
-                                                        aria-label="..."
-                                                    />
-                                                </div>
-                                                <span class="pl-1">No</span>
+                                        <th class="pl-4 align-middle text-nowrap" style="width: 110px;">
+                                            <div class="d-flex align-items-center">
+                                                <input
+                                                    type="checkbox"
+                                                    id="check"
+                                                    class="check mr-3"
+                                                    aria-label="Select all rows"
+                                                />
+                                                <span>No</span>
                                             </div>
                                         </th>
 
-                                        <th>Partner</th>
-                                        <th>API Name</th>
+                                        <th class="align-middle text-nowrap">Partner</th>
+                                        <th class="align-middle text-nowrap">API Name</th>
 
                                         <% if (isAdmin) { %>
-                                            <th>Created By</th>
+
+                                            <th class="align-middle text-nowrap">Created By</th>
+                                            
                                         <% } %>
 
-                                        <th>Created Date</th>
-                                        <th>Last Update</th>
-                                        <th class="text-center">Uploaded</th>
-                                        <th class="text-center">Size</th>
-                                        <th class="text-center pr-4">Action</th>
+                                        <th class="align-middle text-nowrap">Created Date</th>
+                                        <th class="align-middle text-nowrap">Last Update</th>
+                                        <th class="text-center align-middle text-nowrap">Uploaded</th>
+                                        <th class="text-center align-middle text-nowrap">Size</th>
+                                        <th class="text-center align-middle text-nowrap pr-4">Action</th>
                                     </tr>
                                 </thead>
 

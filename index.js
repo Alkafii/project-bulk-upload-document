@@ -38,8 +38,32 @@ app.use(express.json({
     limit: "2mb"
 }));
 
+
 app.use(sessionMiddleware);
 app.use(sessionTimeoutMiddleware);
+
+app.use((req, res, next) => {
+    const isLogoutRequest =
+        req.method === "POST" &&
+        req.path === "/logout";
+
+    const isSessionExpired =
+        !req.session?.userId;
+
+    if (isLogoutRequest && isSessionExpired) {
+        res.clearCookie("connect.sid", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
+
+        return res.redirect("/login?expired=1");
+    }
+
+    next();
+});
+
 
 app.use((req, res, next) => {
     res.locals.currentUserRole = req.session?.role || null;

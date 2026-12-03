@@ -80,82 +80,73 @@ router.get("/", checkAuth, async (req, res) => {
                     ...(isAdmin ? [createdBy] : [])
                 ];
 
-                tableRows += `<tr
-                                  class="align-middle"
-                                  data-search="${escapeHTML(searchableValues.join(" "))}"
-                              >
-                                  <td class="pl-4 align-middle" style="width: 90px;">
-                                      <div class="d-flex align-items-center justify-content-start">
-                                          <div
-                                              style="width: 32px;"
-                                              class="text-left d-flex align-items-center"
-                                          >
-                                              <input
-                                                  class="form-check-input check"
-                                                  type="checkbox"
-                                                  id="check_${item.id}"
-                                                  value="${item.id}"
-                                                  data-name="${escapeHTML(item.name)}"
-                                                  style="position: static; margin: 0; flex-shrink: 0;"
-                                              >
-                                          </div>
+                tableRows += `<tr data-search="${escapeHTML(searchableValues.join(" "))}" >
+                                <td class="pl-4 align-middle" style="width: 110px;">
+                                    <div class="d-flex align-items-center">
+                                        <input
+                                            class="form-check-input check m-0"
+                                            type="checkbox"
+                                            id="check_${item.id}"
+                                            value="${item.id}"
+                                            data-name="${escapeHTML(item.name)}"
+                                            style="position: static; flex-shrink: 0;"
+                                        >
+                                        <span class="text-muted ml-3 font-weight-bold">
+                                            ${i + 1}
+                                        </span>
+                                    </div>
+                                </td>
 
-                                          <span class="font-weight-bold text-muted pl-1">
-                                              ${i + 1}
-                                          </span>
-                                      </div>
-                                  </td>
+                                <td class="align-middle font-weight-bold">
+                                    ${escapeHTML(item.name)}
+                                </td>
 
-                                  <td class="font-weight-bold">
-                                      ${escapeHTML(item.name)}
-                                  </td>
+                                <td class="align-middle">
+                                    <div>${escapeHTML(item.api_name)}</div>
+                                    <small class="text-muted">${escapeHTML(item.va_type || "")}</small>
+                                </td>
 
-                                  <td>
-                                      ${escapeHTML(item.api_name)}
-                                      ${escapeHTML(item.va_type || "")}
-                                  </td>
+                                ${
+                                    isAdmin
+                                        ? `
+                                            <td class="align-middle">
+                                                <span class="badge badge-light border px-2 py-1">
+                                                    ${escapeHTML(createdBy)}
+                                                </span>
+                                            </td>
+                                            `
+                                        : ""
+                                }
 
-                                  ${
-                                      isAdmin
-                                          ? `
-                                              <td>
-                                                  <span class="badge badge-light border px-2 py-1">
-                                                      ${escapeHTML(createdBy)}
-                                                  </span>
-                                              </td>
-                                          `
-                                          : ""
-                                  }
+                                <td class="align-middle">${escapeHTML(createdAt)}</td>
 
-                                  <td>${escapeHTML(createdAt)}</td>
+                                <td class="align-middle">${escapeHTML(updatedAt)}</td>
 
-                                  <td>${escapeHTML(updatedAt)}</td>
+                                <td class="text-center align-middle">
+                                    <span class="badge badge-primary px-2 py-1">
+                                        ${(() => {
+                                            const count = Number(item.uploaded_count || 0);
 
-                                  <td class="text-center">
-                                      <span class="badge badge-primary px-2 py-1">
-                                          ${(() => {
-                                              const count = Number(item.uploaded_count || 0);
+                                            return `${count} ${
+                                                count <= 1 ? "Document" : "Documents"
+                                            }`;
+                                        })()}
+                                    </span>
+                                </td>
 
-                                              return `${count} ${
-                                                  count <= 1 ? "Document" : "Documents"
-                                              }`;
-                                          })()}
-                                      </span>
-                                  </td>
+                                <td class="text-center align-middle">
+                                    ${sizeMB} MB
+                                </td>
 
-                                  <td class="text-center">
-                                      ${sizeMB} MB
-                                  </td>
-
-                                  <td class="text-nowrap text-center pr-4">
-                                      <a
-                                          href="/read_data?id=${encodeURIComponent(item.id)}"
-                                          class="btn btn-sm btn-outline-primary mr-1"
-                                      >
-                                          View
-                                      </a>
-                                  </td>
-                              </tr>`;
+                                <td class="text-nowrap text-center align-middle pr-4">
+                                    <a
+                                        href="/read_data?id=${encodeURIComponent(item.id)}"
+                                        class="btn btn-sm btn-outline-primary"
+                                    >
+                                        View
+                                    </a>
+                                </td>
+                             </tr>`;
             }
         }
 
