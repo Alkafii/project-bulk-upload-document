@@ -1786,6 +1786,134 @@ input[type="search"]::-webkit-search-results-decoration {
     flex: 0 0 15px;
 }
 
+.user-filter-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.user-filter-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid #d7e1ee;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--text-main);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.user-filter-toggle:hover,
+.user-filter-toggle[aria-expanded="true"] {
+    border-color: #80bdff;
+}
+
+.user-filter-toggle:focus {
+    outline: none;
+    border-color: #80bdff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.10);
+}
+
+.user-filter-arrow {
+    margin-left: 10px;
+    color: #64748b;
+    font-size: 17px;
+    line-height: 1;
+}
+
+.user-filter-menu {
+    position: absolute;
+    z-index: 1050;
+    top: calc(100% + 7px);
+    right: 0;
+    left: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--white);
+    box-shadow: 0 10px 28px rgba(31, 45, 61, 0.14);
+}
+
+.user-filter-menu[hidden] {
+    display: none !important;
+}
+
+.user-filter-search-wrap {
+    position: relative;
+    padding: 11px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.user-filter-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 23px;
+    color: #94a3b8;
+    font-size: 18px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.user-filter-search-wrap input {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px 0 34px;
+    border: 1px solid #d7e1ee;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--text-main);
+    font-size: 12px;
+    outline: none;
+}
+
+.user-filter-search-wrap input:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.08);
+}
+
+.user-filter-options {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 5px;
+}
+
+.user-filter-option {
+    display: block;
+    width: 100%;
+    padding: 9px 11px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.user-filter-option:hover {
+    background: #f1f6fd;
+    color: var(--primary-dark);
+}
+
+.user-filter-option.active {
+    background: #edf5ff;
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+.user-filter-empty {
+    padding: 16px 10px;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
 .app-sidebar {
     display: flex;
     flex: 0 0 260px;
