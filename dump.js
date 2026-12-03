@@ -1,20 +1,22 @@
-<body class="bg-light">
+<div class="page-heading">
+    <div>
+        <span class="page-eyebrow">DOCUMENT MANAGEMENT</span>
+        <h1 class="page-title">Integration Documents</h1>
+        <p class="page-subtitle mb-0">
+            Manage and monitor your integration documents in one place.
+        </p>
+    </div>
 
-    <div class="d-flex w-100 upload-page" style="min-height: 100vh;">
+    <div class="page-heading-actions">
+        <a href="#"
+           id="btnBulkDelete"
+           class="btn btn-outline-danger d-none bulk-delete-btn">
+            Delete selected
+        </a>
 
-        <%- include('./partials/sidebar.ejs') %>
-
-        <main class="flex-fill p-5 overflow-auto">
-            <div class="container-fluid px-0 upload-container">
-            
-            
-            
-            .upload-page {
-    background: var(--background);
-}
-
-.upload-container {
-    width: 100%;
-    max-width: none;
-    margin: 0;
-}
+        <a href="/upload" class="btn btn-primary add-document-btn">
+            <span>＋</span>
+            <span>Add Document</span>
+        </a>
+    </div>
+</div>
