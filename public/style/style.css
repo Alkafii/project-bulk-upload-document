@@ -1469,18 +1469,13 @@ input[type="search"]::-webkit-search-results-decoration {
 }
 
 .upload-page {
-    min-height: 100vh;
-    background: var(--background);
-}
-
-.upload-page .app-main {
-    min-width: 0;
+  background: var(--background);
 }
 
 .upload-container {
-    width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 /* Page heading */
