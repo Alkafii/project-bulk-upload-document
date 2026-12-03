@@ -1937,6 +1937,179 @@ input[type="search"]::-webkit-search-results-decoration {
     }
 }
 
+.api-create-card {
+    width: 100%;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    background: var(--white);
+    box-shadow: 0 3px 14px rgba(31, 45, 61, 0.045) !important;
+}
+
+.api-create-card .card-body {
+    padding: 24px;
+}
+
+.api-form-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.api-form-input {
+    height: 42px;
+    border: 1px solid #d7e1ee;
+    border-radius: 8px;
+    color: var(--text-main);
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.api-form-input:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.10);
+}
+
+/* Registered API table */
+
+.api-management-card {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.api-management-search {
+    padding: 18px 22px;
+    border-bottom: 1px solid #edf0f5;
+    background: var(--white);
+}
+
+.api-management-search .dashboard-search {
+    max-width: 100%;
+    margin: 0;
+}
+
+.api-management-table {
+    width: 100%;
+    min-width: 600px;
+    table-layout: fixed;
+}
+
+.api-management-table .column-number {
+    width: 85px;
+    min-width: 85px;
+    padding-left: 22px;
+}
+
+.api-management-table th:nth-child(2),
+.api-management-table td:nth-child(2) {
+    width: auto;
+    overflow-wrap: anywhere;
+}
+
+.api-management-table td:nth-child(2) {
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.api-management-action-column {
+    width: 180px;
+    min-width: 180px;
+    text-align: center;
+}
+
+.api-management-table tbody td:last-child {
+    white-space: nowrap;
+    text-align: center;
+}
+
+.api-management-table tbody td:last-child .btn {
+    min-width: 58px;
+    margin: 2px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.api-management-table .api-row-number {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.api-management-card .integration-table-footer {
+    min-height: 58px;
+}
+
+/* Pagination */
+
+#apiPagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+#apiPagination .page-link {
+    min-width: 29px;
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--white);
+    color: var(--text-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+#apiPagination .page-item.active .page-link {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--white);
+}
+
+#apiPagination .page-item.disabled .page-link {
+    color: #c0c8d3;
+    cursor: not-allowed;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .api-create-card .card-body {
+        padding: 18px;
+    }
+
+    .api-management-search {
+        padding: 16px;
+    }
+
+    .api-management-table .column-number {
+        padding-left: 15px;
+    }
+}
+
+@media (max-width: 576px) {
+    .api-management-search {
+        padding: 14px;
+    }
+
+    .api-management-table {
+        min-width: 540px;
+    }
+
+    .api-management-action-column {
+        width: 155px;
+        min-width: 155px;
+    }
+
+    .api-management-table tbody td:last-child .btn {
+        min-width: 48px;
+        padding: 4px 6px;
+        font-size: 11px;
+    }
+}
+
 
 button:focus-visible,
 a:focus-visible,

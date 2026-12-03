@@ -11,22 +11,29 @@
     <link rel="stylesheet" href="/style/style.css">
 </head>
 <body class="bg-light">
-    <div class="d-flex upload-page">
-        
+    <div class="d-flex w-100 upload-page" style="min-height: 100vh;">
+
         <%- include('./partials/sidebar.ejs') %>
-        
-        <main class="flex-fill p-4 w-100">
-            <div class="container-fluid upload-container">
-                <div class="sticky-top bg-light py-3 px-2 mb-3 api-page-header">
-                    <a href="/" class="font-weight-bold">
-                        ‹ Back
-                    </a>
-                    <h3 class="text-primary font-weight-bold mt-3 mb-1">
-                        Upload Configuration
-                    </h3>
-                    <small class="text-muted">
-                        Manage document upload limits and allowed file extensions.
-                    </small>
+
+        <main class="flex-fill p-5 overflow-auto">
+            <div class="container-fluid px-0 upload-container">
+                <div class="page-heading">
+                    <div>
+                        <span class="page-eyebrow">SYSTEM CONFIGURATION</span>
+
+                        <h1 class="page-title">Upload Configuration</h1>
+
+                        <p class="page-subtitle mb-0">
+                            Manage document upload limits and allowed file extensions.
+                        </p>
+                    </div>
+
+                    <div class="page-heading-actions">
+                        <a href="/" class="upload-back-link">
+                            <span aria-hidden="true">←</span>
+                            Back to Dashboard
+                        </a>
+                    </div>
                 </div>
 
                 <%- include('./partials/alerts.ejs') %>
