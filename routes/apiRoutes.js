@@ -1,5 +1,6 @@
 import express from "express";
 import db from "../config/database.js";
+import { getWIBTimestamp } from "../utils/dateTime.js";
 
 import {
     checkAdmin,
@@ -241,10 +242,14 @@ router.post("/add_api/update", checkAdmin, async (req, res) => {
 
         await client.query(
             `UPDATE api_name
-             SET api_name = $1,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $2`,
-            [apiName, id]
+            SET api_name = $1,
+                updated_at = $2
+            WHERE id = $3`,
+            [
+                apiName,
+                getWIBTimestamp(),
+                id
+            ]
         );
 
         await client.query(

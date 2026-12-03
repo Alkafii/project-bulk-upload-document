@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
         CHECK (length(username) <= 150),
     password TEXT NOT NULL
         CHECK (length(password) <= 255),
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    created_at TEXT DEFAULT (datetime('now', '+7 hours')),
     role TEXT DEFAULT 'user'
         CHECK (length(role) <= 50)
 );
@@ -27,8 +27,8 @@ CREATE TABLE IF NOT EXISTS upload_document (
         CHECK (length(api_name) <= 150),
     folder_name TEXT NOT NULL
         CHECK (length(folder_name) <= 255),
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-    updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    created_at TEXT DEFAULT (datetime('now', '+7 hours')),
+    updated_at TEXT DEFAULT (datetime('now', '+7 hours')),
     uploaded_files TEXT,
     user_id INTEGER,
 
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS uploaded_documents (
     mime_type TEXT NOT NULL
         CHECK (length(mime_type) <= 100),
     file_size INTEGER NOT NULL,
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    created_at TEXT DEFAULT (datetime('now', '+7 hours')),
 
     FOREIGN KEY (upload_document_id)
         REFERENCES upload_document(id)
@@ -63,8 +63,8 @@ CREATE TABLE IF NOT EXISTS api_name (
             length(api_name) <= 150
             AND trim(api_name) <> ''
         ),
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT DEFAULT (datetime('now', '+7 hours')),
+    updated_at TEXT DEFAULT (datetime('now', '+7 hours'))
 );
 
 CREATE TABLE IF NOT EXISTS upload_allowed_extensions (
@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS upload_allowed_extensions (
         CHECK (json_valid(mime_types)),
     is_active INTEGER NOT NULL DEFAULT 1
         CHECK (is_active IN (0, 1)),
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT DEFAULT (datetime('now', '+7 hours'))
 );
 
 CREATE TABLE IF NOT EXISTS upload_config (
@@ -93,5 +93,5 @@ CREATE TABLE IF NOT EXISTS upload_config (
             max_total_mb > 0
             AND max_total_mb >= max_file_mb
         ),
-    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    updated_at TEXT DEFAULT (datetime('now', '+7 hours'))
 );

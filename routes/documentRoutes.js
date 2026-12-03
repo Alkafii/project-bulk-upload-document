@@ -6,6 +6,7 @@ import * as archiver from "archiver";
 import { randomUUID } from "node:crypto";
 
 import upload from "../middleware/upload.js";
+import { getWIBTimestamp } from "../utils/dateTime.js";
 
 import {
     STORAGE_ROOT,
@@ -113,17 +114,20 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
       await client.query("BEGIN");
       transactionStarted = true;
 
+      const timestamp = getWIBTimestamp();
+
       const integrationResult = await client.query(
-        `INSERT INTO upload_document
-          (name, api_name, folder_name, user_id, created_at, updated_at)
-        VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-        RETURNING id`,
-        [
-          institution,
-          apiName,
-          folderName,
-          req.session.userId
-        ]
+          `INSERT INTO upload_document
+              (name, api_name, folder_name, user_id, created_at, updated_at)
+          VALUES ($1, $2, $3, $4, $5, $5)
+          RETURNING id`,
+          [
+              institution,
+              apiName,
+              folderName,
+              req.session.userId,
+              timestamp
+          ]
       );
       
       const integrationId = integrationResult.rows[0].id;
@@ -923,10 +927,17 @@ router.post("/update_data", checkAuth, upload.fields([
       transactionStarted = true;
 
       await client.query(
-        `UPDATE upload_document
-         SET name = $1, api_name = $2, updated_at = CURRENT_TIMESTAMP
-         WHERE id = $3`,
-        [institution, apiName, id]
+          `UPDATE upload_document
+          SET name = $1,
+              api_name = $2,
+              updated_at = $3
+          WHERE id = $4`,
+          [
+              institution,
+              apiName,
+              getWIBTimestamp(),
+              id
+          ]
       );
 
       if (deleteIds.length > 0) {
@@ -952,7 +963,25 @@ router.post("/update_data", checkAuth, upload.fields([
 
         const metadata = await writeUploadedFile(replacementFiles[i], folderPath);
         filesWritten.push(metadata.stored_filename);
-        await client.query( `UPDATE uploaded_documents SET original_filename = $1, stored_filename = $2, mime_type = $3, file_size = $4, created_at = CURRENT_TIMESTAMP WHERE id = $5 AND upload_document_id = $6`, [metadata.original_filename, metadata.stored_filename, metadata.mime_type, metadata.file_size, docId, id] );
+        await client.query(
+            `UPDATE uploaded_documents
+            SET original_filename = $1,
+                stored_filename = $2,
+                mime_type = $3,
+                file_size = $4,
+                created_at = $5
+            WHERE id = $6
+              AND upload_document_id = $7`,
+            [
+                metadata.original_filename,
+                metadata.stored_filename,
+                metadata.mime_type,
+                metadata.file_size,
+                getWIBTimestamp(),
+                docId,
+                id
+            ]
+        );
         filesToDelete.push(old.rows[0].stored_filename);
       }
 
@@ -1095,10 +1124,13 @@ router.post("/delete_file", checkAuth, async (req, res) => {
       }
 
       await client.query(
-        `UPDATE upload_document
-         SET updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [id]
+          `UPDATE upload_document
+          SET updated_at = $1
+          WHERE id = $2`,
+          [
+              getWIBTimestamp(),
+              id
+          ]
       );
 
       await client.query("COMMIT");

@@ -1,5 +1,6 @@
 import express from "express";
 import db from "../config/database.js";
+import { getWIBTimestamp } from "../utils/dateTime.js";
 
 import {
     checkAdmin,
@@ -164,17 +165,17 @@ router.post("/upload_config", checkAdmin, async (req, res) => {
 
         const settingsUpdate = await client.query(
             `UPDATE upload_config
-             SET
-                max_file_mb = $1,
+            SET max_file_mb = $1,
                 max_files = $2,
                 max_total_mb = $3,
-                updated_at = CURRENT_TIMESTAMP
-             WHERE id = 1
-             RETURNING id`,
+                updated_at = $4
+            WHERE id = 1
+            RETURNING id`,
             [
                 maxFileMB,
                 maxFiles,
-                maxTotalMB
+                maxTotalMB,
+                getWIBTimestamp()
             ]
         );
 

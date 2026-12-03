@@ -1,5 +1,6 @@
 import express from "express";
 import db from "../config/database.js";
+import { formatWIBDateTime } from "../utils/dateTime.js";
 
 import {
     checkAuth,
@@ -84,19 +85,8 @@ router.get("/", checkAuth, async (req, res) => {
                 let createdAt = "-";
                 let updatedAt = "-";
 
-                if (item.created_at) {
-                    createdAt = new Date(item.created_at).toLocaleString(
-                        "id-ID",
-                        { timeZone: "Asia/Jakarta" }
-                    );
-                }
-
-                if (item.updated_at) {
-                    updatedAt = new Date(item.updated_at).toLocaleString(
-                        "id-ID",
-                        { timeZone: "Asia/Jakarta" }
-                    );
-                }
+                createdAt = formatWIBDateTime(item.created_at);
+                updatedAt = formatWIBDateTime(item.updated_at);
 
                 const createdBy = item.created_by || "Unknown";
 
