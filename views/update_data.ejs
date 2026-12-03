@@ -8,15 +8,32 @@
     <link rel="stylesheet" href="/style/style.css">
 </head>
 <body class="bg-light">
-    <div class="d-flex upload-page">
+    <div class="d-flex w-100 upload-page" style="min-height: 100vh;">
 
         <%- include('./partials/sidebar.ejs') %>
 
-        <main class="flex-fill p-4 w-100">
-            <div class="container-fluid upload-container">
-                <div class="sticky-top bg-light py-3 px-2 mb-2" style="z-index: 1020;">
-                    <a href="/read_data?id=<%= integration.id %>" class="font-weight-bold">‹ Back</a>
-                    <h3 class="text-primary font-weight-bold mt-3 mb-4">Edit Integration Documents</h3>
+        <main class="flex-fill p-5 overflow-auto">
+            <div class="container-fluid px-0 upload-container">
+                <div class="page-heading">
+                    <div>
+                        <span class="page-eyebrow">DOCUMENT MANAGEMENT</span>
+
+                        <h1 class="page-title">Edit Integration Documents</h1>
+
+                        <p class="page-subtitle mb-0">
+                            Update partner details and manage its uploaded documents.
+                        </p>
+                    </div>
+
+                    <div class="page-heading-actions">
+                        <a
+                            href="/read_data?id=<%= integration.id %>"
+                            class="upload-back-link"
+                        >
+                            <span aria-hidden="true">←</span>
+                            Back to Details
+                        </a>
+                    </div>
                 </div>
 
                 <%- include('./partials/alerts.ejs') %>
