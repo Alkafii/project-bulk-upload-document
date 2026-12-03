@@ -197,7 +197,7 @@ router.get("/", checkAuth, async (req, res) => {
                             </span>
                         </td>
 
-                        <td class="size-cell">
+                        <td class="size-cell text-center align-middle">
                             <span class="file-size">
                                 ${sizeMB} MB
                             </span>

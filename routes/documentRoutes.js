@@ -40,7 +40,7 @@ router.get("/upload", checkAuth, async (req, res) => {
                 rowsData += `<option value="${result[i].api_name}">${result[i].api_name}</option>`;
             }
         }
-
+        console.log(config.allowedFormatLabel)
         return res.render("upload.ejs", {
             successMessage: req.flash("success")[0] || "",
             errorMessage: req.flash("error")[0] || "",
