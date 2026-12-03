@@ -1,50 +1,22 @@
-<link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css"
->
-<link rel="stylesheet" href="/style/style.css">
+<div class="page-heading">
+    <div>
+        <span class="page-eyebrow">DOCUMENT MANAGEMENT</span>
+        <h1 class="page-title">Integration Documents</h1>
+        <p class="page-subtitle mb-0">
+            Manage and monitor your integration documents in one place.
+        </p>
+    </div>
 
+    <div class="page-heading-actions">
+        <a href="#"
+           id="btnBulkDelete"
+           class="btn btn-outline-danger d-none bulk-delete-btn">
+            Delete selected
+        </a>
 
-
-
-
-drop.addEventListener("click", () => {
-    if (!isUploading) {
-        input.click();
-    }
-});
-
-drop.addEventListener("keydown", (event) => {
-    if (
-        (event.key === "Enter" || event.key === " ") &&
-        !isUploading
-    ) {
-        event.preventDefault();
-        input.click();
-    }
-});
-
-input.addEventListener("change", () => {
-    addFiles(input.files);
-});
-
-
-
-
-
-
-
-
-const pageInfo = document.getElementById("reviewPageInfo");
-const totalPages = Math.ceil(selected.length / itemsPerPage);
-
-if (pageInfo) {
-    pageInfo.textContent = totalPages > 1
-        ? `Halaman ${currentModalPage} dari ${totalPages}`
-        : `${selected.length} dokumen`;
-}
-
-
-
-
-
+        <a href="/upload" class="btn btn-primary add-document-btn">
+            <span>＋</span>
+            <span>Add Document</span>
+        </a>
+    </div>
+</div>
