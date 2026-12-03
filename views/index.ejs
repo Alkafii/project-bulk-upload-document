@@ -42,7 +42,6 @@
                     <%- include('./partials/alerts.ejs') %>
 
                     <div class="integration-toolbar mb-3">
-
                         <div class="integration-toolbar-header">
                             <div>
                                 <h6 class="font-weight-bold mb-1">
@@ -52,7 +51,6 @@
                                     Search and filter your integration data.
                                 </small>
                             </div>
-
                             <button
                                 type="button"
                                 id="resetFilters"
@@ -62,9 +60,7 @@
                                 Clear filters
                             </button>
                         </div>
-
                         <div class="integration-filter-row">
-
                             <div class="integration-search-column">
                                 <label for="integrationSearch" class="filter-label">
                                     Search
@@ -76,8 +72,8 @@
                                     searchPlaceholder: 'Search partner, API name, or date...',
                                     searchAriaLabel: 'Search integration documents'
                                 }) %>
-                            </div>
 
+                            </div>
                             <div class="integration-api-column">
                                 <label for="apiFilter" class="filter-label">
                                     API Name
@@ -86,96 +82,147 @@
                                 <%- include('./partials/dropdown.ejs', {
                                     isFilter: true
                                 }) %>
+
                             </div>
 
                             <% if (isAdmin) { %>
+
                                 <div class="integration-user-column">
                                     <label for="userFilter" class="filter-label">
                                         Created By
                                     </label>
-
                                     <select
                                         id="userFilter"
                                         class="form-control"
                                         aria-label="Filter Created By"
                                     >
                                         <option value="">All Users</option>
+
                                         <%- rowsUserData %>
+
                                     </select>
                                 </div>
+
                             <% } %>
 
                         </div>
-
                         <div
                             id="activeFilterInfo"
                             class="integration-filter-info text-muted"
                         >
                             Showing all integrations
                         </div>
-
                     </div>
 
-                    <div class="card border-0 shadow-sm w-100 rounded-lg overflow-hidden">
-                        <div class="table-responsive">
-                            <table class="table mb-0">
-                                <thead class="bg-primary text-white font-weight-bold">
+                    <div class="integration-table-card">
+                        <div class="integration-table-topbar">
+                            <div>
+                                <h6 class="integration-table-heading mb-1">
+                                    Integration Records
+                                </h6>
+                                <p class="integration-table-description mb-0">
+                                    A complete list of registered integration documents.
+                                </p>
+                            </div>
+
+                            <span class="integration-table-hint">
+                                <span class="integration-status-dot"></span>
+                                Live records
+                            </span>
+                        </div>
+
+                        <div class="table-responsive integration-table-scroll">
+                            <table
+                                class="table integration-table mb-0"
+                                data-column-count="<%= isAdmin ? 9 : 8 %>"
+                            >
+                                <thead>
                                     <tr>
-                                        <th class="pl-4 align-middle text-nowrap" style="width: 110px;">
-                                            <div class="d-flex align-items-center">
+                                        <th class="column-number">
+                                            <div class="table-select-all">
                                                 <input
                                                     type="checkbox"
                                                     id="check"
-                                                    class="check mr-3"
+                                                    class="check"
                                                     aria-label="Select all rows"
-                                                />
-                                                <span>No</span>
+                                                >
+                                                <span>No.</span>
                                             </div>
                                         </th>
 
-                                        <th class="align-middle text-nowrap sortable-header" data-sort="partner" style="cursor: pointer;">
-                                            Partner <span class="sort-icon ml-1">↕</span>
+                                        <th
+                                            class="sortable-header"
+                                            data-sort="partner"
+                                            tabindex="0"
+                                            role="button"
+                                            aria-label="Sort by partner"
+                                        >
+                                            Partner <span class="sort-icon">↕</span>
                                         </th>
-                                        <th class="align-middle text-nowrap sortable-header" data-sort="api" style="cursor: pointer;">
-                                            API Name <span class="sort-icon ml-1">↕</span>
+
+                                        <th
+                                            class="sortable-header"
+                                            data-sort="api"
+                                            tabindex="0"
+                                            role="button"
+                                            aria-label="Sort by API name"
+                                        >
+                                            API Name <span class="sort-icon">↕</span>
                                         </th>
 
                                         <% if (isAdmin) { %>
-                                            <th class="align-middle text-nowrap sortable-header" data-sort="user" style="cursor: pointer;">
-                                                Created By <span class="sort-icon ml-1">↕</span>
+                                            <th
+                                                class="sortable-header"
+                                                data-sort="user"
+                                                tabindex="0"
+                                                role="button"
+                                                aria-label="Sort by creator"
+                                            >
+                                                Created By <span class="sort-icon">↕</span>
                                             </th>
                                         <% } %>
 
-                                        <th class="align-middle text-nowrap sortable-header" data-sort="created" style="cursor: pointer;">
-                                            Created Date <span class="sort-icon ml-1">↕</span>
+                                        <th
+                                            class="sortable-header"
+                                            data-sort="created"
+                                            tabindex="0"
+                                            role="button"
+                                            aria-label="Sort by creation date"
+                                        >
+                                            Created Date <span class="sort-icon">↕</span>
                                         </th>
-                                        <th class="align-middle text-nowrap sortable-header" data-sort="updated" style="cursor: pointer;">
-                                            Last Update <span class="sort-icon ml-1">↕</span>
+
+                                        <th
+                                            class="sortable-header"
+                                            data-sort="updated"
+                                            tabindex="0"
+                                            role="button"
+                                            aria-label="Sort by last update"
+                                        >
+                                            Last Update <span class="sort-icon">↕</span>
                                         </th>
-                                        <th class="text-center align-middle text-nowrap">Uploaded</th>
-                                        <th class="text-center align-middle text-nowrap">Size</th>
-                                        <th class="text-center align-middle text-nowrap pr-4">Action</th>
+
+                                        <th class="text-center">Documents</th>
+                                        <th class="text-right">Total Size</th>
+                                        <th class="text-center">Action</th>
                                     </tr>
                                 </thead>
+
                                 <tbody>
                                     <%- tableRows %>
                                 </tbody>
                             </table>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center flex-wrap px-3 py-3">
-                            <nav
-                                id="paginationNav"
-                                aria-label="Integration table pagination"
-                            >
+
+                        <div class="integration-table-footer">
+                            <small id="tableInfo" class="table-info-text"></small>
+
+                            <nav aria-label="Integration table pagination">
                                 <ul
                                     id="integrationPagination"
                                     class="pagination pagination-sm mb-0"
                                 ></ul>
                             </nav>
-                            <small
-                                id="tableInfo"
-                                class="text-muted mb-2 mb-md-0"
-                            ></small>
                         </div>
                     </div>
                 </div>
@@ -230,11 +277,19 @@
             let currentSortColumn = null; 
             let isAscending = true;
 
+            const tableColumnCount = document.querySelector(
+                ".integration-table"
+            ).dataset.columnCount;
+
             const noResultsRow = document.createElement("tr");
-            noResultsRow.innerHTML = `<td colspan="10" class="text-center text-muted py-5">
-                                        <div class="font-weight-bold mb-1">No matching integrations found</div>
-                                        <small>Try altering your search keywords or filter choice.</small>
-                                    </td>`;
+            noResultsRow.innerHTML = `<td colspan="${tableColumnCount}" class="text-center py-5">
+                                         <div class="font-weight-bold mb-1">
+                                             No matching integrations found
+                                         </div>
+                                         <small class="text-muted">
+                                             Try changing your search keywords or filters.
+                                         </small>
+                                     </td>`;
 
             function getCellValue(row, type) {
                 const hasAdminColumn = !!document.querySelector('[data-sort="user"]');
@@ -268,6 +323,7 @@
 
             function sortRows(columnType) {
                 if (currentSortColumn === columnType) {
+                    isAscending = !isAscending;
                 } else {
                     currentSortColumn = columnType;
                     isAscending = true;
@@ -442,9 +498,18 @@
             });
 
             headers.forEach(header => {
-                header.addEventListener("click", () => {
+                function handleSort() {
                     const columnType = header.dataset.sort;
                     sortRows(columnType);
+                }
+
+                header.addEventListener("click", handleSort);
+
+                header.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        handleSort();
+                    }
                 });
             });
 

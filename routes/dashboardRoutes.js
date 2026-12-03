@@ -53,13 +53,25 @@ router.get("/", checkAuth, async (req, res) => {
         if (integrations.length === 0) {
             const columnCount = isAdmin ? 9 : 8;
 
-            tableRows = `<tr>
-                            <td colspan="${columnCount}" class="p-0 bg-white">
-                                <div class="row no-gutters p-4 text-center bg-white text-muted justify-content-center">
-                                    No integration data available.
-                                </div>
-                            </td>
-                         </tr>`;
+            tableRows = `
+                <tr class="empty-table-row">
+                    <td colspan="${columnCount}">
+                        <div class="table-empty-state">
+                            <div class="empty-state-icon">▤</div>
+                            <div class="empty-state-title">
+                                No integration records yet
+                            </div>
+                            <p>
+                                Upload your first integration document
+                                to get started.
+                            </p>
+                            <a href="/upload" class="btn btn-primary btn-sm">
+                                Upload Documents
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            `;
         } else {
             for (let i = 0; i < integrations.length; i++) {
                 const item = integrations[i];
@@ -70,6 +82,7 @@ router.get("/", checkAuth, async (req, res) => {
                 ).toFixed(2);
 
                 let createdAt = "-";
+                let updatedAt = "-";
 
                 if (item.created_at) {
                     createdAt = new Date(item.created_at).toLocaleString(
@@ -77,8 +90,6 @@ router.get("/", checkAuth, async (req, res) => {
                         { timeZone: "Asia/Jakarta" }
                     );
                 }
-
-                let updatedAt = "-";
 
                 if (item.updated_at) {
                     updatedAt = new Date(item.updated_at).toLocaleString(
@@ -98,73 +109,121 @@ router.get("/", checkAuth, async (req, res) => {
                     ...(isAdmin ? [createdBy] : [])
                 ];
 
-                tableRows += `<tr data-search="${escapeHTML(searchableValues.join(" "))}" data-api="${escapeHTML(item.api_name)}" >
-                                <td class="pl-4 align-middle" style="width: 110px;">
-                                    <div class="d-flex align-items-center">
-                                        <input
-                                            class="form-check-input check m-0"
-                                            type="checkbox"
-                                            id="check_${item.id}"
-                                            value="${item.id}"
-                                            data-name="${escapeHTML(item.name)}"
-                                            style="position: static; flex-shrink: 0;"
-                                        >
-                                        <span class="text-muted ml-3 font-weight-bold">
-                                            ${i + 1}
+                const uploadedCount = Number(item.uploaded_count || 0);
+
+                const [createdDate, createdTime] = createdAt.split(", ");
+                const [updatedDate, updatedTime] = updatedAt.split(", ");
+
+                tableRows += `
+                    <tr
+                        class="integration-data-row"
+                        data-search="${escapeHTML(searchableValues.join(" "))}"
+                        data-api="${escapeHTML(item.api_name)}"
+                    >
+                        <td class="column-number">
+                            <div class="table-row-number">
+                                <input
+                                    class="form-check-input check"
+                                    type="checkbox"
+                                    id="check_${item.id}"
+                                    value="${item.id}"
+                                    data-name="${escapeHTML(item.name)}"
+                                >
+
+                                <span class="row-index">${i + 1}</span>
+                            </div>
+                        </td>
+
+                        <td class="partner-cell">
+                            <div class="partner-name">
+                                ${escapeHTML(item.name)}
+                            </div>
+                            <small class="partner-caption">
+                                Integration partner
+                            </small>
+                        </td>
+
+                        <td>
+                            <div class="api-name">
+                                ${escapeHTML(item.api_name)}
+                            </div>
+                            ${
+                                item.va_type
+                                    ? `<small class="api-type">
+                                        ${escapeHTML(item.va_type)}
+                                    </small>`
+                                    : ""
+                            }
+                        </td>
+
+                        ${
+                            isAdmin
+                                ? `
+                                    <td>
+                                        <span class="creator-label">
+                                            <span class="creator-avatar">
+                                                ${escapeHTML(createdBy.charAt(0).toUpperCase())}
+                                            </span>
+                                            <span>${escapeHTML(createdBy)}</span>
                                         </span>
-                                    </div>
-                                </td>
+                                    </td>
+                                `
+                                : ""
+                        }
 
-                                <td class="align-middle font-weight-bold">
-                                    ${escapeHTML(item.name)}
-                                </td>
+                        <td>
+                            <div class="table-date">
+                                ${escapeHTML(createdDate || "-")}
+                            </div>
+                            ${
+                                createdTime
+                                    ? `<small class="table-time">
+                                        ${escapeHTML(createdTime)}
+                                    </small>`
+                                    : ""
+                            }
+                        </td>
 
-                                <td class="align-middle">
-                                    <div>${escapeHTML(item.api_name)}</div>
-                                    <small class="text-muted">${escapeHTML(item.va_type || "")}</small>
-                                </td>
+                        <td>
+                            <div class="table-date">
+                                ${escapeHTML(updatedDate || "-")}
+                            </div>
+                            ${
+                                updatedTime
+                                    ? `<small class="table-time">
+                                        ${escapeHTML(updatedTime)}
+                                    </small>`
+                                    : ""
+                            }
+                        </td>
 
-                                ${
-                                    isAdmin
-                                        ? `
-                                            <td class="align-middle">
-                                                <span class="badge badge-light border px-2 py-1">
-                                                    ${escapeHTML(createdBy)}
-                                                </span>
-                                            </td>
-                                            `
-                                        : ""
-                                }
+                        <td class="text-center">
+                            <span class="document-count">
+                                ${uploadedCount}
+                                <span>
+                                    ${uploadedCount === 1 ? "file" : "files"}
+                                </span>
+                            </span>
+                        </td>
 
-                                <td class="align-middle">${escapeHTML(createdAt)}</td>
+                        <td class="size-cell">
+                            <span class="file-size">
+                                ${sizeMB} MB
+                            </span>
+                        </td>
 
-                                <td class="align-middle">${escapeHTML(updatedAt)}</td>
-
-                                <td class="text-center align-middle">
-                                    <span class="badge badge-primary px-2 py-1">
-                                        ${(() => {
-                                            const count = Number(item.uploaded_count || 0);
-
-                                            return `${count} ${
-                                                count <= 1 ? "Document" : "Documents"
-                                            }`;
-                                        })()}
-                                    </span>
-                                </td>
-
-                                <td class="text-center align-middle">
-                                    ${sizeMB} MB
-                                </td>
-
-                                <td class="text-nowrap text-center align-middle pr-4">
-                                    <a
-                                        href="/read_data?id=${encodeURIComponent(item.id)}"
-                                        class="btn btn-sm btn-outline-primary"
-                                    >
-                                        View
-                                    </a>
-                                </td>
-                             </tr>`;
+                        <td class="text-center">
+                            <a
+                                href="/read_data?id=${encodeURIComponent(item.id)}"
+                                class="table-view-btn"
+                                aria-label="View documents for ${escapeHTML(item.name)}"
+                            >
+                                View
+                                <span aria-hidden="true">→</span>
+                            </a>
+                        </td>
+                    </tr>
+                `;
             }
         }
 

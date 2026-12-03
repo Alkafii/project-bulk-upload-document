@@ -66,9 +66,13 @@ app.use((req, res, next) => {
 
 
 app.use((req, res, next) => {
+    if (!req.session.csrfToken) {
+        req.session.csrfToken = randomBytes(32).toString("hex");
+    }
+
     res.locals.currentUserRole = req.session?.role || null;
     res.locals.currentUsername = req.session?.username || null;
-    res.locals.csrfToken = req.session.csrfToken | null;
+    res.locals.csrfToken = req.session.csrfToken;
     res.locals.currentPath = req.path;
 
     next();
