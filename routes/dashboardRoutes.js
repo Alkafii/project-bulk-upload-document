@@ -129,8 +129,9 @@ router.get("/", checkAuth, async (req, res) => {
                                     value="${item.id}"
                                     data-name="${escapeHTML(item.name)}"
                                 >
-
-                                <span class="row-index">${i + 1}</span>
+                                <span class="row-index" style="display: block; text-align: center; width: 100%;">
+                                    ${i + 1}
+                                </span>
                             </div>
                         </td>
 

@@ -1779,7 +1779,12 @@ input[type="search"]::-webkit-search-results-decoration {
     }
 }
 
-/* Sidebar */
+.integration-table .form-check-input.check {
+    position: static;
+    margin: 0;
+    transform: none;
+    flex: 0 0 15px;
+}
 
 .app-sidebar {
     display: flex;
@@ -1792,7 +1797,7 @@ input[type="search"]::-webkit-search-results-decoration {
     position: sticky;
     top: 0;
     align-self: flex-start;
-    padding: 48px 20px 28px;
+    padding: 56px 20px 28px; 
     background: var(--navy);
     color: var(--white);
     border-right: 1px solid #26344d;
@@ -2060,6 +2065,7 @@ input[type="search"]::-webkit-search-results-decoration {
         font-size: 10px;
     }
 }
+
 
 button:focus-visible,
 a:focus-visible,

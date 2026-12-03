@@ -358,37 +358,58 @@
 
             function renderTable() {
                 const totalItems = filteredRows.length;
-                
+
+                rows.forEach(row => {
+                    row.hidden = true;
+                });
+
                 if (totalItems === 0 && rows.length > 0) {
-                    if (!noResultsRow.isConnected) tableBody.appendChild(noResultsRow);
+                    if (!noResultsRow.isConnected) {
+                        tableBody.appendChild(noResultsRow);
+                    }
+
                     tableInfo.textContent = "Showing 0 to 0 of 0 entries";
                     renderPagination(0);
                     return;
-                } else if (noResultsRow.isConnected) {
+                }
+
+                if (noResultsRow.isConnected) {
                     noResultsRow.remove();
                 }
 
                 const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
-                if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
+
+                if (currentPage > totalPages) {
+                    currentPage = Math.max(1, totalPages);
+                }
 
                 const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-                const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, totalItems);
+                const endIndex = Math.min(
+                    startIndex + ITEMS_PER_PAGE,
+                    totalItems
+                );
 
-                rows.forEach(row => row.hidden = true);
-                
-                filteredRows.slice(startIndex, endIndex).forEach((row, currentIdx) => {
-                    row.hidden = false;
-                    const indexSpan = row.cells[0].querySelector('.text-muted');
-                    if(indexSpan) indexSpan.textContent = startIndex + currentIdx + 1;
-                    tableBody.appendChild(row);
-                });
+                filteredRows
+                    .slice(startIndex, endIndex)
+                    .forEach((row, currentIdx) => {
+                        row.hidden = false;
+
+                        const indexSpan = row.cells[0].querySelector(".text-muted");
+
+                        if (indexSpan) {
+                            indexSpan.textContent = startIndex + currentIdx + 1;
+                        }
+
+                        tableBody.appendChild(row);
+                    });
 
                 if (initialEmptyRow) {
                     initialEmptyRow.hidden = filteredRows.length > 0;
                 }
 
                 if (totalItems > 0) {
-                    tableInfo.textContent = `Showing ${startIndex + 1} to ${endIndex} of ${totalItems} entries`;
+                    tableInfo.textContent =
+                        `Showing ${startIndex + 1} to ${endIndex} of ${totalItems} entries`;
                 } else {
                     tableInfo.textContent = "Showing 0 to 0 of 0 entries";
                 }

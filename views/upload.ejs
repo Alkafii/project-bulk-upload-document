@@ -165,335 +165,320 @@
 
     <%- include('./partials/modal_review_documents.ejs') %>
 
-    <script
-        src="https://code.jquery.com/jquery-3.4.1.slim.min.js"
-        integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n"
-        crossorigin="anonymous"
-    ></script>
-
-    <script
-        src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
-        integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOY3n5zV9zzTtmI3UksdQRVvoxMfooAo"
-        crossorigin="anonymous"
-    ></script>
-
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/js/bootstrap.min.js"
-        integrity="sha384-wfSDF2E50Y2D1uUdjO3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6"
-        crossorigin="anonymous"
-    ></script>
+    <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js"integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n"crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-    (() => {
-      "use strict";
+        (() => {
+        "use strict";
 
-      const form = document.getElementById("uploadForm"), input = document.getElementById("fileInput");
-      const drop = document.getElementById("dropzone"), list = document.getElementById("fileList");
-      const count = document.getElementById("fileCount"), btnPreview = document.getElementById("btnPreviewUpload");
-      const flashContainer = document.getElementById("flashContainer");
-      const documentTemplate = document.getElementById("documentListItemTemplate");
+        const form = document.getElementById("uploadForm"), input = document.getElementById("fileInput");
+        const drop = document.getElementById("dropzone"), list = document.getElementById("fileList");
+        const count = document.getElementById("fileCount"), btnPreview = document.getElementById("btnPreviewUpload");
+        const flashContainer = document.getElementById("flashContainer");
+        const documentTemplate = document.getElementById("documentListItemTemplate");
 
-      const maxFile = Number(form.dataset.maxFileSize);
-      const maxTotal = Number(form.dataset.maxTotalSize);
-      const maxFiles = Number(form.dataset.maxFiles);
-      
-      const allowed = JSON.parse(form.dataset.allowedExtensions);
+        const maxFile = Number(form.dataset.maxFileSize);
+        const maxTotal = Number(form.dataset.maxTotalSize);
+        const maxFiles = Number(form.dataset.maxFiles);
+        
+        const allowed = JSON.parse(form.dataset.allowedExtensions);
 
-      let selected = [], isUploading = false, currentModalPage = 1;
-      const itemsPerPage = 10;
+        let selected = [], isUploading = false, currentModalPage = 1;
+        const itemsPerPage = 10;
 
-      const messages = JSON.parse(form.dataset.uploadMessages);
+        const messages = JSON.parse(form.dataset.uploadMessages);
 
-      function getMessage(key) {
-          const template =
-              messages[key] ||
-              "Terjadi kesalahan saat mengunggah dokumen.";
+        function getMessage(key) {
+            const template =
+                messages[key] ||
+                "Terjadi kesalahan saat mengunggah dokumen.";
 
-          return template
-              .replaceAll("{formats}", form.dataset.allowedFormatLabel)
-              .replaceAll("{maxMB}", String(maxFile / 1048576))
-              .replaceAll("{maxFiles}", String(maxFiles))
-              .replaceAll("{maxTotalMB}", String(maxTotal / 1048576));
-      }
+            return template
+                .replaceAll("{formats}", form.dataset.allowedFormatLabel)
+                .replaceAll("{maxMB}", String(maxFile / 1048576))
+                .replaceAll("{maxFiles}", String(maxFiles))
+                .replaceAll("{maxTotalMB}", String(maxTotal / 1048576));
+        }
 
-      const alertMessage = document.getElementById("alertMessage");
-      const alertText = document.getElementById("alertText");
-      const closeAlert = document.getElementById("closeAlert");
+        const alertMessage = document.getElementById("alertMessage");
+        const alertText = document.getElementById("alertText");
+        const closeAlert = document.getElementById("closeAlert");
 
-      function triggerFlashError(message) {
-          alertText.textContent = String(message);
+        function triggerFlashError(message) {
+            alertText.textContent = String(message);
 
-          alertMessage.classList.remove(
-              "d-none",
-              "alert-success"
-          );
+            alertMessage.classList.remove(
+                "d-none",
+                "alert-success"
+            );
 
-          alertMessage.classList.add("alert-danger");
+            alertMessage.classList.add("alert-danger");
 
-          alertMessage.scrollIntoView({
-              behavior: "smooth",
-              block: "center"
-          });
-      }
+            alertMessage.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
 
-      function hideAlertMessage() {
-          alertMessage.classList.add("d-none");
-          alertText.textContent = "";
-      }
+        function hideAlertMessage() {
+            alertMessage.classList.add("d-none");
+            alertText.textContent = "";
+        }
 
-      closeAlert.addEventListener("click", hideAlertMessage);
+        closeAlert.addEventListener("click", hideAlertMessage);
 
-      const formatSize = (s) => s < 1048576
-          ? (s / 1024).toFixed(1) + " KB"
-          : (s / 1048576).toFixed(2) + " MB";
+        const formatSize = (s) => s < 1048576
+            ? (s / 1024).toFixed(1) + " KB"
+            : (s / 1048576).toFixed(2) + " MB";
 
-      const getTotalSize = () => selected.reduce(
-          (total, item) => total + item.file.size,
-          0
-      );
+        const getTotalSize = () => selected.reduce(
+            (total, item) => total + item.file.size,
+            0
+        );
 
-      function render() {
-        list.innerHTML = "";
+        function render() {
+            list.innerHTML = "";
 
-        selected.forEach(function(item, index) {
-            const row = documentTemplate.content.cloneNode(true);
+            selected.forEach(function(item, index) {
+                const row = documentTemplate.content.cloneNode(true);
 
-            const label = row.querySelector("[data-document-label]");
-            const nameInput = row.querySelector("[data-document-name]");
-            const fileInfo = row.querySelector("[data-file-info]");
-            const removeButton = row.querySelector("[data-remove-document]");
+                const label = row.querySelector("[data-document-label]");
+                const nameInput = row.querySelector("[data-document-name]");
+                const fileInfo = row.querySelector("[data-file-info]");
+                const removeButton = row.querySelector("[data-remove-document]");
 
-            label.textContent = "Document Name #" + (index + 1);
+                label.textContent = "Document Name #" + (index + 1);
 
-            nameInput.value = item.name;
+                nameInput.value = item.name;
 
-            fileInfo.textContent =
-                item.file.name + " · " + formatSize(item.file.size);
+                fileInfo.textContent =
+                    item.file.name + " · " + formatSize(item.file.size);
 
-            nameInput.addEventListener("input", function() {
-                item.name = this.value;
-                checkDuplicates();
+                nameInput.addEventListener("input", function() {
+                    item.name = this.value;
+                    checkDuplicates();
+                });
+
+                removeButton.addEventListener("click", function() {
+                    selected.splice(index, 1);
+                    render();
+                });
+
+                list.appendChild(row);
             });
 
-            removeButton.addEventListener("click", function() {
-                selected.splice(index, 1);
-                render();
-            });
+            count.textContent =
+                selected.length + " file · " + formatSize(getTotalSize());
 
-            list.appendChild(row);
+            checkDuplicates();
+        }
+
+        function checkDuplicates() {
+            btnPreview.disabled = selected.length === 0 || isUploading;
+        }
+
+        function addFiles(files) {
+            if (isUploading) return;
+
+            for (const file of Array.from(files || [])) {
+                const ext = file.name.split(".").pop().toLowerCase();
+
+                if (!allowed.includes(ext)) {
+                    triggerFlashError(getMessage("unsupportedExtension"));
+                    continue;
+                }
+
+                if (file.size === 0) {
+                    triggerFlashError(getMessage("emptyFile"));
+                    continue;
+                }
+
+                if (file.size > maxFile) {
+                    triggerFlashError(getMessage("fileTooLarge"));
+                    continue;
+                }
+
+                if (selected.length >= maxFiles) {
+                    triggerFlashError(getMessage("maxFilesExceeded"));
+                    break;
+                }
+
+                if (getTotalSize() + file.size > maxTotal) {
+                    triggerFlashError(getMessage("totalSizeExceeded"));
+                    break;
+                }
+
+                selected.push({
+                    file,
+                    name: file.name
+                        .replace(/\.[^.]+$/, "")
+                        .replace(/[_-]+/g, " ")
+                        .trim()
+                });
+            }
+
+            input.value = "";
+            render();
+        }
+
+        drop.addEventListener("click", () => {
+        if (!isUploading) {
+            input.click();
+        }
+    });
+
+        drop.addEventListener("keydown", (event) => {
+            if (
+                (event.key === "Enter" || event.key === " ") &&
+                !isUploading
+            ) {
+                event.preventDefault();
+                input.click();
+            }
         });
 
-        count.textContent =
-            selected.length + " file · " + formatSize(getTotalSize());
+        input.addEventListener("change", () => {
+            addFiles(input.files);
+        });
 
-        checkDuplicates();
-    }
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.toggle("drag", ev.includes('over')); if (ev === 'drop' && !isUploading) addFiles(e.dataTransfer.files); }));
 
-      function checkDuplicates() {
-          btnPreview.disabled = selected.length === 0 || isUploading;
-      }
+        function renderModalDocuments() {
+            const docList = $("#reviewDocList").empty();
+            const controls = $("#reviewPaginationControls").empty();
 
-      function addFiles(files) {
-        if (isUploading) return;
+            const pageInfo = document.getElementById("reviewPageInfo");
+            const totalPages = Math.ceil(selected.length / itemsPerPage);
 
-        for (const file of Array.from(files || [])) {
-            const ext = file.name.split(".").pop().toLowerCase();
-
-            if (!allowed.includes(ext)) {
-                triggerFlashError(getMessage("unsupportedExtension"));
-                continue;
+            if (pageInfo) {
+                pageInfo.textContent = totalPages > 1
+                    ? `Halaman ${currentModalPage} dari ${totalPages}`
+                    : `${selected.length} dokumen`;
             }
 
-            if (file.size === 0) {
-                triggerFlashError(getMessage("emptyFile"));
-                continue;
-            }
+            const startIndex = (currentModalPage - 1) * itemsPerPage;
 
-            if (file.size > maxFile) {
-                triggerFlashError(getMessage("fileTooLarge"));
-                continue;
-            }
+            selected
+                .slice(startIndex, currentModalPage * itemsPerPage)
+                .forEach((item, index) => {
+                    const itemNumber = startIndex + index + 1;
 
-            if (selected.length >= maxFiles) {
-                triggerFlashError(getMessage("maxFilesExceeded"));
-                break;
-            }
+                    const listItem = $("<li>")
+                        .addClass("list-group-item d-flex align-items-center py-2");
 
-            if (getTotalSize() + file.size > maxTotal) {
-                triggerFlashError(getMessage("totalSizeExceeded"));
-                break;
-            }
+                    $("<span>")
+                        .addClass("text-muted mr-3 font-weight-bold")
+                        .css("min-width", "25px")
+                        .text(`${itemNumber}.`)
+                        .appendTo(listItem);
 
-            selected.push({
-                file,
-                name: file.name
-                    .replace(/\.[^.]+$/, "")
-                    .replace(/[_-]+/g, " ")
-                    .trim()
-            });
+                    $("<span>")
+                        .addClass("text-primary mr-2")
+                        .text("📄")
+                        .appendTo(listItem);
+
+                    $("<span>")
+                        .addClass("text-truncate font-weight-medium")
+                        .text(item.name.trim())
+                        .appendTo(listItem);
+
+                    docList.append(listItem);
+                });
+
+            if (totalPages > 1) {
+                const createPageBtn = (label, targetPage, disabled, active) => {
+                    const item = $("<li>")
+                        .addClass("page-item")
+                        .toggleClass("disabled", disabled)
+                        .toggleClass("active", active);
+
+                    $("<a>")
+                        .addClass("page-link")
+                        .attr("href", "#")
+                        .text(label)
+                        .appendTo(item);
+
+                    item.on("click", (event) => {
+                        event.preventDefault();
+
+                        if (!disabled) {
+                            currentModalPage = targetPage;
+                            renderModalDocuments();
+                        }
+                    });
+
+                    return item;
+                };
+
+                controls.append(
+                    createPageBtn("‹", currentModalPage - 1, currentModalPage === 1, false)
+                );
+
+                for (let i = 1; i <= totalPages; i++) {
+                    controls.append(
+                        createPageBtn(i, i, false, currentModalPage === i)
+                    );
+                }
+
+                controls.append(
+                    createPageBtn("›", currentModalPage + 1, currentModalPage === totalPages, false)
+                );
+            }
         }
 
-        input.value = "";
-        render();
-    }
+        btnPreview.addEventListener("click", () => {
+            if (!form.checkValidity()) { form.reportValidity(); return; }
+            if (selected.length === 0) return;
 
-      drop.addEventListener("click", () => {
-    if (!isUploading) {
-        input.click();
-    }
-});
+            $('#reviewPartner').text($('#institutionName').val().trim());
+            $('#reviewApi').text($('#integrationType').val().trim());
+            $('#reviewSize').text((getTotalSize() / 1048576).toFixed(2) + " MB");
+            $('#reviewDocCount').text(`${selected.length} Document${selected.length > 1 ? 's' : ''}`);
 
-      drop.addEventListener("keydown", (event) => {
-          if (
-              (event.key === "Enter" || event.key === " ") &&
-              !isUploading
-          ) {
-              event.preventDefault();
-              input.click();
-          }
-      });
+            currentModalPage = 1;
+            renderModalDocuments();
+            $('#reviewModal').modal('show');
+        });
 
-      input.addEventListener("change", () => {
-          addFiles(input.files);
-      });
+        document.getElementById("confirmSubmitBtn").addEventListener("click", async function() {
+            const formData = new FormData(form);
+            formData.delete("documents");
+            selected.forEach(i => { formData.append("documents", i.file, i.file.name); formData.append("documentNames", i.name.trim()); });
 
-      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.toggle("drag", ev.includes('over')); if (ev === 'drop' && !isUploading) addFiles(e.dataTransfer.files); }));
-
-      function renderModalDocuments() {
-        const docList = $("#reviewDocList").empty();
-        const controls = $("#reviewPaginationControls").empty();
-
-        const pageInfo = document.getElementById("reviewPageInfo");
-        const totalPages = Math.ceil(selected.length / itemsPerPage);
-
-        if (pageInfo) {
-            pageInfo.textContent = totalPages > 1
-                ? `Halaman ${currentModalPage} dari ${totalPages}`
-                : `${selected.length} dokumen`;
-        }
-
-        const startIndex = (currentModalPage - 1) * itemsPerPage;
-
-        selected
-            .slice(startIndex, currentModalPage * itemsPerPage)
-            .forEach((item, index) => {
-                const itemNumber = startIndex + index + 1;
-
-                const listItem = $("<li>")
-                    .addClass("list-group-item d-flex align-items-center py-2");
-
-                $("<span>")
-                    .addClass("text-muted mr-3 font-weight-bold")
-                    .css("min-width", "25px")
-                    .text(`${itemNumber}.`)
-                    .appendTo(listItem);
-
-                $("<span>")
-                    .addClass("text-primary mr-2")
-                    .text("📄")
-                    .appendTo(listItem);
-
-                $("<span>")
-                    .addClass("text-truncate font-weight-medium")
-                    .text(item.name.trim())
-                    .appendTo(listItem);
-
-                docList.append(listItem);
-            });
-
-        if (totalPages > 1) {
-            const createPageBtn = (label, targetPage, disabled, active) => {
-                const item = $("<li>")
-                    .addClass("page-item")
-                    .toggleClass("disabled", disabled)
-                    .toggleClass("active", active);
-
-                $("<a>")
-                    .addClass("page-link")
-                    .attr("href", "#")
-                    .text(label)
-                    .appendTo(item);
-
-                item.on("click", (event) => {
-                    event.preventDefault();
-
-                    if (!disabled) {
-                        currentModalPage = targetPage;
-                        renderModalDocuments();
+            isUploading = true; this.disabled = true; this.textContent = "Uploading...";
+            try {
+                const res = await fetch(form.action, {
+                    method: "POST",
+                    body: formData,
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "X-CSRF-Token": formData.get("_csrf")
                     }
                 });
 
-                return item;
-            };
+                const result = await res.json();
 
-            controls.append(
-                createPageBtn("‹", currentModalPage - 1, currentModalPage === 1, false)
-            );
-
-            for (let i = 1; i <= totalPages; i++) {
-                controls.append(
-                    createPageBtn(i, i, false, currentModalPage === i)
-                );
-            }
-
-            controls.append(
-                createPageBtn("›", currentModalPage + 1, currentModalPage === totalPages, false)
-            );
-        }
-    }
-
-      btnPreview.addEventListener("click", () => {
-        if (!form.checkValidity()) { form.reportValidity(); return; }
-        if (selected.length === 0) return;
-
-        $('#reviewPartner').text($('#institutionName').val().trim());
-        $('#reviewApi').text($('#integrationType').val().trim());
-        $('#reviewSize').text((getTotalSize() / 1048576).toFixed(2) + " MB");
-        $('#reviewDocCount').text(`${selected.length} Document${selected.length > 1 ? 's' : ''}`);
-
-        currentModalPage = 1;
-        renderModalDocuments();
-        $('#reviewModal').modal('show');
-      });
-
-      document.getElementById("confirmSubmitBtn").addEventListener("click", async function() {
-        const formData = new FormData(form);
-        formData.delete("documents");
-        selected.forEach(i => { formData.append("documents", i.file, i.file.name); formData.append("documentNames", i.name.trim()); });
-
-        isUploading = true; this.disabled = true; this.textContent = "Uploading...";
-        try {
-            const res = await fetch(form.action, {
-                method: "POST",
-                body: formData,
-                headers: {
-                    "X-Requested-With": "XMLHttpRequest",
-                    "X-CSRF-Token": formData.get("_csrf")
+                if (!res.ok || !result.success) {
+                    throw new Error(result.message || "Upload gagal.");
                 }
-            });
 
-            const result = await res.json();
+                window.location.assign(result.redirectUrl);
 
-            if (!res.ok || !result.success) {
-                throw new Error(result.message || "Upload gagal.");
+            } catch (err) {
+                triggerFlashError(err.message || "Terjadi kesalahan sistem pengunggahan.");
+
+                isUploading = false;
+                this.disabled = false;
+                this.textContent = "Upload";
+
+                $('#reviewModal').modal('hide');
+                render();
             }
+        });
 
-            window.location.assign(result.redirectUrl);
-
-        } catch (err) {
-            triggerFlashError(err.message || "Terjadi kesalahan sistem pengunggahan.");
-
-            isUploading = false;
-            this.disabled = false;
-            this.textContent = "Upload";
-
-            $('#reviewModal').modal('hide');
-            render();
-        }
-      });
-
-      render();
-    })();
+        render();
+        })();
   </script>
 
 </body>
