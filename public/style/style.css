@@ -2522,6 +2522,199 @@ input[type="search"]::-webkit-search-results-decoration {
     }
 }
 
+.workflow-info-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 17px 19px;
+    border: 1px solid #cfe2ff;
+    border-radius: 9px;
+    background: #f0f6ff;
+}
+
+.workflow-info-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1769c2;
+    font-weight: 700;
+}
+
+.workflow-info-card strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #24558c;
+    font-size: 13px;
+}
+
+.workflow-info-card p {
+    color: #54708f;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.workflow-section-heading h6 {
+    color: var(--text-main);
+}
+
+.workflow-input {
+    height: 42px;
+    border: 1px solid #d7e1ee;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.workflow-input:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.10);
+}
+
+.workflow-add-btn {
+    height: 42px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.workflow-count {
+    padding: 7px 12px;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #1769c2;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.workflow-stage-table {
+    margin-bottom: 0;
+    color: var(--text-main);
+    font-size: 13px;
+}
+
+.workflow-stage-table thead th {
+    padding: 13px 12px;
+    border-top: 0;
+    border-bottom: 1px solid var(--border);
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.workflow-stage-table tbody td {
+    padding: 15px 12px;
+    border-top: 1px solid #edf1f6;
+    vertical-align: middle;
+}
+
+.workflow-stage-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.workflow-position {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1769c2;
+    font-weight: 700;
+}
+
+.workflow-stage-name {
+    color: #25364b;
+    font-weight: 600;
+}
+
+.workflow-document-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+}
+
+.workflow-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.workflow-status.active {
+    background: #e8f7ee;
+    color: #21864b;
+}
+
+.workflow-status.inactive {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.workflow-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+}
+
+.workflow-actions .btn {
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.workflow-empty-state {
+    padding: 45px 15px;
+    text-align: center;
+}
+
+.workflow-empty-icon {
+    margin-bottom: 12px;
+    color: #94a3b8;
+    font-size: 35px;
+}
+
+.workflow-empty-state strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text-main);
+}
+
+.workflow-empty-state p {
+    font-size: 12px;
+}
+
+@media (max-width: 767px) {
+    .workflow-info-card {
+        padding: 14px;
+    }
+
+    .workflow-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .workflow-actions .btn {
+        width: 100%;
+    }
+}
+
 
 button:focus-visible,
 a:focus-visible,
