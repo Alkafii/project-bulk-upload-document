@@ -6,6 +6,7 @@ import documentRoutes from "./documentRoutes.js";
 import apiRoutes from "./apiRoutes.js";
 import uploadConfigRoutes from "./uploadConfigRoutes.js";
 import workflowConfigRoutes from "./workflowConfigRoutes.js";
+import workflowDocumentTypeRoutes from "./workflowDocumentTypeRoutes.js";
 
 const router = express.Router();
 
@@ -20,5 +21,7 @@ router.use(apiRoutes);
 router.use(uploadConfigRoutes);
 
 router.use(workflowConfigRoutes);
+
+router.use(workflowDocumentTypeRoutes);
 
 export default router;
