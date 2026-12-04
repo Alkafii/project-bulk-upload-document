@@ -399,11 +399,13 @@ router.get("/read_data", checkAuth, async (req, res) => {
     const integration = await getIntegration(id, req);
 
     if (!integration) {
-      return res.status(404).send("Data integrasi tidak ditemukan.");
+        return res.status(404).send(
+            "Data integrasi tidak ditemukan."
+        );
     }
 
     const workflowProgress =
-      await getIntegrationWorkflowProgress(id);
+        await getIntegrationWorkflowProgress(id);
 
     const itemsPerPage = 10;
     let currentPage = Number(req.query.page);
@@ -1867,7 +1869,7 @@ router.post("/delete", checkAuth, async (req, res) => {
                 );
             }
         }
-        
+
         if (!transactionCommitted) {
             await restoreQuarantinedPaths(
                 quarantinedFolders
