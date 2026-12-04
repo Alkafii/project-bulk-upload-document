@@ -1,127 +1,87 @@
+data.delete("newDocuments");
+data.delete("newDocumentNames");
+data.delete("newWorkflowDocumentIds");
+data.delete("replacementDocumentIds");
+
+
+data.append(
+    "newWorkflowDocumentIds",
+    item.workflowDocumentId
+);
+
+
+
+const newWorkflowDocumentIds = ensureArray(
+    req.body.newWorkflowDocumentIds
+).map(value => String(value).trim());
+
+
+
+
+if (newWorkflowDocumentIds.length !== newFiles.length) {
+    throw new Error(
+        "Jumlah jenis dokumen tidak sesuai dengan jumlah file."
+    );
+}
+
+for (const workflowDocumentId of newWorkflowDocumentIds) {
+    if (!/^[1-9]\d*$/.test(workflowDocumentId)) {
+        throw new Error("Jenis dokumen tidak valid.");
+    }
+}
+
+
+
+
 const workflowProgress =
     await getIntegrationWorkflowProgress(id);
 
 const activeStage = workflowProgress.activeStage;
 
-const workflowDocumentTypes = activeStage
-    ? activeStage.documents.map(document => ({
-        id: document.id,
-        name: document.name,
-        isRequired: document.isRequired
-    }))
-    : [];
-    
-    
-    
+const activeDocumentMap = new Map(
+    (activeStage?.documents || []).map(document => [
+        String(document.id),
+        document
+    ])
+);
 
-workflowProgress,
-activeStage,
-workflowDocumentTypes,
+if (newFiles.length > 0 && !activeStage) {
+    throw new Error(
+        "Seluruh tahapan workflow sudah selesai. Tidak dapat menambahkan dokumen baru."
+    );
+}
 
-
-
-
-
-
-
-<template id="documentListItemTemplate">
-    <div class="file-row">
-        <div class="row align-items-start no-gutters document-row-content">
-
-            <div class="col-12 mb-2">
-                <label
-                    class="font-weight-bold mb-0 text-dark document-name-label"
-                    data-document-label
-                >
-                    Document #1
-                </label>
-            </div>
-
-            <div class="col-12 col-md">
-                <select
-                    class="form-control form-control-sm doc-name"
-                    data-document-type
-                    required
-                >
-                    <option value="">-- Select Document Type --</option>
-
-                    <% workflowDocumentTypes.forEach(function(document) { %>
-                        <option value="<%= document.id %>">
-                            <%= document.name %>
-                        </option>
-                    <% }); %>
-                </select>
-
-                <div
-                    class="file-name pl-1 mt-1"
-                    data-file-info
-                ></div>
-            </div>
-
-            <div class="col-auto pl-md-4 mt-2 mt-md-0 delete-btn-wrapper">
-                <button
-                    type="button"
-                    class="btn btn-sm btn-outline-danger remove-file"
-                    data-remove-document
-                >
-                    Delete
-                </button>
-            </div>
-
-        </div>
-    </div>
-</template>
+for (const workflowDocumentId of newWorkflowDocumentIds) {
+    if (!activeDocumentMap.has(workflowDocumentId)) {
+        throw new Error(
+            "Jenis dokumen tidak valid atau bukan bagian dari tahapan aktif."
+        );
+    }
+}
 
 
 
 
 
+for (let i = 0; i < newFiles.length; i++) {
+    const metadata = await writeUploadedFile(
+        newFiles[i],
+        folderPath
+    );
 
+    filesWritten.push(metadata.stored_filename);
 
+    const selectedDocument = activeDocumentMap.get(
+        newWorkflowDocumentIds[i]
+    );
 
-
-
-
-function render() {
-    list.innerHTML = "";
-
-    added.forEach(function(item, index) {
-        const row = documentTemplate.content.cloneNode(true);
-
-        const label = row.querySelector("[data-document-label]");
-        const documentSelect = row.querySelector("[data-document-type]");
-        const fileInfo = row.querySelector("[data-file-info]");
-        const removeButton = row.querySelector("[data-remove-document]");
-
-        label.textContent = "Document #" + (index + 1);
-
-        documentSelect.value = item.workflowDocumentId;
-
-        fileInfo.textContent =
-            item.file.name + " · " +
-            (item.file.size < 1048576
-                ? (item.file.size / 1024).toFixed(1) + " KB"
-                : (item.file.size / 1048576).toFixed(2) + " MB");
-
-        documentSelect.addEventListener("change", function() {
-            item.workflowDocumentId = this.value;
-
-            const selectedOption = this.options[this.selectedIndex];
-
-            item.name = selectedOption
-                ? selectedOption.text.trim()
-                : "";
-        });
-
-        removeButton.addEventListener("click", function() {
-            added.splice(index, 1);
-            render();
-        });
-
-        list.appendChild(row);
-    });
-
-    updateActionButtons();
+    await insertDocument(
+        client,
+        id,
+        metadata,
+        selectedDocument.name,
+        selectedDocument.id
+    );
 }
 
 
@@ -132,15 +92,13 @@ function render() {
 
 
 
-added.push({
-    file,
-    name: "",
-    workflowDocumentId: ""
-});
+
+
+const workflowProgress =
+    await getIntegrationWorkflowProgress(id);
 
 
 
-
-
-
-
+if (!integration) {
+    return res.status(404).send("Data integrasi tidak ditemukan.");
+}
