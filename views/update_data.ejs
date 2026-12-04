@@ -334,14 +334,13 @@
                 const data = new FormData(form);
 
                 data.delete("newDocuments");
-                data.delete("newDocumentNames");
                 data.delete("newWorkflowDocumentIds");
                 data.delete("replacementDocumentIds");
 
                 if (action === "update") {
 
                     data.delete("newDocuments");
-                    data.delete("newDocumentNames");
+                    data.delete("newWorkflowDocumentIds");
 
                     for (const fileInput of currentReplacements) {
                         data.append(
