@@ -7,6 +7,6 @@ HASIL TESTING STATUS
 
 - saya mau pada halaman workflow_stages, saat user klik button deactive, muncul modal konformasi dari partials saja.
 
-- saya mau semua message muncul sebagai alert, diambil dari partials saja.
+- saya mau semua message muncul sebagai alert, diambil dari partials saja. karena saat saya test, konformasi masih berupa alert bawaan javascript biasa.
 
 - apa pertimbangan pada halaman workflow_stages dan workflow_document tidak diberi fitur delete, kenapa hanya ..., jika pertimbangannya adalah untuk mencegah user menghapus dokumen ditengah tengah proses intgrasi, kan bisa diberikan alert message bahwa stages/document tidak bisa dihapus karena masih digunakan dalam proses integrasi. atau kamu ada solusi lebih baik? namun saya tetap ingim bisa dihapus
