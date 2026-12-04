@@ -32,15 +32,52 @@ const router = express.Router();
 router.get("/upload", checkAuth, async (req, res) => {
     try {
         const config = await getUploadConfig();
-        const result = (await db.query("SELECT id, api_name FROM api_name ORDER BY id ASC;")).rows;
+
+        const apiResult = await db.query(
+            "SELECT id, api_name FROM api_name ORDER BY id ASC"
+        );
 
         let rowsData = "";
-        if (result.length > 0) {
-            for (let i = 0; i < result.length; i++) {
-                rowsData += `<option value="${result[i].api_name}">${result[i].api_name}</option>`;
-            }
+
+        for (const item of apiResult.rows) {
+            rowsData += `<option value="${escapeHTML(item.api_name)}">${escapeHTML(item.api_name)}</option>`;
         }
-        
+
+        // Ambil stage pertama yang aktif
+        const stageResult = await db.query(
+            `
+            SELECT id, name, stage_order
+            FROM workflow_stages
+            WHERE is_active = TRUE
+            ORDER BY stage_order ASC
+            LIMIT 1
+            `
+        );
+
+        if (stageResult.rows.length === 0) {
+            throw new Error("Belum ada tahapan workflow yang aktif.");
+        }
+
+        const firstStage = stageResult.rows[0];
+
+        // Ambil document type aktif dari stage pertama
+        const documentResult = await db.query(
+            `
+            SELECT id, document_name, is_required
+            FROM workflow_document_types
+            WHERE stage_id = $1
+              AND is_active = TRUE
+            ORDER BY id ASC
+            `,
+            [firstStage.id]
+        );
+
+        if (documentResult.rows.length === 0) {
+            throw new Error(
+                "Belum ada jenis dokumen aktif pada stage pertama."
+            );
+        }
+
         return res.render("upload.ejs", {
             successMessage: req.flash("success")[0] || "",
             errorMessage: req.flash("error")[0] || "",
@@ -51,12 +88,14 @@ router.get("/upload", checkAuth, async (req, res) => {
             allowedAccept: config.allowedAccept,
             allowedFormatLabel: config.allowedFormatLabel,
             uploadMessages: UPLOAD_MESSAGES,
-
-            rowsData: rowsData
+            rowsData,
+            firstStage,
+            documentTypes: documentResult.rows
         });
 
     } catch (err) {
         console.error("GET /upload error:", err);
+
         return res.status(500).send(
             "Gagal mengambil konfigurasi upload."
         );
@@ -83,23 +122,23 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
       const institution = text(req.body.institutionName, 256);
       const apiName = text(req.body.integrationType, 128);
 
-      const documentNames = ensureArray(req.body.documentNames).map((name) =>
-        text(name, 255),
-      );
+      const documentTypeIds = ensureArray(
+          req.body.documentTypeIds
+      ).map(value => Number(value));
 
       if (!institution || !apiName) {
         throw new Error("Nama mitra (Partner Name) dan API Name wajib diisi.");
       }
 
-      if (documentNames.length !== files.length) {
-        throw new Error(
-          "Jumlah nama dokumen tidak sesuai dengan berkas yang dipilih.",
-        );
+      if (documentTypeIds.length !== files.length) {
+          throw new Error(
+              "Jumlah jenis dokumen tidak sesuai dengan jumlah file."
+          );
       }
 
-      for (const docName of documentNames) {
-          if (!docName) {
-              throw new Error(getUploadMessage("emptyDocumentName"));
+      for (const id of documentTypeIds) {
+          if (!Number.isSafeInteger(id) || id <= 0) {
+              throw new Error("Jenis dokumen tidak valid.");
           }
       }
 
@@ -182,16 +221,65 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
           `,
           [integrationId]
       );
+
+      // 3. Ambil document type dari snapshot stage pertama
+      const firstStageDocumentsResult = await client.query(
+          `
+          SELECT
+              iwd.id AS workflow_document_id,
+              iwd.workflow_document_type_id,
+              iwd.document_name_snapshot
+          FROM integration_workflow_documents iwd
+          JOIN integration_workflow_stages iws
+              ON iws.id = iwd.integration_workflow_stage_id
+          WHERE iws.upload_document_id = $1
+            AND iws.stage_order_snapshot = (
+                SELECT MIN(stage_order_snapshot)
+                FROM integration_workflow_stages
+                WHERE upload_document_id = $1
+            )
+          `,
+          [integrationId]
+      );
+
+      const workflowDocumentMap = new Map();
+
+      for (const item of firstStageDocumentsResult.rows) {
+          workflowDocumentMap.set(
+              Number(item.workflow_document_type_id),
+              {
+                  id: item.workflow_document_id,
+                  name: item.document_name_snapshot
+              }
+          );
+      }
+
+      // 4. Pastikan semua pilihan user berasal dari stage pertama
+      for (const documentTypeId of documentTypeIds) {
+          if (!workflowDocumentMap.has(documentTypeId)) {
+              throw new Error(
+                  "Jenis dokumen tidak valid atau bukan bagian dari stage pertama."
+              );
+          }
+      }
       
       for (let i = 0; i < files.length; i++) {
-        const metadata = await writeUploadedFile(files[i], folderPath);
+          const metadata = await writeUploadedFile(
+              files[i],
+              folderPath
+          );
 
-        await insertDocument(
-          client,
-          integrationId,
-          metadata,
-          documentNames[i],
-        );
+          const selectedDocument = workflowDocumentMap.get(
+              documentTypeIds[i]
+          );
+
+          await insertDocument(
+              client,
+              integrationId,
+              metadata,
+              selectedDocument.name,
+              selectedDocument.id
+          );
       }
 
       await client.query("COMMIT");

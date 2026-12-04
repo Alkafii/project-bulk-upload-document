@@ -49,7 +49,8 @@
                     data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>"
                     data-max-files="<%= maxFiles %>"
                     data-allowed-format-label="<%= allowedFormatLabel %>"
-                    data-upload-messages='<%= JSON.stringify(uploadMessages) %>'
+                    data-upload-messages='<%= JSON.stringify(uploadMessages) %>' 
+                    data-document-types='<%= JSON.stringify(documentTypes) %>'
                 >
 
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -183,6 +184,9 @@
         const maxFiles = Number(form.dataset.maxFiles);
         
         const allowed = JSON.parse(form.dataset.allowedExtensions);
+        const documentTypes = JSON.parse(
+            form.dataset.documentTypes
+        );
 
         let selected = [], isUploading = false, currentModalPage = 1;
         const itemsPerPage = 10;
@@ -244,21 +248,30 @@
                 const row = documentTemplate.content.cloneNode(true);
 
                 const label = row.querySelector("[data-document-label]");
-                const nameInput = row.querySelector("[data-document-name]");
+                const typeSelect = row.querySelector("[data-document-type]");
                 const fileInfo = row.querySelector("[data-file-info]");
                 const removeButton = row.querySelector("[data-remove-document]");
 
-                label.textContent = "Document Name #" + (index + 1);
+                label.textContent = "Document #" + (index + 1);
 
-                nameInput.value = item.name;
+                documentTypes.forEach(function(type) {
+                    const option = document.createElement("option");
+
+                    option.value = type.id;
+                    option.textContent = type.document_name;
+
+                    typeSelect.appendChild(option);
+                });
+
+                typeSelect.value = item.documentTypeId || "";
+
+                typeSelect.addEventListener("change", function() {
+                    item.documentTypeId = this.value;
+                    checkDuplicates();
+                });
 
                 fileInfo.textContent =
                     item.file.name + " · " + formatSize(item.file.size);
-
-                nameInput.addEventListener("input", function() {
-                    item.name = this.value;
-                    checkDuplicates();
-                });
 
                 removeButton.addEventListener("click", function() {
                     selected.splice(index, 1);
@@ -275,7 +288,14 @@
         }
 
         function checkDuplicates() {
-            btnPreview.disabled = selected.length === 0 || isUploading;
+            const allSelected = selected.every(function(item) {
+                return item.documentTypeId;
+            });
+
+            btnPreview.disabled =
+                selected.length === 0 ||
+                !allSelected ||
+                isUploading;
         }
 
         function addFiles(files) {
@@ -311,10 +331,7 @@
 
                 selected.push({
                     file,
-                    name: file.name
-                        .replace(/\.[^.]+$/, "")
-                        .replace(/[_-]+/g, " ")
-                        .trim()
+                    documentTypeId: ""
                 });
             }
 
@@ -380,7 +397,11 @@
 
                     $("<span>")
                         .addClass("text-truncate font-weight-medium")
-                        .text(item.name.trim())
+                        .text(
+                            documentTypes.find(
+                                type => String(type.id) === String(item.documentTypeId)
+                            )?.document_name || "Jenis dokumen belum dipilih"
+                        )
                         .appendTo(listItem);
 
                     docList.append(listItem);
@@ -444,7 +465,18 @@
         document.getElementById("confirmSubmitBtn").addEventListener("click", async function() {
             const formData = new FormData(form);
             formData.delete("documents");
-            selected.forEach(i => { formData.append("documents", i.file, i.file.name); formData.append("documentNames", i.name.trim()); });
+            selected.forEach(function(item) {
+                formData.append(
+                    "documents",
+                    item.file,
+                    item.file.name
+                );
+
+                formData.append(
+                    "documentTypeIds",
+                    item.documentTypeId
+                );
+            });
 
             isUploading = true; this.disabled = true; this.textContent = "Uploading...";
             try {

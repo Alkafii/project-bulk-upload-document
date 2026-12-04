@@ -1,17 +1,41 @@
 <template id="documentListItemTemplate">
-  <div class="file-row">
-    <div class="row align-items-start no-gutters document-row-content">
-      <div class="col-auto pr-3">
-        <label class="font-weight-bold mb-0 text-dark document-name-label" data-document-label> Document Name #1
-        </label>
-      </div>
-      <div class="col">
-        <input type="text" class="form-control form-control-sm doc-name" maxlength="255" data-document-name required>
-        <div class="file-name pl-1 mt-1" data-file-info> </div>
-      </div>
-      <div class="col-auto pl-4 delete-btn-wrapper">
-        <button type="button" class="btn btn-sm btn-outline-danger remove-file" data-remove-document>Delete</button>
-      </div>
+    <div class="file-row">
+        <div class="row align-items-start no-gutters document-row-content">
+
+            <div class="col-12 mb-2">
+                <label
+                    class="font-weight-bold mb-0 text-dark document-name-label"
+                    data-document-label
+                >
+                    Document #1
+                </label>
+            </div>
+
+            <div class="col-12 col-md">
+                <select
+                    class="form-control form-control-sm doc-name"
+                    data-document-type
+                    required
+                >
+                    <option value="">-- Select Document Type --</option>
+                </select>
+
+                <div
+                    class="file-name pl-1 mt-1"
+                    data-file-info
+                ></div>
+            </div>
+
+            <div class="col-auto pl-md-4 mt-2 mt-md-0 delete-btn-wrapper">
+                <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger remove-file"
+                    data-remove-document
+                >
+                    Delete
+                </button>
+            </div>
+
+        </div>
     </div>
-  </div>
 </template>

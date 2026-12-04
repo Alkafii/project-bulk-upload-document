@@ -218,20 +218,36 @@ async function writeUploadedFile(file, folderPath) {
     };
 }
 
-async function insertDocument(client, integrationId, metadata, documentName) {
-  await client.query(
-    `INSERT INTO uploaded_documents
-      (upload_document_id, document_name, original_filename, stored_filename, mime_type, file_size)
-     VALUES ($1, $2, $3, $4, $5, $6)`,
-    [
-      integrationId,
-      text(documentName, 255) || displayNameFromFile(metadata.original_filename),
-      metadata.original_filename,
-      metadata.stored_filename,
-      metadata.mime_type,
-      metadata.file_size
-    ]
-  );
+async function insertDocument(
+    client,
+    integrationId,
+    metadata,
+    documentName,
+    workflowDocumentId
+) {
+    await client.query(
+        `
+        INSERT INTO uploaded_documents (
+            upload_document_id,
+            workflow_document_id,
+            document_name,
+            original_filename,
+            stored_filename,
+            mime_type,
+            file_size
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        `,
+        [
+            integrationId,
+            workflowDocumentId,
+            text(documentName, 255),
+            metadata.original_filename,
+            metadata.stored_filename,
+            metadata.mime_type,
+            metadata.file_size
+        ]
+    );
 }
 
 function escapeHTML(value) {
