@@ -222,13 +222,13 @@
                     const row = documentTemplate.content.cloneNode(true);
 
                     const label = row.querySelector("[data-document-label]");
-                    const nameInput = row.querySelector("[data-document-name]");
+                    const documentSelect = row.querySelector("[data-document-type]");
                     const fileInfo = row.querySelector("[data-file-info]");
                     const removeButton = row.querySelector("[data-remove-document]");
 
-                    label.textContent = "Document Name #" + (index + 1);
+                    label.textContent = "Document #" + (index + 1);
 
-                    nameInput.value = item.name;
+                    documentSelect.value = item.workflowDocumentId;
 
                     fileInfo.textContent =
                         item.file.name + " · " +
@@ -236,8 +236,14 @@
                             ? (item.file.size / 1024).toFixed(1) + " KB"
                             : (item.file.size / 1048576).toFixed(2) + " MB");
 
-                    nameInput.addEventListener("input", function() {
-                        item.name = this.value;
+                    documentSelect.addEventListener("change", function() {
+                        item.workflowDocumentId = this.value;
+
+                        const selectedOption = this.options[this.selectedIndex];
+
+                        item.name = selectedOption
+                            ? selectedOption.text.trim()
+                            : "";
                     });
 
                     removeButton.addEventListener("click", function() {
@@ -282,7 +288,8 @@
 
                     added.push({
                         file,
-                        name: nameOf(file)
+                        name: "",
+                        workflowDocumentId: ""
                     });
                 }
 

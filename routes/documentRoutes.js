@@ -792,6 +792,19 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
     const integration = await getIntegration(id, req);
 
+    const workflowProgress =
+        await getIntegrationWorkflowProgress(id);
+
+    const activeStage = workflowProgress.activeStage;
+
+    const workflowDocumentTypes = activeStage
+        ? activeStage.documents.map(document => ({
+            id: document.id,
+            name: document.name,
+            isRequired: document.isRequired
+        }))
+        : [];
+
     if (!integration) {
       return res.status(404).send("Data integrasi tidak ditemukan.");
     }
@@ -887,6 +900,10 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
     return res.render("update_data.ejs", {
         integration,
+
+        workflowProgress,
+        activeStage,
+        workflowDocumentTypes,
 
         documentsHTML,
         rowsData,
