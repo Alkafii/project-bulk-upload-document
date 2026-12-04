@@ -1,104 +1,29 @@
-data.delete("newDocuments");
-data.delete("newDocumentNames");
-data.delete("newWorkflowDocumentIds");
-data.delete("replacementDocumentIds");
+Application error: ReferenceError: D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\views\upload.ejs:132
+    130|                         <div id="fileList" class="upload-file-list"></div>
+    131| 
+ >> 132|                         <%- include('./partials/document_list_item.ejs') %>
+    133| 
+    134|                     </section>
+    135| 
 
+D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\views\partials\document_list_item.ejs:22
+    20|                     <option value="">-- Select Document Type --</option>
+    21| 
+ >> 22|                     <% workflowDocumentTypes.forEach(function(document) { %>
+    23|                         <option value="<%= document.id %>">
+    24|                             <%= document.name %>
+    25|                         </option>
 
-data.append(
-    "newWorkflowDocumentIds",
-    item.workflowDocumentId
-);
-
-
-
-const newWorkflowDocumentIds = ensureArray(
-    req.body.newWorkflowDocumentIds
-).map(value => String(value).trim());
-
-
-
-
-if (newWorkflowDocumentIds.length !== newFiles.length) {
-    throw new Error(
-        "Jumlah jenis dokumen tidak sesuai dengan jumlah file."
-    );
-}
-
-for (const workflowDocumentId of newWorkflowDocumentIds) {
-    if (!/^[1-9]\d*$/.test(workflowDocumentId)) {
-        throw new Error("Jenis dokumen tidak valid.");
-    }
-}
-
-
-
-
-const workflowProgress =
-    await getIntegrationWorkflowProgress(id);
-
-const activeStage = workflowProgress.activeStage;
-
-const activeDocumentMap = new Map(
-    (activeStage?.documents || []).map(document => [
-        String(document.id),
-        document
-    ])
-);
-
-if (newFiles.length > 0 && !activeStage) {
-    throw new Error(
-        "Seluruh tahapan workflow sudah selesai. Tidak dapat menambahkan dokumen baru."
-    );
-}
-
-for (const workflowDocumentId of newWorkflowDocumentIds) {
-    if (!activeDocumentMap.has(workflowDocumentId)) {
-        throw new Error(
-            "Jenis dokumen tidak valid atau bukan bagian dari tahapan aktif."
-        );
-    }
-}
-
-
-
-
-
-for (let i = 0; i < newFiles.length; i++) {
-    const metadata = await writeUploadedFile(
-        newFiles[i],
-        folderPath
-    );
-
-    filesWritten.push(metadata.stored_filename);
-
-    const selectedDocument = activeDocumentMap.get(
-        newWorkflowDocumentIds[i]
-    );
-
-    await insertDocument(
-        client,
-        id,
-        metadata,
-        selectedDocument.name,
-        selectedDocument.id
-    );
-}
-
-
-
-
-
-
-
-
-
-
-
-const workflowProgress =
-    await getIntegrationWorkflowProgress(id);
-
-
-
-if (!integration) {
-    return res.status(404).send("Data integrasi tidak ditemukan.");
+workflowDocumentTypes is not defined
+    at eval (eval at compile (D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\node_modules\ejs\lib\cjs\ejs.js:613:18), <anonymous>:12:8)
+    at document_list_item (D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\node_modules\ejs\lib\cjs\ejs.js:649:23)
+    at include (D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\node_modules\ejs\lib\cjs\ejs.js:640:47)
+    at eval (eval at compile (D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\node_modules\ejs\lib\cjs\ejs.js:613:18), <anonymous>:52:17)
+    at upload (D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\node_modules\ejs\lib\cjs\ejs.js:649:23)
+    at tryHandleCache (D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\node_modules\ejs\lib\cjs\ejs.js:247:42)
+    at ejs.renderFile [as engine] (D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\node_modules\ejs\lib\cjs\ejs.js:422:12)
+    at View.render (D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\node_modules\express\lib\view.js:139:8)
+    at tryRender (D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\node_modules\express\lib\application.js:627:10)
+    at app.render (D:\17. Belajar Programming\Latihan Programming\Project Bulk Upload FIle\node_modules\express\lib\application.js:574:3) {
+  path: 'D:\\17. Belajar Programming\\Latihan Programming\\Project Bulk Upload FIle\\views\\upload.ejs'
 }
