@@ -89,6 +89,259 @@
                     </div>
                 </div>
 
+                <!-- Workflow Progress -->
+<div class="card border-0 shadow-sm mb-4 workflow-progress-card">
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap mb-3">
+            <div>
+                <h5 class="workflow-heading mb-1">
+                    Workflow Progress
+                </h5>
+                <p class="workflow-description mb-0">
+                    Progress kelengkapan dokumen integrasi.
+                </p>
+            </div>
+
+            <% if (workflowProgress.isCompleted) { %>
+                <span class="workflow-status completed">
+                    Selesai
+                </span>
+            <% } else { %>
+                <span class="workflow-status in-progress">
+                    Sedang Berjalan
+                </span>
+            <% } %>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="workflow-count">
+                <%= workflowProgress.completedRequired %>
+                dari
+                <%= workflowProgress.totalRequired %>
+                dokumen wajib
+            </span>
+
+            <strong class="workflow-percentage">
+                <%= workflowProgress.overallPercent %>%
+            </strong>
+        </div>
+
+        <div class="progress workflow-progress-bar">
+            <div
+                class="progress-bar"
+                role="progressbar"
+                style="width: <%= workflowProgress.overallPercent %>%"
+                aria-valuenow="<%= workflowProgress.overallPercent %>"
+                aria-valuemin="0"
+                aria-valuemax="100"
+            ></div>
+        </div>
+
+        <% if (workflowProgress.activeStage) { %>
+            <div class="workflow-active-info mt-3">
+                <span class="workflow-active-label">
+                    Tahapan saat ini
+                </span>
+
+                <strong>
+                    <%= workflowProgress.activeStage.name %>
+                </strong>
+            </div>
+        <% } else { %>
+            <div class="workflow-active-info completed-info mt-3">
+                Seluruh tahapan workflow telah selesai.
+            </div>
+        <% } %>
+
+    </div>
+</div>
+
+<!-- Workflow Stages -->
+<div class="card border-0 shadow-sm mb-4 workflow-stages-card">
+    <div class="card-header bg-white border-0 px-4 pt-4">
+        <h5 class="workflow-heading mb-1">
+            Integration Workflow
+        </h5>
+
+        <p class="workflow-description mb-0">
+            Status dan kelengkapan dokumen setiap tahapan.
+        </p>
+    </div>
+
+    <div class="card-body p-4">
+
+        <% workflowProgress.stages.forEach((stage, index) => { %>
+
+            <div class="workflow-stage">
+
+                <div class="workflow-stage-header">
+
+                    <div class="workflow-stage-number
+                        <% if (stage.status === 'COMPLETED') { %>
+                            completed
+                        <% } else if (stage.status === 'IN_PROGRESS') { %>
+                            active
+                        <% } else { %>
+                            pending
+                        <% } %>
+                    ">
+                        <% if (stage.status === 'COMPLETED') { %>
+                            <i class="fas fa-check"></i>
+                        <% } else { %>
+                            <%= index + 1 %>
+                        <% } %>
+                    </div>
+
+                    <div class="workflow-stage-info">
+                        <div class="workflow-stage-title">
+                            <%= stage.name %>
+                        </div>
+
+                        <div class="workflow-stage-description">
+                            <%= stage.completedRequired %>
+                            dari
+                            <%= stage.totalRequired %>
+                            dokumen wajib terpenuhi
+                        </div>
+                    </div>
+
+                    <div class="workflow-stage-status">
+                        <% if (stage.status === 'COMPLETED') { %>
+                            <span class="workflow-status completed">
+                                Selesai
+                            </span>
+                        <% } else if (stage.status === 'IN_PROGRESS') { %>
+                            <span class="workflow-status in-progress">
+                                Sedang Berjalan
+                            </span>
+                        <% } else { %>
+                            <span class="workflow-status pending">
+                                Belum Dimulai
+                            </span>
+                        <% } %>
+                    </div>
+
+                </div>
+
+                <details class="workflow-stage-details"
+                    <% if (stage.status === 'IN_PROGRESS') { %>
+                        open
+                    <% } %>
+                >
+                    <summary>
+                        Lihat checklist dokumen
+                    </summary>
+
+                    <div class="workflow-document-list">
+
+                        <% if (stage.documents.length === 0) { %>
+
+                            <div class="workflow-empty">
+                                Belum ada jenis dokumen pada tahapan ini.
+                            </div>
+
+                        <% } else { %>
+
+                            <% stage.documents.forEach((document) => { %>
+
+                                <div class="workflow-document-item">
+
+                                    <div class="workflow-document-main">
+
+                                        <div class="workflow-document-icon
+                                            <% if (document.isComplete) { %>
+                                                uploaded
+                                            <% } else { %>
+                                                missing
+                                            <% } %>
+                                        ">
+                                            <% if (document.isComplete) { %>
+                                                <i class="fas fa-check"></i>
+                                            <% } else { %>
+                                                <i class="fas fa-file-alt"></i>
+                                            <% } %>
+                                        </div>
+
+                                        <div class="workflow-document-info">
+                                            <div class="workflow-document-name">
+                                                <%= document.name %>
+                                            </div>
+
+                                            <div class="workflow-document-meta">
+                                                <% if (document.isRequired) { %>
+                                                    <span class="document-required">
+                                                        Wajib
+                                                    </span>
+                                                <% } else { %>
+                                                    <span class="document-optional">
+                                                        Opsional
+                                                    </span>
+                                                <% } %>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="workflow-document-result">
+
+                                        <% if (document.isComplete) { %>
+                                            <span class="document-complete-label">
+                                                <%= document.uploadedFileCount %>
+                                                file tersedia
+                                            </span>
+                                        <% } else { %>
+                                            <span class="document-missing-label">
+                                                Belum diunggah
+                                            </span>
+                                        <% } %>
+
+                                    </div>
+
+                                    <% if (document.files.length > 0) { %>
+
+                                        <div class="workflow-file-list">
+
+                                            <% document.files.forEach((file) => { %>
+
+                                                <div class="workflow-file-item">
+                                                    <i class="fas fa-paperclip"></i>
+
+                                                    <span>
+                                                        <%= file.original_filename %>
+                                                    </span>
+
+                                                    <a
+                                                        href="/view_file?documentId=<%= file.id %>"
+                                                        target="_blank"
+                                                        class="workflow-file-view"
+                                                    >
+                                                        Lihat
+                                                    </a>
+                                                </div>
+
+                                            <% }) %>
+
+                                        </div>
+
+                                    <% } %>
+
+                                </div>
+
+                            <% }) %>
+
+                        <% } %>
+
+                    </div>
+                </details>
+
+            </div>
+
+        <% }) %>
+
+    </div>
+</div>
+
                 <div class="card border-0 shadow-sm">
                     <div class="card border-0 shadow-sm">
                         <div class="card-header bg-white font-weight-bold pt-4 px-4 border-0 pb-0">
