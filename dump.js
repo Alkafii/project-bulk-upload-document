@@ -1,2 +1,2 @@
 - pada halaman upload, user memilih status apa yang akan diupload pada dropdown
-- missal nantinya user memilih dropdown status "initials integration", setiap file yang diupload kan saat ini berisi textbox dimana user bisa rename flaging nama yang ditampilkan. namh missal field texbox tersebut kita ubah jadi dropdown berisi nama nama dokumen yang diperlukan untuk setiap step-nya gimana? atau ada ide lain
+- missal nantinya user memilih dropdown status "initials integration", setiap file yang diupload kan saat ini berisi textbox dimana user bisa rename flaging nama yang ditampilkan. nah missal field texbox tersebut kita ubah jadi dropdown berisi nama nama dokumen yang diperlukan untuk setiap step-nya gimana? atau ada ide lain
