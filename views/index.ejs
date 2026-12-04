@@ -45,7 +45,7 @@
                         <div class="integration-toolbar-header">
                             <div>
                                 <h6 class="font-weight-bold mb-1">
-                                    Integration List
+                                    Integration Filter
                                 </h6>
                                 <small class="text-muted">
                                     Search and filter your integration data.
@@ -130,7 +130,6 @@
                                         </div>
                                     </div>
 
-                                    <!-- Select tersembunyi sebagai nilai filter yang digunakan JavaScript -->
                                     <select id="userFilter" class="d-none" aria-hidden="true" tabindex="-1">
                                         <option value="">All Users</option>
                                         <%- rowsUserData %>
@@ -172,7 +171,14 @@
                             >
                                 <thead>
                                     <tr>
-                                        <th class="column-number">
+                                        <th
+                                            class="column-number sortable-header"
+                                            data-sort="number"
+                                            tabindex="0"
+                                            role="button"
+                                            aria-label="Sort by number"
+                                            aria-sort="none"
+                                        >
                                             <div class="table-select-all">
                                                 <input
                                                     type="checkbox"
@@ -180,7 +186,7 @@
                                                     class="check"
                                                     aria-label="Select all rows"
                                                 >
-                                                <span>No.</span>
+                                                <span>No. <span class="sort-icon">↕</span></span>
                                             </div>
                                         </th>
 
@@ -287,104 +293,104 @@
             const userFilter = document.getElementById("userFilter");
 
             const userFilterDropdown = document.getElementById("userFilterDropdown");
-const userFilterToggle = document.getElementById("userFilterToggle");
-const userFilterMenu = document.getElementById("userFilterMenu");
-const userFilterSearch = document.getElementById("userFilterSearch");
-const userFilterOptions = document.getElementById("userFilterOptions");
-const userFilterLabel = document.getElementById("userFilterLabel");
+            const userFilterToggle = document.getElementById("userFilterToggle");
+            const userFilterMenu = document.getElementById("userFilterMenu");
+            const userFilterSearch = document.getElementById("userFilterSearch");
+            const userFilterOptions = document.getElementById("userFilterOptions");
+            const userFilterLabel = document.getElementById("userFilterLabel");
 
-    function renderUserFilterOptions(keyword = "") {
-        if (!userFilter || !userFilterOptions) return;
+            function renderUserFilterOptions(keyword = "") {
+                if (!userFilter || !userFilterOptions) return;
 
-        const normalizedKeyword = keyword.trim().toLocaleLowerCase("id-ID");
+                const normalizedKeyword = keyword.trim().toLocaleLowerCase("id-ID");
 
-        const options = Array.from(userFilter.options).filter(option => {
-            return option.textContent
-                .trim()
-                .toLocaleLowerCase("id-ID")
-                .includes(normalizedKeyword);
-        });
+                const options = Array.from(userFilter.options).filter(option => {
+                    return option.textContent
+                        .trim()
+                        .toLocaleLowerCase("id-ID")
+                        .includes(normalizedKeyword);
+                });
 
-        userFilterOptions.innerHTML = "";
+                userFilterOptions.innerHTML = "";
 
-        if (options.length === 0) {
-            const emptyMessage = document.createElement("div");
-            emptyMessage.className = "user-filter-empty";
-            emptyMessage.textContent = "No users found";
-            userFilterOptions.appendChild(emptyMessage);
-            return;
-        }
+                if (options.length === 0) {
+                    const emptyMessage = document.createElement("div");
+                    emptyMessage.className = "user-filter-empty";
+                    emptyMessage.textContent = "No users found";
+                    userFilterOptions.appendChild(emptyMessage);
+                    return;
+                }
 
-        options.forEach(option => {
-            const item = document.createElement("button");
+                options.forEach(option => {
+                    const item = document.createElement("button");
 
-            item.type = "button";
-            item.className = "user-filter-option";
-            item.textContent = option.textContent.trim();
+                    item.type = "button";
+                    item.className = "user-filter-option";
+                    item.textContent = option.textContent.trim();
 
-            if (option.value === userFilter.value) {
-                item.classList.add("active");
+                    if (option.value === userFilter.value) {
+                        item.classList.add("active");
+                    }
+
+                    item.addEventListener("click", () => {
+                        userFilter.value = option.value;
+                        userFilterLabel.textContent = option.textContent.trim();
+
+                        userFilterMenu.hidden = true;
+                        userFilterToggle.setAttribute("aria-expanded", "false");
+                        userFilterSearch.value = "";
+
+                        currentPage = 1;
+                        filterIntegrations();
+                        updateAndRender();
+
+                        renderUserFilterOptions();
+                    });
+
+                    userFilterOptions.appendChild(item);
+                });
             }
 
-            item.addEventListener("click", () => {
-                userFilter.value = option.value;
-                userFilterLabel.textContent = option.textContent.trim();
-
+            function closeUserFilter() {
                 userFilterMenu.hidden = true;
                 userFilterToggle.setAttribute("aria-expanded", "false");
-                userFilterSearch.value = "";
+            }
 
-                currentPage = 1;
-                filterIntegrations();
-                updateAndRender();
-
+            if (userFilterDropdown && userFilter) {
                 renderUserFilterOptions();
-            });
 
-            userFilterOptions.appendChild(item);
-        });
-    }
+                userFilterToggle.addEventListener("click", () => {
+                    const isOpening = userFilterMenu.hidden;
 
-    function closeUserFilter() {
-        userFilterMenu.hidden = true;
-        userFilterToggle.setAttribute("aria-expanded", "false");
-    }
+                    userFilterMenu.hidden = !isOpening;
+                    userFilterToggle.setAttribute(
+                        "aria-expanded",
+                        String(isOpening)
+                    );
 
-    if (userFilterDropdown && userFilter) {
-        renderUserFilterOptions();
+                    if (isOpening) {
+                        renderUserFilterOptions(userFilterSearch.value);
+                        userFilterSearch.focus();
+                    }
+                });
 
-        userFilterToggle.addEventListener("click", () => {
-            const isOpening = userFilterMenu.hidden;
+                userFilterSearch.addEventListener("input", () => {
+                    renderUserFilterOptions(userFilterSearch.value);
+                });
 
-            userFilterMenu.hidden = !isOpening;
-            userFilterToggle.setAttribute(
-                "aria-expanded",
-                String(isOpening)
-            );
+                userFilterSearch.addEventListener("keydown", event => {
+                    if (event.key === "Escape") {
+                        closeUserFilter();
+                        userFilterToggle.focus();
+                    }
+                });
 
-            if (isOpening) {
-                renderUserFilterOptions(userFilterSearch.value);
-                userFilterSearch.focus();
+                document.addEventListener("click", event => {
+                    if (!userFilterDropdown.contains(event.target)) {
+                        closeUserFilter();
+                    }
+                });
             }
-        });
-
-        userFilterSearch.addEventListener("input", () => {
-            renderUserFilterOptions(userFilterSearch.value);
-        });
-
-        userFilterSearch.addEventListener("keydown", event => {
-            if (event.key === "Escape") {
-                closeUserFilter();
-                userFilterToggle.focus();
-            }
-        });
-
-        document.addEventListener("click", event => {
-            if (!userFilterDropdown.contains(event.target)) {
-                closeUserFilter();
-            }
-        });
-    }
 
             const tableBody = document.querySelector(".table tbody");
             const tableInfo = document.getElementById("tableInfo");
@@ -403,6 +409,11 @@ const userFilterLabel = document.getElementById("userFilterLabel");
             }
 
             const rows = Array.from(tableBody.querySelectorAll("tr[data-search]"));
+
+            rows.forEach((row, index) => {
+                row.dataset.originalOrder = String(index);
+            });
+
             const initialEmptyRow = tableBody.querySelector("tr:not([data-search])");
             
             const ITEMS_PER_PAGE = 10;
@@ -431,6 +442,8 @@ const userFilterLabel = document.getElementById("userFilterLabel");
                 const hasAdminColumn = !!document.querySelector('[data-sort="user"]');
                 
                 switch (type) {
+                    case 'number':
+                        return Number(row.dataset.originalOrder);
                     case 'partner': 
                         return row.cells[1].textContent.trim();
                     case 'api': 
@@ -615,7 +628,6 @@ const userFilterLabel = document.getElementById("userFilterLabel");
 
                 clearButton.hidden = searchQuery.length === 0;
 
-                // Update informasi filter
                 const hasSearch = searchQuery.length > 0;
                 const hasApiFilter = selectedApi.length > 0;
                 const hasUserFilter = selectedUser.length > 0;
@@ -704,7 +716,15 @@ const userFilterLabel = document.getElementById("userFilterLabel");
             });
 
             headers.forEach(header => {
-                function handleSort() {
+                function handleSort(event) {
+                    if (
+                        event &&
+                        event.target &&
+                        event.target.closest('input[type="checkbox"]')
+                    ) {
+                        return;
+                    }
+
                     const columnType = header.dataset.sort;
                     sortRows(columnType);
                 }
