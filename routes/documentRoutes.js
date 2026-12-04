@@ -9,6 +9,10 @@ import upload from "../middleware/upload.js";
 import { getWIBTimestamp } from "../utils/dateTime.js";
 
 import {
+    getIntegrationWorkflowProgress
+} from "../services/workflowService.js";
+
+import {
     STORAGE_ROOT,
     checkAuth,
     text,
@@ -513,6 +517,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
 
     return res.render("read_data.ejs", {
         integration,
+        workflowProgress,
         totalDocuments,
         totalSize,
         documentsHTML,
@@ -1243,6 +1248,8 @@ router.post("/delete_file", checkAuth, async (req, res) => {
     if (!integration) {
       return res.status(404).send("Data integrasi tidak ditemukan.");
     }
+
+    const workflowProgress = await getIntegrationWorkflowProgress(id);
 
     const client = await db.connect();
 
