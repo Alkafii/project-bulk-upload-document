@@ -30,10 +30,6 @@ if (sessionSecret && sessionSecret.length < 32) {
     );
 }
 
-// ========================================================
-// Session Store
-// ========================================================
-
 let sessionStore;
 
 if (databaseClient === "sqlite") {
@@ -65,10 +61,6 @@ if (databaseClient === "sqlite") {
         `DB_CLIENT tidak dikenal: ${databaseClient}`
     );
 }
-
-// ========================================================
-// Express Session
-// ========================================================
 
 const sessionMiddleware = session({
     store: sessionStore,
