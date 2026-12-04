@@ -9,4 +9,4 @@ HASIL TESTING STATUS
 
 - saya mau semua message muncul sebagai alert, diambil dari partials saja. karena saat saya test, konformasi masih berupa alert bawaan javascript biasa.
 
-- apa pertimbangan pada halaman workflow_stages dan workflow_document tidak diberi fitur delete, kenapa hanya ..., jika pertimbangannya adalah untuk mencegah user menghapus dokumen ditengah tengah proses intgrasi, kan bisa diberikan alert message bahwa stages/document tidak bisa dihapus karena masih digunakan dalam proses integrasi. atau kamu ada solusi lebih baik? namun saya tetap ingim bisa dihapus
+- apa pertimbangan pada halaman workflow_stages dan workflow_document tidak diberi fitur delete, kenapa hanya active dan deactive? jika pertimbangannya adalah untuk mencegah user menghapus dokumen ditengah tengah proses intgrasi, kan bisa diberikan alert message bahwa stages/document tidak bisa dihapus karena masih digunakan dalam proses integrasi. atau kamu ada solusi lebih baik? namun saya tetap ingim bisa dihapus
