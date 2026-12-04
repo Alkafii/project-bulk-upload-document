@@ -33,6 +33,46 @@ import {
 
 const router = express.Router();
 
+function getSafeStoragePath(...segments) {
+    const absolutePath = path.resolve(STORAGE_ROOT, ...segments);
+    const relativePath = path.relative(STORAGE_ROOT, absolutePath);
+
+    if (
+        !relativePath ||
+        relativePath.startsWith("..") ||
+        path.isAbsolute(relativePath)
+    ) {
+        throw new Error("Lokasi file di luar direktori storage.");
+    }
+
+    return absolutePath;
+}
+
+async function removeStoragePath(targetPath, recursive = false) {
+    await fs.rm(targetPath, {
+        recursive,
+        force: true,
+        maxRetries: 10,
+        retryDelay: 300
+    });
+}
+
+async function restoreQuarantinedPaths(items = []) {
+    for (const item of [...items].reverse()) {
+        try {
+            await fs.rename(item.quarantinePath, item.originalPath);
+        } catch (error) {
+            if (error.code !== "ENOENT") {
+                console.error(
+                    "GAGAL MEMULIHKAN FILE DARI KARANTINA:",
+                    item,
+                    error
+                );
+            }
+        }
+    }
+}
+
 router.get("/upload", checkAuth, async (req, res) => {
     try {
         const config = await getUploadConfig();
@@ -47,7 +87,6 @@ router.get("/upload", checkAuth, async (req, res) => {
             rowsData += `<option value="${escapeHTML(item.api_name)}">${escapeHTML(item.api_name)}</option>`;
         }
 
-        // Ambil stage pertama yang aktif
         const stageResult = await db.query(
             `
             SELECT id, name, stage_order
@@ -64,7 +103,6 @@ router.get("/upload", checkAuth, async (req, res) => {
 
         const firstStage = stageResult.rows[0];
 
-        // Ambil document type aktif dari stage pertama
         const documentResult = await db.query(
             `
             SELECT id, document_name, is_required
@@ -175,7 +213,6 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
       
       const integrationId = integrationResult.rows[0].id;
 
-      // 1. Salin stage aktif ke snapshot integrasi
       const stageSnapshotResult = await client.query(
           `
           INSERT INTO integration_workflow_stages (
@@ -203,7 +240,6 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
           );
       }
 
-      // 2. Salin document type aktif ke snapshot masing-masing stage
       await client.query(
           `
           INSERT INTO integration_workflow_documents (
@@ -226,7 +262,6 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
           [integrationId]
       );
 
-      // 3. Ambil document type dari snapshot stage pertama
       const firstStageDocumentsResult = await client.query(
           `
           SELECT
@@ -258,7 +293,6 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
           );
       }
 
-      // 4. Pastikan semua pilihan user berasal dari stage pertama
       for (const documentTypeId of documentTypeIds) {
           if (!workflowDocumentMap.has(documentTypeId)) {
               throw new Error(
@@ -948,19 +982,11 @@ router.post("/update_data",checkAuth,upload.fields([
         let deletedCount = 0;
 
         try {
-            // =====================================================
-            // 1. VALIDASI ID INTEGRASI
-            // =====================================================
-
-            if (!Number.isSafeInteger(id) || id <= 0) {
+                        if (!Number.isSafeInteger(id) || id <= 0) {
                 return res.status(400).send(
                     "ID integrasi tidak valid."
                 );
             }
-
-            // =====================================================
-            // 2. VALIDASI AKSES INTEGRASI
-            // =====================================================
 
             const integration = await getIntegration(id, req);
 
@@ -969,10 +995,6 @@ router.post("/update_data",checkAuth,upload.fields([
                     "Data integrasi tidak ditemukan."
                 );
             }
-
-            // =====================================================
-            // 3. AMBIL FILE YANG DIKIRIM
-            // =====================================================
 
             const newFiles = req.files?.newDocuments || [];
             const replacementFiles = req.files?.replacementFiles || [];
@@ -983,10 +1005,6 @@ router.post("/update_data",checkAuth,upload.fields([
             ];
 
             const config = req.uploadConfig;
-
-            // =====================================================
-            // 4. VALIDASI FILE
-            // =====================================================
 
             for (const file of totalFiles) {
                 const extension = path.extname(
@@ -1035,10 +1053,6 @@ router.post("/update_data",checkAuth,upload.fields([
 
             await validateFileSignatures(totalFiles);
 
-            // =====================================================
-            // 5. VALIDASI DATA INTEGRASI
-            // =====================================================
-
             const institution = text(
                 req.body.institutionName,
                 256
@@ -1054,11 +1068,6 @@ router.post("/update_data",checkAuth,upload.fields([
                     "Nama mitra dan API Name wajib diisi."
                 );
             }
-
-            // =====================================================
-            // 6. AMBIL DATA WORKFLOW STAGE AKTIF
-            //    Hanya diperlukan jika ada file baru.
-            // =====================================================
 
             let workflowProgress = null;
             let activeStage = null;
@@ -1084,10 +1093,6 @@ router.post("/update_data",checkAuth,upload.fields([
                 );
             }
 
-            // =====================================================
-            // 7. AMBIL ID DOKUMEN YANG DIHAPUS
-            // =====================================================
-
             const deleteIds = ensureArray(
                 req.body.deleteDocumentIds
             ).map(Number);
@@ -1096,17 +1101,9 @@ router.post("/update_data",checkAuth,upload.fields([
                 req.body.replacementDocumentIds
             ).map(Number);
 
-            // =====================================================
-            // 8. AMBIL WORKFLOW DOCUMENT ID FILE BARU
-            // =====================================================
-
             const newWorkflowDocumentIds = ensureArray(
                 req.body.newWorkflowDocumentIds
             ).map(value => String(value).trim());
-
-            // =====================================================
-            // 9. VALIDASI ID PENGHAPUSAN
-            // =====================================================
 
             for (const docId of deleteIds) {
                 if (!Number.isSafeInteger(docId) || docId <= 0) {
@@ -1116,10 +1113,6 @@ router.post("/update_data",checkAuth,upload.fields([
                 }
             }
 
-            // =====================================================
-            // 10. VALIDASI ID PENGGANTIAN
-            // =====================================================
-
             for (const docId of replacementIds) {
                 if (!Number.isSafeInteger(docId) || docId <= 0) {
                     throw new Error(
@@ -1127,10 +1120,6 @@ router.post("/update_data",checkAuth,upload.fields([
                     );
                 }
             }
-
-            // =====================================================
-            // 11. CEK DUPLIKASI ID
-            // =====================================================
 
             if (new Set(deleteIds).size !== deleteIds.length) {
                 throw new Error(
@@ -1147,10 +1136,6 @@ router.post("/update_data",checkAuth,upload.fields([
                 );
             }
 
-            // =====================================================
-            // 12. CEK KONFLIK HAPUS DAN GANTI
-            // =====================================================
-
             for (const docId of replacementIds) {
                 if (deleteIds.includes(docId)) {
                     throw new Error(
@@ -1159,19 +1144,11 @@ router.post("/update_data",checkAuth,upload.fields([
                 }
             }
 
-            // =====================================================
-            // 13. VALIDASI JUMLAH FILE PENGGANTI
-            // =====================================================
-
             if (replacementIds.length !== replacementFiles.length) {
                 throw new Error(
                     "Jumlah ID dokumen pengganti tidak sesuai dengan jumlah file."
                 );
             }
-
-            // =====================================================
-            // 14. VALIDASI JUMLAH JENIS DOKUMEN BARU
-            // =====================================================
 
             if (
                 newWorkflowDocumentIds.length !==
@@ -1181,10 +1158,6 @@ router.post("/update_data",checkAuth,upload.fields([
                     "Jumlah jenis dokumen tidak sesuai dengan jumlah file baru."
                 );
             }
-
-            // =====================================================
-            // 15. VALIDASI JENIS DOKUMEN TERHADAP ACTIVE STAGE
-            // =====================================================
 
             const selectedDocuments = [];
 
@@ -1207,10 +1180,6 @@ router.post("/update_data",checkAuth,upload.fields([
                 selectedDocuments.push(selectedDocument);
             }
 
-            // =====================================================
-            // 16. CEK PERUBAHAN DATA
-            // =====================================================
-
             const hasMetadataChanges =
                 institution !== integration.name ||
                 apiName !== integration.api_name;
@@ -1225,10 +1194,6 @@ router.post("/update_data",checkAuth,upload.fields([
                     "Tidak ada perubahan yang perlu disimpan."
                 );
             }
-
-            // =====================================================
-            // 17. SIAPKAN FOLDER STORAGE
-            // =====================================================
 
             folderPath = path.resolve(
                 STORAGE_ROOT,
@@ -1254,19 +1219,11 @@ router.post("/update_data",checkAuth,upload.fields([
                 recursive: true
             });
 
-            // =====================================================
-            // 18. MULAI TRANSAKSI DATABASE
-            // =====================================================
-
             client = await db.connect();
 
             await client.query("BEGIN");
 
             transactionStarted = true;
-
-            // =====================================================
-            // 19. UPDATE INFORMASI INTEGRASI
-            // =====================================================
 
             await client.query(
                 `
@@ -1284,10 +1241,6 @@ router.post("/update_data",checkAuth,upload.fields([
                     id
                 ]
             );
-
-            // =====================================================
-            // 20. HAPUS DOKUMEN YANG DIPILIH
-            // =====================================================
 
             if (deleteIds.length > 0) {
                 const deleted = await client.query(
@@ -1317,10 +1270,6 @@ router.post("/update_data",checkAuth,upload.fields([
                     )
                 );
             }
-
-            // =====================================================
-            // 21. GANTI FILE DOKUMEN
-            // =====================================================
 
             for (let i = 0; i < replacementFiles.length; i++) {
                 const docId = replacementIds[i];
@@ -1380,10 +1329,6 @@ router.post("/update_data",checkAuth,upload.fields([
                 );
             }
 
-            // =====================================================
-            // 22. SIMPAN FILE BARU
-            // =====================================================
-
             for (let i = 0; i < newFiles.length; i++) {
                 const metadata = await writeUploadedFile(
                     newFiles[i],
@@ -1404,18 +1349,9 @@ router.post("/update_data",checkAuth,upload.fields([
                 );
             }
 
-            // =====================================================
-            // 23. COMMIT TRANSAKSI
-            // =====================================================
-
             await client.query("COMMIT");
 
             transactionStarted = false;
-
-            // =====================================================
-            // 24. HAPUS FILE FISIK LAMA
-            //    Dilakukan setelah database berhasil COMMIT.
-            // =====================================================
 
             for (const filename of filesToDelete) {
                 if (
@@ -1442,10 +1378,6 @@ router.post("/update_data",checkAuth,upload.fields([
                 });
             }
 
-            // =====================================================
-            // 25. NOTIFIKASI BERHASIL
-            // =====================================================
-
             let successMessage =
                 "Perubahan dokumen berhasil disimpan.";
 
@@ -1467,10 +1399,6 @@ router.post("/update_data",checkAuth,upload.fields([
             }
 
             req.flash("success", successMessage);
-
-            // =====================================================
-            // 26. SIMPAN SESSION DAN REDIRECT
-            // =====================================================
 
             return req.session.save(function (err) {
                 if (err) {
@@ -1498,10 +1426,6 @@ router.post("/update_data",checkAuth,upload.fields([
                 err
             );
 
-            // =====================================================
-            // 27. ROLLBACK DATABASE
-            // =====================================================
-
             let rollbackSucceeded = false;
 
             if (client && transactionStarted) {
@@ -1518,10 +1442,6 @@ router.post("/update_data",checkAuth,upload.fields([
                     );
                 }
             }
-
-            // =====================================================
-            // 28. BERSIHKAN FILE BARU JIKA TRANSAKSI GAGAL
-            // =====================================================
 
             if (rollbackSucceeded && folderPath) {
                 for (const filename of filesWritten) {
@@ -1540,10 +1460,6 @@ router.post("/update_data",checkAuth,upload.fields([
                     }
                 }
             }
-
-            // =====================================================
-            // 29. KIRIM PESAN ERROR
-            // =====================================================
 
             const errorMessage =
                 err.message ||
@@ -1567,18 +1483,10 @@ router.post("/update_data",checkAuth,upload.fields([
             );
 
         } finally {
-            // =====================================================
-            // 30. BERSIHKAN FILE TEMPORARY
-            // =====================================================
-
             await cleanupTemporaryFiles([
                 ...(req.files?.newDocuments || []),
                 ...(req.files?.replacementFiles || [])
             ]);
-
-            // =====================================================
-            // 31. RELEASE DATABASE CLIENT
-            // =====================================================
 
             client?.release();
         }
@@ -1587,234 +1495,402 @@ router.post("/update_data",checkAuth,upload.fields([
 
 
 router.post("/delete_file", checkAuth, async (req, res) => {
-  try {
-    const id = Number(req.query.id);
-    const docId = Number(req.query.documentId);
+    let client;
+    let transactionStarted = false;
+    let transactionCommitted = false;
 
-    if (
-      !Number.isInteger(id) ||
-      id <= 0 ||
-      !Number.isInteger(docId) ||
-      docId <= 0
-    ) {
-      return res.status(400).send("Parameter tidak valid.");
-    }
-
-    const integration = await getIntegration(id, req);
-
-    if (!integration) {
-      return res.status(404).send("Data integrasi tidak ditemukan.");
-    }
-
-    const workflowProgress = await getIntegrationWorkflowProgress(id);
-
-    const client = await db.connect();
+    let quarantinedFile = null;
 
     try {
-      await client.query("BEGIN");
+        const id = Number(req.query.id);
+        const docId = Number(req.query.documentId);
 
-      const result = await client.query(
-        `DELETE FROM uploaded_documents
-         WHERE id = $1
-           AND upload_document_id = $2
-         RETURNING stored_filename`,
-        [docId, id]
-      );
-
-      if (!result.rows[0]) {
-        await client.query("ROLLBACK");
-        return res.status(404).send("Dokumen tidak ditemukan.");
-      }
-
-      await client.query(
-          `UPDATE upload_document
-          SET updated_at = $1
-          WHERE id = $2`,
-          [
-              getWIBTimestamp(),
-              id
-          ]
-      );
-
-      await client.query("COMMIT");
-
-      await fs.unlink(
-        path.join(
-          STORAGE_ROOT,
-          integration.folder_name,
-          result.rows[0].stored_filename
-        )
-      ).catch(err => {
-        if (err.code !== "ENOENT") {
-          console.error("Gagal menghapus file fisik:", err);
+        if (
+            !Number.isSafeInteger(id) ||
+            id <= 0 ||
+            !Number.isSafeInteger(docId) ||
+            docId <= 0
+        ) {
+            return res.status(400).send("Parameter tidak valid.");
         }
-      });
 
-      req.flash("success", "Dokumen berhasil dihapus.");
-      return res.redirect(`/read_data?id=${id}`);
+        client = await db.connect();
 
-    } catch (err) {
-      await client.query("ROLLBACK").catch(() => {});
-      throw err;
+        await client.query("BEGIN");
+        transactionStarted = true;
+
+        const integrationResult = await client.query(
+            `
+            SELECT id, folder_name
+            FROM upload_document
+            WHERE id = $1
+              AND ($2 = 'admin' OR user_id = $3)
+            FOR UPDATE
+            `,
+            [
+                id,
+                req.session.role,
+                req.session.userId
+            ]
+        );
+
+        const integration = integrationResult.rows[0];
+
+        if (!integration) {
+            throw new Error(
+                "Data integrasi tidak ditemukan atau akses ditolak."
+            );
+        }
+
+        const documentResult = await client.query(
+            `
+            SELECT id, stored_filename
+            FROM uploaded_documents
+            WHERE id = $1
+              AND upload_document_id = $2
+            FOR UPDATE
+            `,
+            [docId, id]
+        );
+
+        const document = documentResult.rows[0];
+
+        if (!document) {
+            throw new Error("Dokumen tidak ditemukan.");
+        }
+
+        const folderName = integration.folder_name;
+        const storedFilename = document.stored_filename;
+
+        if (
+            typeof folderName !== "string" ||
+            !folderName ||
+            path.basename(folderName) !== folderName
+        ) {
+            throw new Error("Nama folder penyimpanan tidak valid.");
+        }
+
+        if (
+            typeof storedFilename !== "string" ||
+            !storedFilename ||
+            path.basename(storedFilename) !== storedFilename
+        ) {
+            throw new Error("Nama file penyimpanan tidak valid.");
+        }
+
+        const folderPath = getSafeStoragePath(folderName);
+        const originalPath = getSafeStoragePath(
+            folderName,
+            storedFilename
+        );
+
+        const quarantineFilename = `.deleting-${randomUUID()}`;
+
+        const quarantinePath = getSafeStoragePath(
+            folderName,
+            quarantineFilename
+        );
+
+        try {
+            await fs.rename(originalPath, quarantinePath);
+
+            quarantinedFile = {
+                originalPath,
+                quarantinePath
+            };
+
+        } catch (error) {
+            if (error.code !== "ENOENT") {
+                throw error;
+            }
+
+            console.warn(
+                `File fisik tidak ditemukan saat penghapusan: ${originalPath}`
+            );
+        }
+
+        await client.query(
+            `
+            DELETE FROM uploaded_documents
+            WHERE id = $1
+              AND upload_document_id = $2
+            `,
+            [docId, id]
+        );
+
+        await client.query(
+            `
+            UPDATE upload_document
+            SET updated_at = $1
+            WHERE id = $2
+            `,
+            [
+                getWIBTimestamp(),
+                id
+            ]
+        );
+
+        await client.query("COMMIT");
+
+        transactionStarted = false;
+        transactionCommitted = true;
+
+        if (quarantinedFile) {
+            await removeStoragePath(
+                quarantinedFile.quarantinePath
+            );
+
+            quarantinedFile = null;
+        }
+
+        req.flash(
+            "success",
+            "Dokumen dan file fisik berhasil dihapus."
+        );
+
+        return res.redirect(`/read_data?id=${id}`);
+
+    } catch (error) {
+        console.error("POST /delete_file error:", error);
+
+        if (client && transactionStarted) {
+            try {
+                await client.query("ROLLBACK");
+                transactionStarted = false;
+            } catch (rollbackError) {
+                console.error(
+                    "Gagal rollback delete_file:",
+                    rollbackError
+                );
+            }
+        }
+
+        if (!transactionCommitted && quarantinedFile) {
+            await restoreQuarantinedPaths([
+                quarantinedFile
+            ]);
+        }
+
+        if (transactionCommitted) {
+            req.flash(
+                "error",
+                "Data dokumen sudah dihapus dari database, tetapi file karantina gagal dibersihkan. Periksa log server dan storage."
+            );
+
+            return res.redirect(
+                `/read_data?id=${Number(req.query.id)}`
+            );
+        }
+
+        return res.status(500).send(
+            error.message || "Gagal menghapus dokumen."
+        );
+
     } finally {
-      client.release();
+        client?.release();
     }
-
-  } catch (err) {
-    console.error("POST /delete_file error:", err);
-    return res.status(500).send("Gagal menghapus dokumen.");
-  }
 });
 
 
 router.post("/delete", checkAuth, async (req, res) => {
-  let client;
-  let transactionStarted = false;
+    let client;
+    let transactionStarted = false;
+    let transactionCommitted = false;
 
-  try {
-    const idQuery = req.body.id;
+    const quarantinedFolders = [];
 
-    if (typeof idQuery !== "string" || !idQuery.trim()) {
-      return res.status(400).send("ID tidak valid.");
-    }
+    try {
+        const idQuery = req.body.id;
 
-    const idStrings = idQuery.split(",");
-    const ids = [];
+        if (
+            typeof idQuery !== "string" ||
+            !idQuery.trim()
+        ) {
+            return res.status(400).send("ID tidak valid.");
+        }
 
-    for (const str of idStrings) {
-      const parsedId = Number(str.trim());
+        const ids = idQuery.split(",").map(value => {
+            const id = Number(value.trim());
 
-      if (!Number.isInteger(parsedId) || parsedId <= 0) {
-        return res.status(400).send("ID tidak valid.");
-      }
+            if (!Number.isSafeInteger(id) || id <= 0) {
+                throw new Error("ID integrasi tidak valid.");
+            }
 
-      ids.push(parsedId);
-    }
-
-    if (new Set(ids).size !== ids.length) {
-      return res.status(400).send("Terdapat ID yang duplikat.");
-    }
-
-    client = await db.connect();
-
-    await client.query("BEGIN");
-    transactionStarted = true;
-
-    const result = await client.query(
-      `SELECT id, folder_name
-       FROM upload_document
-       WHERE id = ANY($1::int[])
-         AND ($2 = 'admin' OR user_id = $3)
-       FOR UPDATE`,
-      [
-        ids,
-        req.session.role,
-        req.session.userId
-      ]
-    );
-
-    if (result.rows.length !== ids.length) {
-      await client.query("ROLLBACK");
-      transactionStarted = false;
-
-      return res.status(403).send(
-        "Sebagian data tidak ditemukan atau Anda tidak memiliki akses untuk menghapusnya."
-      );
-    }
-
-    const foldersToDelete = result.rows
-      .map(row => row.folder_name)
-      .filter(Boolean);
-
-    const deleteResult = await client.query(
-      `DELETE FROM upload_document
-       WHERE id = ANY($1::int[])
-       RETURNING id`,
-      [ids]
-    );
-
-    if (deleteResult.rowCount !== ids.length) {
-      throw new Error("Jumlah data yang terhapus tidak sesuai.");
-    }
-
-    await client.query("COMMIT");
-    transactionStarted = false;
-
-    let cleanupFailed = false;
-
-    for (const folderName of foldersToDelete) {
-      if (
-        typeof folderName !== "string" ||
-        path.basename(folderName) !== folderName
-      ) {
-        cleanupFailed = true;
-
-        console.error(
-          "Nama folder tidak valid:",
-          folderName
-        );
-
-        continue;
-      }
-
-      const folderPath = path.join(
-        STORAGE_ROOT,
-        folderName
-      );
-
-      try {
-        await fs.rm(folderPath, {
-          recursive: true,
-          force: true
+            return id;
         });
-      } catch (cleanupError) {
-        cleanupFailed = true;
 
-        console.error(
-          `Gagal menghapus folder ${folderName}:`,
-          cleanupError
+        if (new Set(ids).size !== ids.length) {
+            return res.status(400).send(
+                "Terdapat ID integrasi yang duplikat."
+            );
+        }
+
+        client = await db.connect();
+
+        await client.query("BEGIN");
+        transactionStarted = true;
+
+        const result = await client.query(
+            `
+            SELECT id, folder_name
+            FROM upload_document
+            WHERE id = ANY($1::int[])
+              AND ($2 = 'admin' OR user_id = $3)
+            FOR UPDATE
+            `,
+            [
+                ids,
+                req.session.role,
+                req.session.userId
+            ]
         );
-      }
-    }
 
-    const successMessage = ids.length > 1
-      ? `${ids.length} data integrasi berhasil dihapus.`
-      : "Data integrasi berhasil dihapus.";
+        if (result.rows.length !== ids.length) {
+            throw new Error(
+                "Sebagian data tidak ditemukan atau Anda tidak memiliki akses untuk menghapusnya."
+            );
+        }
 
-    req.flash("success", successMessage);
+        for (const integration of result.rows) {
+            const folderName = integration.folder_name;
 
-    if (cleanupFailed) {
-      req.flash(
-        "error",
-        "Data berhasil dihapus dari database, tetapi sebagian file fisik gagal dibersihkan. Hubungi administrator."
-      );
-    }
+            if (
+                typeof folderName !== "string" ||
+                !folderName ||
+                path.basename(folderName) !== folderName
+            ) {
+                throw new Error(
+                    `Nama folder tidak valid untuk integrasi ID ${integration.id}.`
+                );
+            }
 
-    return res.redirect("/");
+            const originalPath = getSafeStoragePath(folderName);
 
-  } catch (err) {
-    console.error("POST /delete error:", err);
+            const quarantineName =
+                `.deleting-${randomUUID()}`;
 
-    if (client && transactionStarted) {
-      try {
-        await client.query("ROLLBACK");
+            const quarantinePath =
+                getSafeStoragePath(quarantineName);
+
+            try {
+                await fs.rename(
+                    originalPath,
+                    quarantinePath
+                );
+
+                quarantinedFolders.push({
+                    originalPath,
+                    quarantinePath
+                });
+
+            } catch (error) {
+                if (error.code !== "ENOENT") {
+                    throw error;
+                }
+
+                console.warn(
+                    `Folder fisik tidak ditemukan: ${originalPath}`
+                );
+            }
+        }
+
+        const deleteResult = await client.query(
+            `
+            DELETE FROM upload_document
+            WHERE id = ANY($1::int[])
+            RETURNING id
+            `,
+            [ids]
+        );
+
+        if (deleteResult.rowCount !== ids.length) {
+            throw new Error(
+                "Jumlah data integrasi yang terhapus tidak sesuai."
+            );
+        }
+
+        await client.query("COMMIT");
+
         transactionStarted = false;
+        transactionCommitted = true;
 
-      } catch (rollbackError) {
-        console.error(
-          "Gagal melakukan rollback penghapusan:",
-          rollbackError
+        const cleanupErrors = [];
+
+        for (const folder of quarantinedFolders) {
+            try {
+                await removeStoragePath(
+                    folder.quarantinePath,
+                    true
+                );
+
+            } catch (cleanupError) {
+                cleanupErrors.push({
+                    path: folder.quarantinePath,
+                    error: cleanupError
+                });
+
+                console.error(
+                    "GAGAL MENGHAPUS FOLDER KARANTINA:",
+                    folder.quarantinePath,
+                    cleanupError
+                );
+            }
+        }
+
+        const successMessage = ids.length > 1
+            ? `${ids.length} data integrasi berhasil dihapus.`
+            : "Data integrasi berhasil dihapus.";
+
+        req.flash("success", successMessage);
+
+        if (cleanupErrors.length > 0) {
+            req.flash(
+                "error",
+                `${cleanupErrors.length} folder karantina gagal dibersihkan. Data database sudah terhapus. Periksa log server dan storage.`
+            );
+        }
+
+        return res.redirect("/");
+
+    } catch (error) {
+        console.error("POST /delete error:", error);
+
+        if (client && transactionStarted) {
+            try {
+                await client.query("ROLLBACK");
+                transactionStarted = false;
+
+            } catch (rollbackError) {
+                console.error(
+                    "Gagal rollback penghapusan integrasi:",
+                    rollbackError
+                );
+            }
+        }
+        
+        if (!transactionCommitted) {
+            await restoreQuarantinedPaths(
+                quarantinedFolders
+            );
+        }
+
+        if (transactionCommitted) {
+            req.flash(
+                "error",
+                "Data database sudah terhapus, tetapi sebagian folder fisik gagal dibersihkan. Periksa log server dan folder storage."
+            );
+
+            return res.redirect("/");
+        }
+
+        return res.status(500).send(
+            error.message ||
+            "Terjadi kesalahan saat menghapus data integrasi."
         );
-      }
+
+    } finally {
+        client?.release();
     }
-
-    return res.status(500).send(
-      "Terjadi kesalahan saat menghapus data integrasi."
-    );
-
-  } finally {
-    client?.release();
-  }
 });
 
 export default router;
