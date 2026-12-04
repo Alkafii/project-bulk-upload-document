@@ -129,7 +129,9 @@
 
                         <div id="fileList" class="upload-file-list"></div>
 
-                        <%- include('./partials/document_list_item.ejs') %>
+                        <%- include('./partials/document_list_item.ejs', {
+                            workflowDocumentTypes: []
+                        }) %>
 
                     </section>
 

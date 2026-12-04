@@ -335,6 +335,7 @@
 
                 data.delete("newDocuments");
                 data.delete("newDocumentNames");
+                data.delete("newWorkflowDocumentIds");
                 data.delete("replacementDocumentIds");
 
                 if (action === "update") {
@@ -368,8 +369,8 @@
                         );
 
                         data.append(
-                            "newDocumentNames",
-                            item.name.trim()
+                            "newWorkflowDocumentIds",
+                            item.workflowDocumentId
                         );
                     }
 
