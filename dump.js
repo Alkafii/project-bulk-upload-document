@@ -1,5 +1,5 @@
 HASIL TESTING STATUS
-- pada halaman read_data, Workflow Progress kurang terlihat jelas step-stepnya, bisa diperbaiki agar step step terlihat jelas, agar status saat ini terlihat jelas.
+- pada halaman read_data, Workflow Progress kurang terlihat jelas step-stepnya, bisa diperbaiki agar step step terlihat jelas, agar status saat ini terlihat jelas. buat yang bagus, menarik dengan memperhatikan aspek user interface dan user experience ya
 
 - view document bisa digabung dalam integration workflow saja, agar bagian Bawah yakni section "Workflow Progress" dapat dihapus
 
