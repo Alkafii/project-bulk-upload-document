@@ -1,37 +1,5 @@
-import {
-    getIntegrationWorkflowProgress
-} from "../services/workflowService.js";
-
-
-
-
-const workflowProgress =
-    await getIntegrationWorkflowProgress(id);
-    
-    
-    
-
-
-
-
-return res.render("read_data.ejs", {
-    integration,
-    workflowProgress,
-    totalDocuments,
-    totalSize,
-    documentsHTML,
-    paginationHTML,
-    successMessage: req.flash("success")[0] || "",
-    errorMessage: req.flash("error")[0] || ""
-});
-
-
-
-
-
-
-
-node --check routes/documentRoutes.js
-node --check services/workflowService.js
-
-http://localhost:3000/read_data?id=147
+Database menggunakan: POSTGRESQL
+Server berjalan di http://localhost:3000
+GET /read_data error: ReferenceError: workflowProgress is not defined
+    at file:///D:/17.%20Belajar%20Programming/Latihan%20Programming/Project%20Bulk%20Upload%20FIle/routes/documentRoutes.js:520:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
