@@ -1,2 +1,16 @@
-- pada halaman upload, user memilih status apa yang akan diupload pada dropdown
-- missal nantinya user memilih dropdown status "initials integration", setiap file yang diupload kan saat ini berisi textbox dimana user bisa rename flaging nama yang ditampilkan. nah missal field texbox tersebut kita ubah jadi dropdown berisi nama nama dokumen yang diperlukan untuk setiap step-nya gimana? atau ada ide lain
+⚡ Status: Initials Integration
+	• Form pendaftaran API
+	• Memo bisnis
+	• BRD (optional)
+🧪 Status: System Integration Testing (SIT)
+	• Outline SIT
+	• Form deployment
+👥 Status: User Acceptance Testing (UAT)
+	• BA UAT
+🛡️ Status: Verifikasi ASPI
+	• Surat permohonan integrasi, dll.
+	• Uji devsite
+	• Uji fungsi
+Status: Migrasi
+  • Memo migrasi
+  • Surat rekomendasi ASPI
