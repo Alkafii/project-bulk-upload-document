@@ -1,18 +1,14 @@
-SELECT
-    id,
-    name,
-    api_name,
-    folder_name,
-    user_id,
-    created_at
+SELECT *
 FROM upload_document
-WHERE id = 601;
+WHERE id = 146;
+
+
 
 
 
 SELECT
-    ud.id,
-    ud.upload_document_id,
+    ud.id AS uploaded_document_id,
+    ud.upload_document_id AS integration_id,
     ud.document_name,
     ud.original_filename,
     ud.workflow_document_id,
@@ -23,8 +19,12 @@ LEFT JOIN integration_workflow_documents iwd
     ON iwd.id = ud.workflow_document_id
 LEFT JOIN integration_workflow_stages iws
     ON iws.id = iwd.integration_workflow_stage_id
-WHERE ud.upload_document_id = 601
+WHERE ud.upload_document_id = 146
 ORDER BY ud.id;
+
+
+
+
 
 
 
@@ -39,8 +39,7 @@ SELECT
 FROM integration_workflow_stages iws
 LEFT JOIN integration_workflow_documents iwd
     ON iwd.integration_workflow_stage_id = iws.id
-WHERE iws.upload_document_id = 601
+WHERE iws.upload_document_id = 146
 ORDER BY
     iws.stage_order_snapshot,
     iwd.id;
-
