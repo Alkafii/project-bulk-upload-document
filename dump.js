@@ -1,18 +1,5 @@
-<form id="editForm" action="/update_data?id=<%= integration.id %>" method="POST" enctype="multipart/form-data" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' data-max-file-size="<%= maxMB * 1024 * 1024 %>" data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>" data-max-files="<%= maxFiles %>" data-allowed-format-label="<%= allowedFormatLabel %>" data-upload-messages='<%= JSON.stringify(uploadMessages) %>'>
-
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-
-    <!-- Menyimpan data integrasi yang sudah ada -->
-    <input
-        type="hidden"
-        name="institutionName"
-        value="<%= integration.name %>"
-    >
-
-    <input
-        type="hidden"
-        name="integrationType"
-        value="<%= integration.api_name %>"
-    >
-
-    <!-- Lanjutkan dengan card Current Documents -->
+Database menggunakan: POSTGRESQL
+Server berjalan di http://localhost:3000
+POST /update_data error: ReferenceError: deleteIds is not defined
+    at file:///D:/17.%20Belajar%20Programming/Latihan%20Programming/Project%20Bulk%20Upload%20FIle/routes/documentRoutes.js:1435:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
