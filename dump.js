@@ -11,4 +11,9 @@ HASIL TESTING STATUS
 
 - apa pertimbangan pada halaman workflow_stages dan workflow_document tidak diberi fitur delete, kenapa hanya active dan deactive? jika pertimbangannya adalah untuk mencegah user menghapus dokumen ditengah tengah proses intgrasi, kan bisa diberikan alert message bahwa stages/document tidak bisa dihapus karena masih digunakan dalam proses integrasi. atau kamu ada solusi lebih baik? namun saya tetap ingim bisa dihapus
 
+
+
+
+
+  
 - nantinya akses login akan menggunakan database table kepegawaian milik kantor, sehingga yang bisa kita ambil hanya username, serta password saja. jika nantinya menggunakan table kepegawaian kantor, bagaimana website ini dapat berjalan nantinya?
