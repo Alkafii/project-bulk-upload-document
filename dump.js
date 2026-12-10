@@ -1,20 +1,58 @@
-if (documentSelect) {
-    documentSelect.value = item.workflowDocumentId;
+                        <!-- UNASSIGNED DOCUMENTS -->
+                        <% if (unassignedDocumentsHTML) { %>
 
-    documentSelect.addEventListener("change", function() {
-        item.workflowDocumentId = this.value;
+                            <%- unassignedDocumentsHTML %>
 
-        const selectedOption = this.options[this.selectedIndex];
+                        <% } %>
 
-        item.name = selectedOption
-            ? selectedOption.text.trim()
-            : "";
-    });
-}
+                    </div>
+                    <!-- END WORKFLOW CARD BODY -->
 
+                </div>
+                <!-- END WORKFLOW CARD -->
 
+                <% } else { %>
 
+                    <!-- LEGACY INTEGRATION DOCUMENTS -->
+                    <div class="card border-0 shadow-sm mb-4">
 
-data.delete("newLegacyDocumentNames");
+                        <div class="card-header bg-white border-0 px-4 pt-4">
 
+                            <h5 class="workflow-heading mb-1">
+                                Integration Documents
+                            </h5>
 
+                            <p class="workflow-description mb-0">
+                                Daftar dokumen yang tersimpan pada integrasi ini.
+                            </p>
+
+                        </div>
+
+                        <div class="card-body p-4">
+
+                            <% if (unassignedDocumentsHTML) { %>
+
+                                <%- unassignedDocumentsHTML %>
+
+                            <% } else { %>
+
+                                <div class="text-center text-muted py-5">
+
+                                    <i
+                                        class="fas fa-folder-open mb-3"
+                                        style="font-size: 30px;"
+                                    ></i>
+
+                                    <p class="mb-0">
+                                        Belum ada dokumen yang diunggah.
+                                    </p>
+
+                                </div>
+
+                            <% } %>
+
+                        </div>
+
+                    </div>
+
+                <% } %>
