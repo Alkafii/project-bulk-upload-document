@@ -1,2 +1,0 @@
-- perbaiki dashboard agar menampilkan latest progress/stage
-- buat untuk halaman read_data agar minimize step lain (sebelum atau sesudahnya), default menampilkan step atau progress saat ini saja, namun user bisa klik show detail guna menampilka atau membuka accordeon data step lain
