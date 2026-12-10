@@ -1007,16 +1007,45 @@ router.get("/update_data", checkAuth, async (req, res) => {
                     continue;
                 }
 
+                const lastStage = workflowProgress.stages[
+                    workflowProgress.stages.length - 1
+                ];
+
+                const shouldOpenStage =
+                    stage.status === "IN_PROGRESS" ||
+                    (
+                        workflowProgress.isCompleted &&
+                        String(stage.id) === String(lastStage.id)
+                    );
+
+                let stageStatusLabel = "Belum Dimulai";
+                let stageStatusClass = "is-pending";
+
+                if (stage.status === "COMPLETED") {
+                    stageStatusLabel = "Selesai";
+                    stageStatusClass = "is-completed";
+                } else if (stage.status === "IN_PROGRESS") {
+                    stageStatusLabel = "Sedang Berjalan";
+                    stageStatusClass = "is-active";
+                }
+
                 documentsHTML += `
-                    <section class="workflow-current-stage">
+                    <details
+                        class="ud-stage-accordion ${stageStatusClass}"
+                        ${shouldOpenStage ? "open" : ""}
+                    >
 
-                        <div class="workflow-current-stage-heading">
+                        <summary class="ud-stage-summary">
 
-                            <div class="workflow-current-stage-number">
-                                ${stage.order}
+                            <div class="ud-stage-number">
+                                ${
+                                    stage.status === "COMPLETED"
+                                        ? "✓"
+                                        : String(stage.order).padStart(2, "0")
+                                }
                             </div>
 
-                            <div class="workflow-current-stage-information">
+                            <div class="ud-stage-information">
 
                                 <strong>
                                     ${escapeHTML(stage.name)}
@@ -1024,21 +1053,31 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
                                 <small>
                                     ${stageFileCount} file tersimpan
+                                    · ${stage.completedRequired}/${stage.totalRequired}
+                                    dokumen wajib
                                 </small>
 
                             </div>
 
-                            <span class="workflow-current-stage-badge">
-                                Workflow Stage
-                            </span>
+                            <div class="ud-stage-meta">
 
-                        </div>
+                                <span class="ud-stage-status ${stageStatusClass}">
+                                    ${stageStatusLabel}
+                                </span>
 
-                        <div class="workflow-current-stage-content">
+                            </div>
+
+                            <span class="ud-stage-chevron"></span>
+
+                        </summary>
+
+                        <div class="ud-stage-content">
+
                             ${stageHTML}
+
                         </div>
 
-                    </section>
+                    </details>
                 `;
             }
         }
@@ -1154,15 +1193,15 @@ router.get("/update_data", checkAuth, async (req, res) => {
             }
 
             documentsHTML += `
-                <section class="workflow-current-stage workflow-current-legacy">
+                <details class="ud-stage-accordion ud-legacy-accordion" open>
 
-                    <div class="workflow-current-stage-heading">
+                    <summary class="ud-stage-summary">
 
-                        <div class="workflow-current-stage-number">
+                        <div class="ud-stage-number">
                             <i class="fas fa-folder"></i>
                         </div>
 
-                        <div class="workflow-current-stage-information">
+                        <div class="ud-stage-information">
 
                             <strong>
                                 ${workflowProgress
@@ -1178,13 +1217,23 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
                         </div>
 
-                    </div>
+                        <div class="ud-stage-meta">
+                            <span class="ud-stage-status is-pending">
+                                Dokumen lainnya
+                            </span>
+                        </div>
 
-                    <div class="workflow-current-stage-content">
+                        <span class="ud-stage-chevron"></span>
+
+                    </summary>
+
+                    <div class="ud-stage-content">
+
                         ${legacyHTML}
+
                     </div>
 
-                </section>
+                </details>
             `;
         }
 

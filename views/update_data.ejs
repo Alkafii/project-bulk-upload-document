@@ -51,46 +51,94 @@
                             name="integrationType"
                             value="<%= integration.api_name %>"
                         >
-                    <div class="card border-0 shadow-sm mb-4 workflow-current-card">
 
-                        <div class="card-header bg-white border-0 px-4 pt-4">
+                    <section class="ud-panel">
 
-                            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div class="ud-panel-header">
 
-                                <div>
-                                    <h5 class="workflow-heading mb-1">
-                                        Current Documents
-                                    </h5>
+                            <div>
+                                <span class="ud-eyebrow">DOCUMENT OVERVIEW</span>
 
-                                    <p class="workflow-description mb-0">
-                                        <% if (workflowProgress) { %>
-                                            Dokumen yang sudah tersimpan dan dikelompokkan berdasarkan tahapan workflow.
-                                        <% } else { %>
-                                            Dokumen yang sudah tersimpan pada integrasi ini.
-                                        <% } %>
-                                    </p>
-                                </div>
+                                <h5>Current Documents</h5>
 
-                                <span class="workflow-current-total">
-                                    <i class="fas fa-folder-open mr-1"></i>
-                                    <%= totalDocuments %> Documents
-                                </span>
+                                <p>
+                                    Kelola dokumen yang sudah tersimpan berdasarkan tahapan integrasi.
+                                </p>
+                            </div>
 
+                            <div class="ud-document-total">
+                                <strong><%= totalDocuments %></strong>
+                                <span>Documents</span>
                             </div>
 
                         </div>
 
 
-                        <div class="card-body p-4 upload-card-body">
+                        <% if (workflowProgress) { %>
 
-                            <div id="mainDocListContainer">
+                            <div class="ud-current-context">
 
-                                <%- documentsHTML %>
+                                <div class="ud-context-indicator"></div>
+
+                                <div class="ud-context-information">
+
+                                    <% if (activeStage) { %>
+
+                                        <small>TAHAPAN AKTIF</small>
+
+                                        <strong>
+                                            <%= activeStage.name %>
+                                        </strong>
+
+                                        <span>
+                                            Lengkapi dokumen pada tahapan ini untuk melanjutkan proses.
+                                        </span>
+
+                                    <% } else { %>
+
+                                        <small>WORKFLOW STATUS</small>
+
+                                        <strong>Seluruh tahapan telah selesai</strong>
+
+                                        <span>
+                                            Semua dokumen wajib telah terpenuhi.
+                                        </span>
+
+                                    <% } %>
+
+                                </div>
+
+                                <% if (activeStage) { %>
+
+                                    <div class="ud-context-progress">
+                                        <strong>
+                                            <%= activeStage.completedRequired %>/<%= activeStage.totalRequired %>
+                                        </strong>
+
+                                        <span>Dokumen</span>
+                                    </div>
+
+                                <% } else { %>
+
+                                    <span class="ud-completed-label">
+                                        Completed
+                                    </span>
+
+                                <% } %>
 
                             </div>
 
+                        <% } %>
 
-                            <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap">
+
+                        <div class="ud-panel-body">
+
+                            <div id="mainDocListContainer">
+                                <%- documentsHTML %>
+                            </div>
+
+
+                            <div class="ud-document-footer">
 
                                 <nav>
                                     <ul
@@ -102,31 +150,134 @@
                                 <button
                                     type="button"
                                     id="updateBtn"
-                                    class="btn btn-primary d-none mt-2 mt-md-0"
+                                    class="btn btn-primary d-none"
                                 >
-                                    Update
+                                    Save Changes
                                 </button>
 
                             </div>
 
                         </div>
 
-                    </div>
+                    </section>
 
-                    <div class="card border-0 shadow-sm">
-                        <h5 class="card-header bg-white font-weight-bold pt-4 px-4 border-0 pb-0 mb-1">Document List</h5>
-                        <div class="card-body px-4 pb-4 pt-0 upload-card-body">
-                            
-                            <%- include('./partials/dropzone.ejs', {
-                                dropzoneId: 'dropzone',
-                                inputId: 'newInput'
-                            }) %>
 
-                            <div id="newList" class="mt-4"></div>
-                            <%- include('./partials/document_list_item.ejs') %>
+                    <!-- UPLOAD NEW DOCUMENTS -->
+                    <section class="ud-panel ud-upload-panel">
+
+                        <div class="ud-panel-header">
+
+                            <div>
+                                <span class="ud-eyebrow">DOCUMENT UPLOAD</span>
+
+                                <h5>Upload New Documents</h5>
+
+                                <p>
+                                    Tambahkan dokumen baru ke dalam integrasi ini.
+                                </p>
+                            </div>
+
+                            <% if (workflowProgress && activeStage) { %>
+
+                                <span class="ud-upload-stage-label">
+                                    <span></span>
+                                    <%= activeStage.name %>
+                                </span>
+
+                            <% } else if (!workflowProgress) { %>
+
+                                <span class="ud-upload-stage-label">
+                                    Legacy Integration
+                                </span>
+
+                            <% } %>
 
                         </div>
-                    </div>
+
+
+                        <div class="ud-panel-body">
+
+                            <% if (workflowProgress && !activeStage) { %>
+
+                                <div class="ud-upload-completed">
+
+                                    <div class="ud-upload-completed-icon">✓</div>
+
+                                    <div>
+                                        <strong>Workflow telah selesai</strong>
+
+                                        <p>
+                                            Seluruh dokumen wajib sudah terpenuhi.
+                                            Tidak ada jenis dokumen workflow tambahan yang perlu diunggah.
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                                <!-- Keep required elements available for existing JavaScript -->
+                                <div hidden>
+                                    <%- include('./partials/dropzone.ejs', {
+                                        dropzoneId: 'dropzone',
+                                        inputId: 'newInput'
+                                    }) %>
+                                </div>
+
+                            <% } else { %>
+
+                                <% if (workflowProgress && activeStage) { %>
+
+                                    <strong class="d-block mb-2">Dokumen untuk tahap <%= activeStage.name %></strong>
+
+                                <% } else { %>
+
+                                    <div class="ud-upload-instruction">
+
+                                        <strong>Tambahkan dokumen integrasi</strong>
+
+                                        <p>
+                                            Pilih file dan masukkan nama dokumen sebelum menyimpan.
+                                        </p>
+
+                                    </div>
+
+                                <% } %>
+
+
+                                <%- include('./partials/dropzone.ejs', {
+                                    dropzoneId: 'dropzone',
+                                    inputId: 'newInput'
+                                }) %>
+
+                            <% } %>
+
+
+                            <div id="newList" class="ud-new-document-list"></div>
+
+                            <%- include('./partials/document_list_item.ejs') %>
+
+
+                            <div class="ud-upload-footer">
+
+                                <div class="ud-upload-note">
+                                    <span>i</span>
+                                    <p>
+                                        File akan diperiksa kembali sebelum disimpan.
+                                    </p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    id="saveBtn"
+                                    class="btn btn-primary d-none"
+                                >
+                                    Upload Documents
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </section>
 
                     <div class="d-flex justify-content-end mt-4 upload-actions">
                         <button
