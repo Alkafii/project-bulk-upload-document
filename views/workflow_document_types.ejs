@@ -27,7 +27,6 @@
 
             <div class="container-fluid px-0 upload-container">
 
-                <!-- PAGE HEADING -->
                 <div class="page-heading">
 
                     <div>
@@ -55,11 +54,9 @@
                 </div>
 
 
-                <!-- ALERT -->
                 <%- include('./partials/alerts.ejs') %>
 
 
-                <!-- INFORMATION -->
                 <div class="workflow-info-card mb-4">
 
                     <div class="workflow-info-icon">
@@ -82,7 +79,6 @@
                 </div>
 
 
-                <!-- ADD DOCUMENT TYPE -->
                 <div class="card shadow-sm border-0 rounded-lg mb-4">
 
                     <div class="card-body p-4">
@@ -117,7 +113,6 @@
 
                             <div class="form-row align-items-end">
 
-                                <!-- DOCUMENT NAME -->
                                 <div class="form-group col-lg-5">
 
                                     <label
@@ -140,7 +135,6 @@
                                 </div>
 
 
-                                <!-- WORKFLOW STAGE -->
                                 <div class="form-group col-lg-4">
 
                                     <label
@@ -178,7 +172,6 @@
                                 </div>
 
 
-                                <!-- REQUIRED -->
                                 <div class="form-group col-lg-2">
 
                                     <div class="custom-control custom-checkbox mb-2">
@@ -203,7 +196,6 @@
                                 </div>
 
 
-                                <!-- SUBMIT -->
                                 <div class="form-group col-lg-1">
 
                                     <button
@@ -224,7 +216,6 @@
                 </div>
 
 
-                <!-- DOCUMENT TYPE LIST -->
                 <div class="card shadow-sm border-0 rounded-lg">
 
                     <div class="card-body p-4">
@@ -315,13 +306,11 @@
 
                                             <tr>
 
-                                                <!-- NUMBER -->
                                                 <td class="align-middle text-muted">
                                                     <%= index + 1 %>
                                                 </td>
 
 
-                                                <!-- DOCUMENT NAME -->
                                                 <td class="align-middle">
 
                                                     <div class="font-weight-bold">
@@ -335,7 +324,6 @@
                                                 </td>
 
 
-                                                <!-- STAGE -->
                                                 <td class="align-middle">
 
                                                     <div>
@@ -353,7 +341,6 @@
                                                 </td>
 
 
-                                                <!-- REQUIREMENT -->
                                                 <td class="align-middle text-center">
 
                                                     <% if (document.is_required) { %>
@@ -373,7 +360,6 @@
                                                 </td>
 
 
-                                                <!-- STATUS -->
                                                 <td class="align-middle text-center">
 
                                                     <% if (document.is_active) { %>
@@ -393,12 +379,10 @@
                                                 </td>
 
 
-                                                <!-- ACTION -->
                                                 <td class="align-middle text-right">
 
                                                     <div class="d-inline-flex">
 
-                                                        <!-- EDIT -->
                                                         <button
                                                             type="button"
                                                             class="btn btn-sm btn-outline-primary mr-2"
@@ -409,7 +393,6 @@
                                                         </button>
 
 
-                                                        <!-- TOGGLE -->
                                                         <form
                                                             action="/workflow_document_types/<%= document.id %>/toggle"
                                                             method="POST"

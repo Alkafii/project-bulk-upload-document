@@ -828,12 +828,12 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
     const integration = await getIntegration(id, req);
 
+    if (!integration) {
+        return res.status(404).send("Data integrasi tidak ditemukan.");
+    }
+
     const workflowProgress =
         await getIntegrationWorkflowProgress(id);
-
-    if (!integration) {
-      return res.status(404).send("Data integrasi tidak ditemukan.");
-    }
 
     const activeStage = workflowProgress.activeStage;
 
@@ -846,17 +846,18 @@ router.get("/update_data", checkAuth, async (req, res) => {
         : [];
 
     const result = await db.query(
-      `SELECT
-        id,
-        document_name,
-        original_filename,
-        mime_type,
-        file_size,
-        created_at
-       FROM uploaded_documents
-       WHERE upload_document_id = $1
-       ORDER BY id ASC`,
-      [id]
+        `SELECT
+            id,
+            workflow_document_id,
+            document_name,
+            original_filename,
+            mime_type,
+            file_size,
+            created_at
+        FROM uploaded_documents
+        WHERE upload_document_id = $1
+        ORDER BY id ASC`,
+        [id]
     );
 
     const documents = result.rows;

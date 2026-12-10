@@ -1,0 +1,37 @@
+<div class="modal fade" id="<%= modalId %>" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow" style="border-radius: 12px;">
+
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold">
+                    <%= modalTitle %>
+                </h5>
+
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <p class="mb-0 text-muted">
+                    <%= modalMessage %>
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-dismiss="modal">
+                    Cancel
+                </button>
+
+                <form action="<%= formAction %>" method="POST" class="m-0">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                    <button type="submit" class="btn <%= confirmClass %>">
+                        <%= confirmLabel %>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
