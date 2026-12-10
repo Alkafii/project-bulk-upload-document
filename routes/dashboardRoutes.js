@@ -54,23 +54,11 @@ router.get("/", checkAuth, async (req, res) => {
             `
             SELECT
                 i.*,
-                u.username AS created_by,
-                COUNT(d.id)::int AS uploaded_count
-
+                u.username AS created_by
             FROM upload_document i
-
             LEFT JOIN users u
                 ON u.id = i.user_id
-
-            LEFT JOIN uploaded_documents d
-                ON d.upload_document_id = i.id
-
             WHERE ($1 = 'admin' OR i.user_id = $2)
-
-            GROUP BY
-                i.id,
-                u.username
-
             ORDER BY i.id DESC
             `,
             [
