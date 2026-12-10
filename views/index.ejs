@@ -166,8 +166,8 @@
 
                         <div class="table-responsive integration-table-scroll">
                             <table
-                                class="table integration-table mb-0"
-                                data-column-count="<%= isAdmin ? 10 : 9 %>"
+                                class="table integration-table <%= isAdmin ? 'admin-table' : 'user-table' %> mb-0"
+                                data-column-count="<%= isAdmin ? 9 : 8 %>"
                             >
                                 <thead>
                                     <tr>
@@ -245,10 +245,8 @@
                                             Last Update <span class="sort-icon">↕</span>
                                         </th>
 
-                                        <th class="text-center">Documents</th>
                                         <th>Current Stage</th>
-                                        <th>Workflow Progress</th>
-                                        <th class="text-center">Status</th>
+                                        <th>Workflow</th>
                                         <th class="text-center">Action</th>
                                     </tr>
                                 </thead>

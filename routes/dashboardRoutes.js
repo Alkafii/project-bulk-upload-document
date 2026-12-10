@@ -96,7 +96,7 @@ router.get("/", checkAuth, async (req, res) => {
         let tableRows = "";
 
         if (integrations.length === 0) {
-            const columnCount = isAdmin ? 11 : 10;
+            const columnCount = isAdmin ? 9 : 8;
 
             tableRows = `
                 <tr class="empty-table-row">
@@ -129,10 +129,6 @@ router.get("/", checkAuth, async (req, res) => {
 
                 const workflowProgress = workflowMap.get(
                     String(item.id)
-                );
-
-                const uploadedCount = Number(
-                    item.uploaded_count || 0
                 );
 
                 const createdAt = formatWIBDateTime(
@@ -302,16 +298,6 @@ router.get("/", checkAuth, async (req, res) => {
                             }
                         </td>
 
-                        <td class="text-center">
-                            <span class="document-count">
-                                ${uploadedCount}
-
-                                <span>
-                                    ${uploadedCount === 1 ? "file" : "files"}
-                                </span>
-                            </span>
-                        </td>
-
                         <td class="workflow-stage-cell">
                             <div class="dashboard-stage-name">
                                 ${escapeHTML(currentStage)}
@@ -336,47 +322,46 @@ router.get("/", checkAuth, async (req, res) => {
                             }
                         </td>
 
-                        <td class="workflow-progress-cell">
-
+                        <td class="workflow-cell">
                             ${
                                 workflowProgress
                                     ? `
-                                        <div class="dashboard-progress-info">
-                                            <strong>
-                                                ${workflowPercent}%
-                                            </strong>
+                                        <div class="dashboard-workflow-summary">
+                                            <div class="dashboard-workflow-top">
+                                                <strong>${workflowPercent}%</strong>
 
-                                            <small>
-                                                ${workflowProgressText}
-                                            </small>
-                                        </div>
+                                                <span class="dashboard-workflow-status ${workflowStatus.toLowerCase()}">
+                                                    ${workflowStatusLabel}
+                                                </span>
+                                            </div>
 
-                                        <div
-                                            class="progress dashboard-progress-track"
-                                            role="progressbar"
-                                            aria-valuenow="${workflowPercent}"
-                                            aria-valuemin="0"
-                                            aria-valuemax="100"
-                                        >
                                             <div
-                                                class="progress-bar"
-                                                style="width: ${workflowPercent}%"
-                                            ></div>
+                                                class="progress dashboard-progress-track"
+                                                role="progressbar"
+                                                aria-valuenow="${workflowPercent}"
+                                                aria-valuemin="0"
+                                                aria-valuemax="100"
+                                            >
+                                                <div
+                                                    class="progress-bar"
+                                                    style="width: ${workflowPercent}%"
+                                                ></div>
+                                            </div>
+
+                                            <small class="dashboard-workflow-count">
+                                                ${workflowProgress.completedRequired}
+                                                dari
+                                                ${workflowProgress.totalRequired}
+                                                dokumen wajib
+                                            </small>
                                         </div>
                                     `
                                     : `
-                                        <span class="dashboard-legacy-progress">
-                                            Not available
+                                        <span class="dashboard-workflow-status legacy">
+                                            No Workflow
                                         </span>
                                     `
                             }
-
-                        </td>
-
-                        <td class="text-center">
-                            <span class="dashboard-workflow-status ${workflowStatus.toLowerCase()}">
-                                ${workflowStatusLabel}
-                            </span>
                         </td>
 
                         <td class="text-center">
