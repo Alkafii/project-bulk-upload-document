@@ -61,7 +61,9 @@ router.get(PAGE_URL, checkAdmin, async (req, res) => {
             stages: stagesResult.rows,
 
             successMessage: req.flash("success")[0] || "",
-            errorMessage: req.flash("error")[0] || ""
+            errorMessage: req.flash("error")[0] || "",
+            warningMessage: req.flash("warning")[0] || "",
+            infoMessage: req.flash("info")[0] || ""
         });
 
     } catch (err) {

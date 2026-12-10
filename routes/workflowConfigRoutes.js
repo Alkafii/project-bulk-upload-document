@@ -113,8 +113,11 @@ router.get(PAGE_URL, checkAdmin, async (req, res) => {
 
         return res.render("workflow_stages.ejs", {
             stages: result.rows,
+
             successMessage: req.flash("success")[0] || "",
-            errorMessage: req.flash("error")[0] || ""
+            errorMessage: req.flash("error")[0] || "",
+            warningMessage: req.flash("warning")[0] || "",
+            infoMessage: req.flash("info")[0] || ""
         });
 
     } catch (err) {
