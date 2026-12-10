@@ -846,16 +846,9 @@ router.get("/update_data", checkAuth, async (req, res) => {
         `;
 
     } else {
-
-        // Catat seluruh ID file yang sudah terhubung
-        // dengan document snapshot.
         const assignedFileIds = new Set();
 
         let documentNumber = 0;
-
-        // =========================================
-        // WORKFLOW STAGES
-        // =========================================
 
         if (workflowProgress) {
             for (const stage of workflowProgress.stages) {
@@ -1010,7 +1003,6 @@ router.get("/update_data", checkAuth, async (req, res) => {
                     `;
                 }
 
-                // Jangan tampilkan stage yang belum memiliki file.
                 if (stageFileCount === 0) {
                     continue;
                 }
