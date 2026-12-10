@@ -255,29 +255,17 @@
                                                     data-confirm-label="Delete Permanently"
                                                     data-confirm-class="btn-danger"
                                                 >
-                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                        Delete
-                                                    </button>
-                                                </form>
+                                                    <input
+                                                        type="hidden"
+                                                        name="_csrf"
+                                                        value="<%= csrfToken %>"
+                                                    >
 
-                                                <form
-                                                    action="/workflow_document_types/<%= document.id %>/toggle"
-                                                    method="POST"
-                                                    class="m-0"
-                                                    data-confirm-modal="true"
-                                                    data-confirm-title="<%= document.is_active ? 'Deactivate Document Type' : 'Activate Document Type' %>"
-                                                    data-confirm-message="<%= document.is_active ? 'Are you sure you want to deactivate this document type?' : 'Are you sure you want to activate this document type?' %>"
-                                                    data-confirm-detail="<%= document.is_active ? 'This document type will no longer be available for new workflow configurations.' : 'This document type will become available for new workflow configurations.' %>"
-                                                    data-confirm-label="<%= document.is_active ? 'Deactivate' : 'Activate' %>"
-                                                    data-confirm-class="<%= document.is_active ? 'btn-danger' : 'btn-success' %>"
-                                                >
-                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                                     <button
                                                         type="submit"
-                                                        class="btn btn-sm <%= document.is_active ? 'btn-outline-danger' : 'btn-outline-success' %>"
+                                                        class="btn btn-sm btn-outline-danger"
                                                     >
-                                                        <%= document.is_active ? "Deactivate" : "Activate" %>
+                                                        Delete
                                                     </button>
                                                 </form>
 
@@ -293,102 +281,15 @@
 
                     <% documents.forEach(document => { %>
 
-                        <div
-                            class="modal fade"
-                            id="editDocumentModal<%= document.id %>"
-                            tabindex="-1"
-                            role="dialog"
-                            aria-hidden="true"
-                        >
-                            <div class="modal-dialog modal-dialog-centered" role="document">
-                                <div class="modal-content border-0 shadow">
-
-                                    <form
-                                        action="/workflow_document_types/<%= document.id %>/update"
-                                        method="POST"
-                                    >
-                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-
-                                        <div class="modal-header">
-                                            <h5 class="modal-title font-weight-bold">
-                                                Edit Document Type
-                                            </h5>
-                                            <button type="button" class="close" data-dismiss="modal">
-                                                <span>&times;</span>
-                                            </button>
-                                        </div>
-
-                                        <div class="modal-body">
-
-                                            <div class="form-group">
-                                                <label class="font-weight-bold">
-                                                    Document Name
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    class="form-control workflow-input"
-                                                    name="documentName"
-                                                    maxlength="255"
-                                                    value="<%= document.document_name %>"
-                                                    required
-                                                >
-                                            </div>
-
-                                            <div class="form-group">
-                                                <label class="font-weight-bold">
-                                                    Workflow Stage
-                                                </label>
-                                                <select
-                                                    class="form-control workflow-input"
-                                                    name="stageId"
-                                                    required
-                                                >
-                                                    <% stages.forEach(stage => { %>
-                                                        <option
-                                                            value="<%= stage.id %>"
-                                                            <%= Number(document.stage_id) === Number(stage.id) ? "selected" : "" %>
-                                                        >
-                                                            <%= stage.stage_order %>. <%= stage.name %>
-                                                            <%= stage.is_active ? "" : "(Inactive)" %>
-                                                        </option>
-                                                    <% }) %>
-                                                </select>
-                                            </div>
-
-                                            <div class="custom-control custom-checkbox">
-                                                <input
-                                                    type="checkbox"
-                                                    class="custom-control-input"
-                                                    id="editRequired<%= document.id %>"
-                                                    name="isRequired"
-                                                    <%= document.is_required ? "checked" : "" %>
-                                                >
-                                                <label
-                                                    class="custom-control-label font-weight-bold"
-                                                    for="editRequired<%= document.id %>"
-                                                >
-                                                    Required Document
-                                                </label>
-                                            </div>
-
-                                        </div>
-
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-light" data-dismiss="modal">
-                                                Cancel
-                                            </button>
-                                            <button type="submit" class="btn btn-primary px-4">
-                                                Save Changes
-                                            </button>
-                                        </div>
-
-                                    </form>
-
-                                </div>
-                            </div>
-                        </div>
+                        <%- include('./partials/workflow_config_edit_modal.ejs', {
+                            modalType: 'document',
+                            item: document,
+                            stages: stages,
+                            csrfToken: csrfToken
+                        }) %>
 
                     <% }) %>
+
 
                 <% } %>
 

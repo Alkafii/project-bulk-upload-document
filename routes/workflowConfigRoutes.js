@@ -12,13 +12,7 @@ const router = express.Router();
 
 const PAGE_URL = "/workflow_stages";
 
-/**
- * Mengatur ulang stage_order agar selalu berurutan.
- *
- * Seluruh nilai stage_order dipindahkan sementara
- * ke angka yang lebih besar untuk menghindari benturan
- * dengan UNIQUE constraint.
- */
+
 async function reorderStages(client, orderedIds) {
     if (orderedIds.length === 0) {
         return;
@@ -76,9 +70,6 @@ async function reorderStages(client, orderedIds) {
 }
 
 
-/**
- * GET: Menampilkan seluruh tahapan workflow.
- */
 router.get(PAGE_URL, checkAdmin, async (req, res) => {
     try {
         const result = await db.query(
@@ -133,9 +124,6 @@ router.get(PAGE_URL, checkAdmin, async (req, res) => {
 });
 
 
-/**
- * POST: Menambahkan tahapan baru.
- */
 router.post(PAGE_URL, checkAdmin, async (req, res) => {
     let client;
 
@@ -259,19 +247,14 @@ router.post(PAGE_URL, checkAdmin, async (req, res) => {
 });
 
 
-/**
- * POST: Mengubah nama dan urutan tahapan.
- */
-router.post(
-    `${PAGE_URL}/:id/update`,
-    checkAdmin,
-    async (req, res) => {
+router.post(`${PAGE_URL}/:id/update`, checkAdmin, async (req, res) => {
         let client;
 
         try {
             const id = Number(req.params.id);
             const name = text(req.body.name, 150);
             const stageOrder = Number(req.body.stageOrder);
+            const isActive = req.body.isActive === "true";
 
             if (
                 !Number.isSafeInteger(id) ||
@@ -302,7 +285,7 @@ router.post(
             await client.query("BEGIN");
 
             const currentResult = await client.query(
-                `SELECT id, stage_order
+                `SELECT id, stage_order, is_active
                  FROM workflow_stages
                  ORDER BY stage_order ASC
                  FOR UPDATE`
@@ -312,8 +295,14 @@ router.post(
                 item => Number(item.id)
             );
 
-            if (!currentIds.includes(id)) {
-                throw new Error("Tahapan workflow tidak ditemukan.");
+            const currentStage = currentResult.rows.find(
+                item => Number(item.id) === id
+            );
+
+            if (!currentStage) {
+                throw new Error(
+                    "Tahapan workflow tidak ditemukan."
+                );
             }
 
             if (stageOrder > currentIds.length) {
@@ -336,13 +325,30 @@ router.post(
                 );
             }
 
+            // Minimal harus ada satu stage yang aktif.
+            if (currentStage.is_active && !isActive) {
+                const activeCountResult = await client.query(
+                    `SELECT COUNT(*)::int AS total
+                     FROM workflow_stages
+                     WHERE is_active = TRUE`
+                );
+
+                if (activeCountResult.rows[0].total <= 1) {
+                    throw new Error(
+                        "Minimal harus ada satu tahapan workflow yang aktif."
+                    );
+                }
+            }
+
             await client.query(
                 `UPDATE workflow_stages
                  SET name = $1,
-                     updated_at = $2
-                 WHERE id = $3`,
+                     is_active = $2,
+                     updated_at = $3
+                 WHERE id = $4`,
                 [
                     name,
+                    isActive,
                     getWIBTimestamp(),
                     id
                 ]
@@ -358,7 +364,10 @@ router.post(
                 id
             );
 
-            await reorderStages(client, reorderedIds);
+            await reorderStages(
+                client,
+                reorderedIds
+            );
 
             await client.query("COMMIT");
 
@@ -393,9 +402,6 @@ router.post(
 );
 
 
-/**
- * POST: Mengaktifkan atau menonaktifkan tahapan.
- */
 router.post(
     `${PAGE_URL}/:id/toggle`,
     checkAdmin,

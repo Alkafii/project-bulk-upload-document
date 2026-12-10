@@ -13,10 +13,6 @@ const router = express.Router();
 const PAGE_URL = "/workflow_document_types";
 
 
-/**
- * GET
- * Menampilkan seluruh jenis dokumen dan daftar tahapan.
- */
 router.get(PAGE_URL, checkAdmin, async (req, res) => {
     try {
         const [documentsResult, stagesResult] = await Promise.all([
@@ -82,10 +78,6 @@ router.get(PAGE_URL, checkAdmin, async (req, res) => {
 });
 
 
-/**
- * POST
- * Menambahkan jenis dokumen baru.
- */
 router.post(PAGE_URL, checkAdmin, async (req, res) => {
     let client;
 
@@ -216,10 +208,6 @@ router.post(PAGE_URL, checkAdmin, async (req, res) => {
 });
 
 
-/**
- * POST
- * Mengubah nama, tahapan, dan status wajib/opsional.
- */
 router.post(
     `${PAGE_URL}/:id/update`,
     checkAdmin,
@@ -236,8 +224,13 @@ router.post(
 
             const stageId = Number(req.body.stageId);
 
-            const isRequired = req.body.isRequired === "on";
+            const isRequired =
+                req.body.isRequired === "on";
 
+            const isActive =
+                req.body.isActive === "true";
+
+            // Validasi ID dan nama dokumen.
             if (
                 !Number.isSafeInteger(id) ||
                 id <= 0 ||
@@ -251,6 +244,7 @@ router.post(
                 );
             }
 
+            // Validasi tahapan workflow.
             if (
                 !Number.isSafeInteger(stageId) ||
                 stageId <= 0
@@ -267,6 +261,7 @@ router.post(
 
             await client.query("BEGIN");
 
+            // Pastikan jenis dokumen tersedia.
             const documentResult = await client.query(
                 `
                 SELECT id
@@ -300,7 +295,7 @@ router.post(
                 );
             }
 
-            // Nama dokumen tidak boleh duplikat
+            // Cegah nama dokumen duplikat
             // pada tahapan yang sama.
             const duplicateResult = await client.query(
                 `
@@ -323,6 +318,7 @@ router.post(
                 );
             }
 
+            // Simpan seluruh perubahan.
             await client.query(
                 `
                 UPDATE workflow_document_types
@@ -330,14 +326,15 @@ router.post(
                     stage_id = $1,
                     document_name = $2,
                     is_required = $3,
-                    updated_at = $4
-
-                WHERE id = $5
+                    is_active = $4,
+                    updated_at = $5
+                WHERE id = $6
                 `,
                 [
                     stageId,
                     documentName,
                     isRequired,
+                    isActive,
                     getWIBTimestamp(),
                     id
                 ]
@@ -365,7 +362,8 @@ router.post(
             return flashError(
                 req,
                 res,
-                err.message || "Gagal memperbarui jenis dokumen.",
+                err.message ||
+                    "Gagal memperbarui jenis dokumen.",
                 PAGE_URL
             );
 
@@ -376,12 +374,6 @@ router.post(
 );
 
 
-/**
- * POST
- * Mengaktifkan atau menonaktifkan jenis dokumen.
- *
- * Tidak menghapus data secara permanen.
- */
 router.post(
     `${PAGE_URL}/:id/toggle`,
     checkAdmin,
@@ -507,11 +499,6 @@ router.post(`${PAGE_URL}/:id/delete`, checkAdmin, async (req, res) => {
 
             await client.query("BEGIN");
 
-            /*
-             * Lock master document type.
-             * Mencegah perubahan atau penggunaan baru
-             * selama proses pemeriksaan penghapusan.
-             */
             const documentResult = await client.query(
                 `
                 SELECT
@@ -535,10 +522,6 @@ router.post(`${PAGE_URL}/:id/delete`, checkAdmin, async (req, res) => {
                 );
             }
 
-            /*
-             * Periksa apakah document type pernah digunakan
-             * sebagai referensi snapshot integrasi.
-             */
             const usageResult = await client.query(
                 `
                 SELECT COUNT(*)::int AS total
@@ -558,10 +541,6 @@ router.post(`${PAGE_URL}/:id/delete`, checkAdmin, async (req, res) => {
                 );
             }
 
-            /*
-             * Aman dihapus karena belum digunakan
-             * oleh snapshot integrasi.
-             */
             await client.query(
                 `
                 DELETE FROM workflow_document_types

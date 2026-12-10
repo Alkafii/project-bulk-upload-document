@@ -214,33 +214,28 @@
                                                     data-confirm-label="Delete Permanently"
                                                     data-confirm-class="btn-danger"
                                                 >
-                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <input
+                                                        type="hidden"
+                                                        name="_csrf"
+                                                        value="<%= csrfToken %>"
+                                                    >
+
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                    >
                                                         Delete
                                                     </button>
                                                 </form>
 
-                                                <form
-                                                    action="/workflow_stages/<%= stage.id %>/toggle"
-                                                    method="POST"
-                                                    class="m-0"
-                                                    data-confirm-modal="true"
-                                                    data-confirm-title="<%= stage.is_active ? 'Deactivate Workflow Stage' : 'Activate Workflow Stage' %>"
-                                                    data-confirm-message="<%= stage.is_active ? 'Are you sure you want to deactivate this workflow stage?' : 'Are you sure you want to activate this workflow stage?' %>"
-                                                    data-confirm-detail="<%= stage.is_active ? 'This stage will no longer be available for new workflow configurations.' : 'This stage will become available for new workflow configurations.' %>"
-                                                    data-confirm-label="<%= stage.is_active ? 'Deactivate' : 'Activate' %>"
-                                                    data-confirm-class="<%= stage.is_active ? 'btn-danger' : 'btn-success' %>"
-                                                >
-                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                                                    <button
-                                                        type="submit"
-                                                        class="btn btn-sm <%= stage.is_active ? 'btn-outline-danger' : 'btn-outline-success' %>"
-                                                    >
-                                                        <%= stage.is_active ? 'Deactivate' : 'Activate' %>
-                                                    </button>
-                                                </form>
-
                                             </div>
+
+                                            <%- include('./partials/workflow_config_edit_modal.ejs', {
+                                                modalType: 'stage',
+                                                item: stage,
+                                                stages: stages,
+                                                csrfToken: csrfToken
+                                            }) %>
 
                                             <!-- EDIT MODAL -->
                                             <div
