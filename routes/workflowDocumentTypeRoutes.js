@@ -485,4 +485,123 @@ router.post(
 );
 
 
+router.post(`${PAGE_URL}/:id/delete`, checkAdmin, async (req, res) => {
+        let client;
+
+        try {
+            const id = Number(req.params.id);
+
+            if (
+                !Number.isSafeInteger(id) ||
+                id <= 0
+            ) {
+                return flashError(
+                    req,
+                    res,
+                    "ID jenis dokumen tidak valid.",
+                    PAGE_URL
+                );
+            }
+
+            client = await db.connect();
+
+            await client.query("BEGIN");
+
+            /*
+             * Lock master document type.
+             * Mencegah perubahan atau penggunaan baru
+             * selama proses pemeriksaan penghapusan.
+             */
+            const documentResult = await client.query(
+                `
+                SELECT
+                    id,
+                    document_name
+
+                FROM workflow_document_types
+
+                WHERE id = $1
+
+                FOR UPDATE
+                `,
+                [id]
+            );
+
+            const document = documentResult.rows[0];
+
+            if (!document) {
+                throw new Error(
+                    "Jenis dokumen tidak ditemukan."
+                );
+            }
+
+            /*
+             * Periksa apakah document type pernah digunakan
+             * sebagai referensi snapshot integrasi.
+             */
+            const usageResult = await client.query(
+                `
+                SELECT COUNT(*)::int AS total
+
+                FROM integration_workflow_documents
+
+                WHERE workflow_document_type_id = $1
+                `,
+                [id]
+            );
+
+            const usageCount = usageResult.rows[0].total;
+
+            if (usageCount > 0) {
+                throw new Error(
+                    `Jenis dokumen "${document.document_name}" tidak dapat dihapus karena sudah digunakan oleh ${usageCount} konfigurasi integrasi. Gunakan Deactivate jika tidak ingin menggunakannya lagi.`
+                );
+            }
+
+            /*
+             * Aman dihapus karena belum digunakan
+             * oleh snapshot integrasi.
+             */
+            await client.query(
+                `
+                DELETE FROM workflow_document_types
+
+                WHERE id = $1
+                `,
+                [id]
+            );
+
+            await client.query("COMMIT");
+
+            req.flash(
+                "success",
+                `Jenis dokumen "${document.document_name}" berhasil dihapus.`
+            );
+
+            return res.redirect(PAGE_URL);
+
+        } catch (err) {
+            if (client) {
+                await client.query("ROLLBACK").catch(() => {});
+            }
+
+            console.error(
+                "POST /workflow_document_types/:id/delete error:",
+                err
+            );
+
+            return flashError(
+                req,
+                res,
+                err.message || "Gagal menghapus jenis dokumen.",
+                PAGE_URL
+            );
+
+        } finally {
+            client?.release();
+        }
+    }
+);
+
+
 export default router;
