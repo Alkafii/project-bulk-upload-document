@@ -394,16 +394,16 @@
                                                                                 ).toFixed(2) %> MB
                                                                             </small>
 
-                                                                        </div>
+                                                                            <a
+                                                                                href="/view_file?documentId=<%= file.id %>"
+                                                                                target="_blank"
+                                                                                class="workflow-file-view"
+                                                                            >
+                                                                                <i class="fas fa-eye mr-1"></i>
+                                                                                View Document
+                                                                            </a>
 
-                                                                        <a
-                                                                            href="/view_file?documentId=<%= file.id %>"
-                                                                            target="_blank"
-                                                                            class="workflow-file-view"
-                                                                        >
-                                                                            <i class="fas fa-eye mr-1"></i>
-                                                                            View
-                                                                        </a>
+                                                                        </div>
 
                                                                     </div>
 

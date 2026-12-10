@@ -3469,6 +3469,29 @@ input[type="search"]::-webkit-search-results-decoration {
     }
 }
 
+.workflow-file-view {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    width: fit-content;
+    margin-top: 7px;
+    padding: 6px 10px;
+    border: 1px solid #d5e6fa;
+    border-radius: 7px;
+    background: #fff;
+    color: #1769c2;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.workflow-file-view:hover {
+    border-color: #1769c2;
+    background: #edf5ff;
+    color: #075db8;
+    text-decoration: none;
+}
+
 
 button:focus-visible,
 a:focus-visible,

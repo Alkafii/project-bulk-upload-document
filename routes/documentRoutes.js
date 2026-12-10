@@ -482,15 +482,16 @@ router.get("/read_data", checkAuth, async (req, res) => {
                             ${escapeHTML(doc.original_filename)}
                             · ${fileSize} MB
                         </small>
-                    </div>
 
-                    <a
-                        href="/view_file?documentId=${encodeURIComponent(doc.id)}"
-                        target="_blank"
-                        class="workflow-file-view"
-                    >
-                        View
-                    </a>
+                        <a
+                            href="/view_file?documentId=${encodeURIComponent(doc.id)}"
+                            target="_blank"
+                            class="workflow-file-view"
+                        >
+                            View
+                        </a>
+                        
+                    </div>
                 </div>
             `;
         }
