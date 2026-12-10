@@ -5097,6 +5097,56 @@ input[type="search"]::-webkit-search-results-decoration {
 
 }
 
+.workflow-stage-page .integration-table-card {
+    width: 100%;
+}
+
+.workflow-stage-page .integration-table {
+    width: 100%;
+    min-width: 600px;
+    table-layout: fixed;
+}
+
+.workflow-stage-page .integration-table thead th,
+.workflow-stage-page .integration-table tbody td {
+    box-sizing: border-box;
+}
+
+.workflow-stage-page .integration-table tbody td:last-child {
+    white-space: nowrap;
+}
+
+.workflow-stage-page .workflow-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.workflow-stage-page .workflow-actions .btn {
+    min-width: 58px;
+    margin: 2px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+@media (max-width: 576px) {
+    .workflow-stage-page .integration-table {
+        min-width: 540px;
+    }
+
+    .workflow-stage-page .workflow-actions {
+        gap: 4px;
+    }
+
+    .workflow-stage-page .workflow-actions .btn {
+        min-width: 48px;
+        padding: 4px 6px;
+        font-size: 11px;
+    }
+}
+
 
 button:focus-visible,
 a:focus-visible,

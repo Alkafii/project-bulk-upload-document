@@ -226,7 +226,10 @@
 
                                 <% if (workflowProgress && activeStage) { %>
 
-                                    <strong class="d-block mb-2">Dokumen untuk tahap <%= activeStage.name %></strong>
+                                    <div class="ud-upload-instruction">
+                                        <strong>Dokumen untuk tahap <%= activeStage.name %></strong>
+                                        <p>Select the documents you want to upload.</p>
+                                    </div>
 
                                 <% } else { %>
 
@@ -258,12 +261,7 @@
 
                             <div class="ud-upload-footer">
 
-                                <div class="ud-upload-note">
-                                    <span>i</span>
-                                    <p>
-                                        File akan diperiksa kembali sebelum disimpan.
-                                    </p>
-                                </div>
+                                <%- include('./partials/little_information.ejs') %>
 
                                 <button
                                     type="button"
