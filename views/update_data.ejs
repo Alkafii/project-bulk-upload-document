@@ -40,23 +40,62 @@
 
                 <form id="editForm" action="/update_data?id=<%= integration.id %>" method="POST" enctype="multipart/form-data" data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>' data-max-file-size="<%= maxMB * 1024 * 1024 %>" data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>" data-max-files="<%= maxFiles %>" data-allowed-format-label="<%= allowedFormatLabel %>" data-upload-messages='<%= JSON.stringify(uploadMessages) %>' >
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <div class="card border-0 shadow-sm mb-4">
-                        <div class="card-body p-4 upload-card-body">
-                            <div class="form-row">
-                                <div class="form-group col-md-6">
-                                    <label>Partner Name</label>
-                                    <input class="form-control" name="institutionName" maxlength="256" value="<%= integration.name %>" required>
+                    <div class="card border-0 shadow-sm mb-4 workflow-current-card">
+
+                        <div class="card-header bg-white border-0 px-4 pt-4">
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+                                <div>
+                                    <h5 class="workflow-heading mb-1">
+                                        Current Documents
+                                    </h5>
+
+                                    <p class="workflow-description mb-0">
+                                        Dokumen yang sudah tersimpan dan dikelompokkan berdasarkan tahapan workflow.
+                                    </p>
                                 </div>
 
-                                <div class="form-group col-md-6">
-                                    <div class="form-group">
-                                        <label for="integrationType">API Name <span class="text-danger">*</span></label>
-                                        <%- include('./partials/dropdown.ejs') %>
-                                    </div>
-                                </div>
+                                <span class="workflow-current-total">
+                                    <i class="fas fa-folder-open mr-1"></i>
+                                    <%= totalDocuments %> Documents
+                                </span>
 
                             </div>
+
                         </div>
+
+
+                        <div class="card-body p-4 upload-card-body">
+
+                            <div id="mainDocListContainer">
+
+                                <%- documentsHTML %>
+
+                            </div>
+
+
+                            <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap">
+
+                                <nav>
+                                    <ul
+                                        class="pagination pagination-sm mb-0"
+                                        id="mainPaginationControls"
+                                    ></ul>
+                                </nav>
+
+                                <button
+                                    type="button"
+                                    id="updateBtn"
+                                    class="btn btn-primary d-none mt-2 mt-md-0"
+                                >
+                                    Update
+                                </button>
+
+                            </div>
+
+                        </div>
+
                     </div>
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-header bg-white font-weight-bold pt-4 px-4 border-0 pb-0">

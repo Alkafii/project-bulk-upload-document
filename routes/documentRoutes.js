@@ -407,151 +407,95 @@ router.get("/read_data", checkAuth, async (req, res) => {
     const workflowProgress =
         await getIntegrationWorkflowProgress(id);
 
-    const itemsPerPage = 10;
-    let currentPage = Number(req.query.page);
+    const summaryResult = await db.query(`
+        SELECT
+            COUNT(*)::int AS total_documents,
+            COALESCE(SUM(file_size), 0)::bigint AS total_file_size
+        FROM uploaded_documents
+        WHERE upload_document_id = $1
+        `, [id]);
 
-    if (!Number.isInteger(currentPage) || currentPage < 1) {
-      currentPage = 1;
-    }
+    const totalDocuments = Number(
+        summaryResult.rows[0].total_documents
+    );
 
-    const summaryResult = await db.query( `SELECT COUNT(*)::int AS total_documents, COALESCE(SUM(file_size), 0)::bigint AS total_file_size FROM uploaded_documents WHERE upload_document_id = $1`, [id] );
-
-    const totalDocuments = Number(summaryResult.rows[0].total_documents);
     const totalSize = (
-      Number(summaryResult.rows[0].total_file_size) /
-      (1024 * 1024)
+        Number(summaryResult.rows[0].total_file_size) /
+        (1024 * 1024)
     ).toFixed(2);
 
-    let totalPages = Math.ceil(totalDocuments / itemsPerPage);
+    // Ambil dokumen lama yang belum memiliki relasi
+    // dengan snapshot jenis dokumen workflow.
+    const unassignedResult = await db.query(
+        `
+        SELECT
+            id,
+            document_name,
+            original_filename,
+            file_size
+        FROM uploaded_documents
+        WHERE upload_document_id = $1
+        AND workflow_document_id IS NULL
+        ORDER BY id ASC
+        `,
+        [id]
+    );
 
-    if (totalPages < 1) {
-      totalPages = 1;
-    }
+    let unassignedDocumentsHTML = "";
 
-    if (currentPage > totalPages) {
-      currentPage = totalPages;
-    }
+    if (unassignedResult.rows.length > 0) {
+        unassignedDocumentsHTML = `
+            <div class="workflow-unassigned-section">
+                <div class="workflow-unassigned-heading">
+                    <div>
+                        <strong>Dokumen Lainnya</strong>
+                        <p>
+                            Dokumen yang belum terhubung dengan
+                            jenis dokumen pada workflow.
+                        </p>
+                    </div>
 
-    const offset = (currentPage - 1) * itemsPerPage;
-
-    const docs = await db.query( `SELECT id, document_name, original_filename, mime_type, file_size, created_at FROM uploaded_documents WHERE upload_document_id = $1 ORDER BY id ASC LIMIT $2 OFFSET $3`, [id, itemsPerPage, offset] );
-
-    let documentsHTML = "";
-
-    if (docs.rows.length === 0) {
-      documentsHTML = `
-        <div class="text-muted text-center py-4">
-          Belum ada dokumen.
-        </div>
-      `;
-    } else {
-      for (let i = 0; i < docs.rows.length; i++) {
-        const doc = docs.rows[i];
-
-        const documentNumber = offset + i + 1;
-        const fileSize = (
-          Number(doc.file_size) /
-          (1024 * 1024)
-        ).toFixed(2);
-
-        let rowClass = "";
-
-        if (i !== docs.rows.length - 1) {
-            rowClass = "border-bottom pb-3 mb-3";
-        }
-
-        documentsHTML += `<div class="main-doc-item d-flex flex-wrap justify-content-between align-items-start ${rowClass}">
-                            <div class="d-flex pr-3">
-                              <div class="font-weight-bold text-muted mr-3" style="min-width: 25px;" >
-                                ${documentNumber}.
-                              </div>
-                              <div>
-                                <div class="font-weight-bold">
-                                  ${escapeHTML(doc.document_name)}
-                                </div>
-                                <small class="text-muted">
-                                  ${escapeHTML(doc.original_filename)}
-                                  ·
-                                  ${fileSize} MB
-                                </small>
-                              </div>
-                            </div>
-                            <div class="pt-1">
-                              <a class="btn btn-sm btn-outline-primary" href="/view_file?documentId=${encodeURIComponent(doc.id)}" target="_blank"> View </a>
-                            </div>
-                          </div>
-                        `;
-      }
-    }
-
-    let paginationHTML = "";
-
-    if (totalPages > 1) {
-        const pageNumbers = new Set();
-
-        pageNumbers.add(1);
-        pageNumbers.add(totalPages);
-
-        const startPage = Math.max(1, currentPage - 2);
-        const endPage = Math.min(totalPages, currentPage + 2);
-
-        for (let page = startPage; page <= endPage; page++) {
-            pageNumbers.add(page);
-        }
-
-        const visiblePages = [...pageNumbers].sort((a, b) => a - b);
-
-        paginationHTML = `
-            <nav class="mt-4" aria-label="Document pagination">
-                <ul class="pagination pagination-sm mb-0">
+                    <span>
+                        ${unassignedResult.rows.length} file
+                    </span>
+                </div>
         `;
 
-        paginationHTML += `
-            <li class="page-item ${currentPage === 1 ? "disabled" : ""}">
-                ${
-                    currentPage === 1
-                        ? `<span class="page-link">&laquo;</span>`
-                        : `<a class="page-link" href="/read_data?id=${id}&page=${currentPage - 1}">&laquo;</a>`
-                }
-            </li>
-        `;
+        for (const doc of unassignedResult.rows) {
+            const fileSize = (
+                Number(doc.file_size) /
+                (1024 * 1024)
+            ).toFixed(2);
 
-        let previousPage = 0;
+            unassignedDocumentsHTML += `
+                <div class="workflow-file-item">
+                    <div class="workflow-file-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
 
-        for (const page of visiblePages) {
-            if (previousPage > 0 && page - previousPage > 1) {
-                paginationHTML += `
-                    <li class="page-item disabled">
-                        <span class="page-link">&hellip;</span>
-                    </li>
-                `;
-            }
+                    <div class="workflow-file-information">
+                        <strong>
+                            ${escapeHTML(doc.document_name)}
+                        </strong>
 
-            paginationHTML += `
-                <li class="page-item ${page === currentPage ? "active" : ""}">
-                    <a class="page-link" href="/read_data?id=${id}&page=${page}">
-                        ${page}
+                        <small>
+                            ${escapeHTML(doc.original_filename)}
+                            · ${fileSize} MB
+                        </small>
+                    </div>
+
+                    <a
+                        href="/view_file?documentId=${encodeURIComponent(doc.id)}"
+                        target="_blank"
+                        class="workflow-file-view"
+                    >
+                        View
                     </a>
-                </li>
+                </div>
             `;
-
-            previousPage = page;
         }
 
-        paginationHTML += `
-            <li class="page-item ${currentPage === totalPages ? "disabled" : ""}">
-                ${
-                    currentPage === totalPages
-                        ? `<span class="page-link">&raquo;</span>`
-                        : `<a class="page-link" href="/read_data?id=${id}&page=${currentPage + 1}">&raquo;</a>`
-                }
-            </li>
-        `;
-
-        paginationHTML += `
-                </ul>
-            </nav>
-        `;
+        unassignedDocumentsHTML += `</div>`;
     }
 
     return res.render("read_data.ejs", {
@@ -559,8 +503,8 @@ router.get("/read_data", checkAuth, async (req, res) => {
         workflowProgress,
         totalDocuments,
         totalSize,
-        documentsHTML,
-        paginationHTML,
+        unassignedDocumentsHTML,
+
         successMessage: req.flash("success")[0] || "",
         errorMessage: req.flash("error")[0] || ""
     });
@@ -828,12 +772,12 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
     const integration = await getIntegration(id, req);
 
-    if (!integration) {
-        return res.status(404).send("Data integrasi tidak ditemukan.");
-    }
-
     const workflowProgress =
         await getIntegrationWorkflowProgress(id);
+
+    if (!integration) {
+      return res.status(404).send("Data integrasi tidak ditemukan.");
+    }
 
     const activeStage = workflowProgress.activeStage;
 
@@ -846,18 +790,17 @@ router.get("/update_data", checkAuth, async (req, res) => {
         : [];
 
     const result = await db.query(
-        `SELECT
-            id,
-            workflow_document_id,
-            document_name,
-            original_filename,
-            mime_type,
-            file_size,
-            created_at
-        FROM uploaded_documents
-        WHERE upload_document_id = $1
-        ORDER BY id ASC`,
-        [id]
+      `SELECT
+        id,
+        document_name,
+        original_filename,
+        mime_type,
+        file_size,
+        created_at
+       FROM uploaded_documents
+       WHERE upload_document_id = $1
+       ORDER BY id ASC`,
+      [id]
     );
 
     const documents = result.rows;
@@ -880,56 +823,366 @@ router.get("/update_data", checkAuth, async (req, res) => {
     let documentsHTML = "";
 
     if (documents.length === 0) {
-      documentsHTML = `<p class="text-muted text-center py-4">
-                         There are no documents yet.
-                       </p>`;
+
+        documentsHTML = `
+            <div class="text-center text-muted py-5">
+                <i class="fas fa-folder-open mb-3"
+                style="font-size: 30px;"></i>
+
+                <p class="mb-0">
+                    Belum ada dokumen yang diunggah.
+                </p>
+            </div>
+        `;
+
     } else {
-      for (let i = 0; i < documents.length; i++) {
-        const doc = documents[i];
 
-        const fileSize = (Number(doc.file_size) / (1024 * 1024)).toFixed(2);
+        // Catat seluruh ID file yang sudah terhubung
+        // dengan document snapshot.
+        const assignedFileIds = new Set();
 
-        documentsHTML += `<div class="doc-row main-doc-item">
-                            <div class="d-flex align-items-start w-100">
-                              <div class="font-weight-bold text-muted mr-3" style="font-size: 16px; min-width: 25px;" >
-                                ${i + 1}.
-                              </div>
+        let documentNumber = 0;
 
-                              <div class="flex-fill">
-                                <div class="d-flex align-items-start w-100 mb-1">
-                                  <div>
-                                    <div class="font-weight-bold document-name" style="font-size: 16px;">
-                                      ${escapeHTML(doc.document_name)}
-                                    </div>
-                                    <div class="small text-muted mb-1">
-                                      ${escapeHTML(doc.original_filename)}
-                                      · ${fileSize} MB
-                                    </div>
-                                  </div>
+        // =========================================
+        // WORKFLOW STAGES
+        // =========================================
 
-                                  <label class="text-danger small mb-0 font-weight-bold d-flex align-items-center ml-auto pt-1" style="cursor: pointer; user-select: none; flex-shrink: 0;" >
-                                    <input type="checkbox" name="deleteDocumentIds" value="${encodeURIComponent(doc.id)}" class="delete-doc mr-1" style="cursor: pointer;" >
-                                    Delete
-                                  </label>
+        for (const stage of workflowProgress.stages) {
+
+            let stageHTML = "";
+            let stageFileCount = 0;
+
+            for (const workflowDocument of stage.documents) {
+
+                const files = workflowDocument.files || [];
+
+                if (files.length === 0) {
+                    continue;
+                }
+
+                let documentHTML = "";
+
+                for (const file of files) {
+
+                    assignedFileIds.add(String(file.id));
+
+                    documentNumber++;
+
+                    const fileSize = (
+                        Number(file.file_size) /
+                        (1024 * 1024)
+                    ).toFixed(2);
+
+                    documentHTML += `
+                        <div class="doc-row main-doc-item workflow-current-file">
+
+                            <div class="workflow-current-file-content">
+
+                                <div class="workflow-current-file-number">
+                                    ${documentNumber}.
                                 </div>
 
-                                <a class="small font-weight-bold d-block mb-3" href="/view_file?documentId=${encodeURIComponent(doc.id)}" target="_blank" >
-                                  View Document
-                                </a>
+                                <div class="workflow-current-file-information">
 
-                                <div class="w-100">
-                                  <label class="small font-weight-bold mb-2 text-dark"> Replace (optional) </label>
-                                  <div class="custom-file w-100">
-                                    <input type="file" class="custom-file-input replacement-file" id="replace_${doc.id}" name="replacementFiles" data-id="${doc.id}" accept="${uploadConfig.allowedAccept}" >
-                                    <label class="custom-file-label small text-muted" for="replace_${doc.id}" style="border-color: #ced4da; background-color: #fff;" >
-                                      Choose file or drag here...
-                                    </label>
-                                  </div>
+                                    <div class="workflow-current-file-heading">
+
+                                        <div class="flex-fill">
+
+                                            <div class="document-name">
+                                                ${escapeHTML(workflowDocument.name)}
+                                            </div>
+
+                                            <div class="workflow-current-file-name">
+                                                ${escapeHTML(file.original_filename)}
+                                                · ${fileSize} MB
+                                            </div>
+
+                                        </div>
+
+                                        <label class="workflow-delete-label">
+
+                                            <input
+                                                type="checkbox"
+                                                name="deleteDocumentIds"
+                                                value="${encodeURIComponent(file.id)}"
+                                                class="delete-doc"
+                                            >
+
+                                            Delete
+
+                                        </label>
+
+                                    </div>
+
+
+                                    <div class="workflow-current-file-actions">
+
+                                        <a
+                                            href="/view_file?documentId=${encodeURIComponent(file.id)}"
+                                            target="_blank"
+                                            class="workflow-current-view"
+                                        >
+                                            <i class="fas fa-eye mr-1"></i>
+                                            View Document
+                                        </a>
+
+                                    </div>
+
+
+                                    <div class="workflow-replacement">
+
+                                        <label>
+                                            Replace Document
+                                            <span>(Optional)</span>
+                                        </label>
+
+                                        <div class="custom-file">
+
+                                            <input
+                                                type="file"
+                                                class="custom-file-input replacement-file"
+                                                id="replace_${file.id}"
+                                                name="replacementFiles"
+                                                data-id="${file.id}"
+                                                accept="${uploadConfig.allowedAccept}"
+                                            >
+
+                                            <label
+                                                class="custom-file-label"
+                                                for="replace_${file.id}"
+                                            >
+                                                Choose replacement file...
+                                            </label>
+
+                                        </div>
+
+                                    </div>
+
                                 </div>
-                              </div>
+
                             </div>
-                          </div>`;
-      }
+
+                        </div>
+                    `;
+                }
+
+                stageFileCount += files.length;
+
+                stageHTML += `
+                    <div class="workflow-current-document-group">
+
+                        <div class="workflow-current-document-heading">
+
+                            <div>
+                                <strong>
+                                    ${escapeHTML(workflowDocument.name)}
+                                </strong>
+
+                                <small>
+                                    ${workflowDocument.isRequired
+                                        ? "Required Document"
+                                        : "Optional Document"}
+                                </small>
+                            </div>
+
+                            <span>
+                                ${files.length} file
+                            </span>
+
+                        </div>
+
+                        <div class="workflow-current-document-files">
+                            ${documentHTML}
+                        </div>
+
+                    </div>
+                `;
+            }
+
+            // Jangan tampilkan stage yang belum memiliki file.
+            if (stageFileCount === 0) {
+                continue;
+            }
+
+            documentsHTML += `
+                <section class="workflow-current-stage">
+
+                    <div class="workflow-current-stage-heading">
+
+                        <div class="workflow-current-stage-number">
+                            ${stage.order}
+                        </div>
+
+                        <div class="workflow-current-stage-information">
+
+                            <strong>
+                                ${escapeHTML(stage.name)}
+                            </strong>
+
+                            <small>
+                                ${stageFileCount} file tersimpan
+                            </small>
+
+                        </div>
+
+                        <span class="workflow-current-stage-badge">
+                            Workflow Stage
+                        </span>
+
+                    </div>
+
+                    <div class="workflow-current-stage-content">
+                        ${stageHTML}
+                    </div>
+
+                </section>
+            `;
+        }
+
+
+        // =========================================
+        // LEGACY / UNASSIGNED DOCUMENTS
+        // =========================================
+
+        const unassignedDocuments = documents.filter(
+            doc => !assignedFileIds.has(String(doc.id))
+        );
+
+        if (unassignedDocuments.length > 0) {
+
+            let legacyHTML = "";
+
+            for (const doc of unassignedDocuments) {
+
+                documentNumber++;
+
+                const fileSize = (
+                    Number(doc.file_size) /
+                    (1024 * 1024)
+                ).toFixed(2);
+
+                legacyHTML += `
+                    <div class="doc-row main-doc-item workflow-current-file">
+
+                        <div class="workflow-current-file-content">
+
+                            <div class="workflow-current-file-number">
+                                ${documentNumber}.
+                            </div>
+
+                            <div class="workflow-current-file-information">
+
+                                <div class="workflow-current-file-heading">
+
+                                    <div class="flex-fill">
+
+                                        <div class="document-name">
+                                            ${escapeHTML(doc.document_name)}
+                                        </div>
+
+                                        <div class="workflow-current-file-name">
+                                            ${escapeHTML(doc.original_filename)}
+                                            · ${fileSize} MB
+                                        </div>
+
+                                    </div>
+
+                                    <label class="workflow-delete-label">
+
+                                        <input
+                                            type="checkbox"
+                                            name="deleteDocumentIds"
+                                            value="${encodeURIComponent(doc.id)}"
+                                            class="delete-doc"
+                                        >
+
+                                        Delete
+
+                                    </label>
+
+                                </div>
+
+                                <div class="workflow-current-file-actions">
+
+                                    <a
+                                        href="/view_file?documentId=${encodeURIComponent(doc.id)}"
+                                        target="_blank"
+                                        class="workflow-current-view"
+                                    >
+                                        <i class="fas fa-eye mr-1"></i>
+                                        View Document
+                                    </a>
+
+                                </div>
+
+                                <div class="workflow-replacement">
+
+                                    <label>
+                                        Replace Document
+                                        <span>(Optional)</span>
+                                    </label>
+
+                                    <div class="custom-file">
+
+                                        <input
+                                            type="file"
+                                            class="custom-file-input replacement-file"
+                                            id="replace_${doc.id}"
+                                            name="replacementFiles"
+                                            data-id="${doc.id}"
+                                            accept="${uploadConfig.allowedAccept}"
+                                        >
+
+                                        <label
+                                            class="custom-file-label"
+                                            for="replace_${doc.id}"
+                                        >
+                                            Choose replacement file...
+                                        </label>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                `;
+            }
+
+            documentsHTML += `
+                <section class="workflow-current-stage workflow-current-legacy">
+
+                    <div class="workflow-current-stage-heading">
+
+                        <div class="workflow-current-stage-number">
+                            <i class="fas fa-folder"></i>
+                        </div>
+
+                        <div class="workflow-current-stage-information">
+
+                            <strong>
+                                Dokumen Lainnya
+                            </strong>
+
+                            <small>
+                                ${unassignedDocuments.length} file belum terhubung dengan workflow
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="workflow-current-stage-content">
+                        ${legacyHTML}
+                    </div>
+
+                </section>
+            `;
+        }
+
     }
 
     const successMessage = req.flash("success")[0] || "";
