@@ -1260,6 +1260,18 @@ router.post("/update_data",checkAuth,upload.fields([
             const newFiles = req.files?.newDocuments || [];
             const replacementFiles = req.files?.replacementFiles || [];
 
+            const deleteIds = ensureArray(
+                req.body.deleteDocumentIds
+            ).map(value => Number(value));
+
+            if (
+                deleteIds.some(id =>
+                    !Number.isSafeInteger(id) || id <= 0
+                )
+            ) {
+                throw new Error("ID dokumen yang akan dihapus tidak valid.");
+            }
+
             const totalFiles = [
                 ...newFiles,
                 ...replacementFiles
