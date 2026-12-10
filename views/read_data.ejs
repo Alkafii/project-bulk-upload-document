@@ -24,7 +24,6 @@
 
             <div class="container-fluid px-0 upload-container">
 
-                <!-- PAGE HEADER -->
                 <div class="page-heading">
 
                     <div>
@@ -77,11 +76,9 @@
                 </div>
 
 
-                <!-- ALERTS -->
                 <%- include('./partials/alerts.ejs') %>
 
 
-                <!-- INTEGRATION INFORMATION -->
                 <div class="card border-0 shadow-sm mb-4">
 
                     <div class="card-body p-4 upload-card-body">
@@ -143,227 +140,198 @@
                 </div>
 
 
-                <!-- ===================================== -->
-                <!-- WORKFLOW INTEGRATION -->
-                <!-- ===================================== -->
-
                 <% if (workflowProgress) { %>
 
-                    <div class="card border-0 shadow-sm mb-4 workflow-overview-card">
+                    <section class="iw-card">
 
-                        <!-- WORKFLOW HEADER -->
-                        <div class="card-header bg-white border-0 px-4 pt-4">
+                        <div class="iw-header">
+                            <div>
+                                <h5>Integration Workflow</h5>
+                                <p>
+                                    Monitoring progres dan kelengkapan dokumen integrasi.
+                                </p>
+                            </div>
 
-                            <div class="d-flex justify-content-between align-items-start flex-wrap">
+                            <span class="iw-overall-status <%= workflowProgress.isCompleted ? 'is-completed' : 'is-progress' %>">
+                                <span class="iw-status-dot"></span>
+                                <%= workflowProgress.isCompleted ? 'Completed' : 'In Progress' %>
+                            </span>
+                        </div>
+
+
+                        <div class="iw-progress-section">
+
+                            <div class="iw-progress-top">
 
                                 <div>
+                                    <span class="iw-label">Overall Progress</span>
 
-                                    <h5 class="workflow-heading mb-1">
-                                        Integration Workflow
-                                    </h5>
-
-                                    <p class="workflow-description mb-0">
-                                        Progress dan kelengkapan dokumen setiap tahapan integrasi.
-                                    </p>
-
+                                    <div class="iw-progress-count">
+                                        <strong>
+                                            <%= workflowProgress.completedRequired %>
+                                        </strong>
+                                        <span>
+                                            dari <%= workflowProgress.totalRequired %>
+                                            dokumen wajib
+                                        </span>
+                                    </div>
                                 </div>
 
+                                <div class="iw-progress-percentage">
+                                    <%= workflowProgress.overallPercent %>%
+                                </div>
 
-                                <% if (workflowProgress.isCompleted) { %>
+                            </div>
 
-                                    <span class="workflow-status completed">
-                                        <i class="fas fa-check-circle mr-1"></i>
-                                        Completed
-                                    </span>
+                            <div class="iw-progress-track">
+                                <div
+                                    class="iw-progress-fill"
+                                    data-progress-value="<%= workflowProgress.overallPercent %>"
+                                ></div>
+                            </div>
 
-                                <% } else { %>
+                            <div class="iw-progress-footer">
+                                <span>
+                                    <%= workflowProgress.completedRequired %>
+                                    dokumen terpenuhi
+                                </span>
 
-                                    <span class="workflow-status in-progress">
-                                        <i class="fas fa-clock mr-1"></i>
-                                        In Progress
-                                    </span>
-
-                                <% } %>
-
+                                <span>
+                                    <%= workflowProgress.totalRequired - workflowProgress.completedRequired %>
+                                    dokumen belum terpenuhi
+                                </span>
                             </div>
 
                         </div>
 
 
-                        <!-- WORKFLOW BODY -->
-                        <div class="card-body p-4">
+                        <div class="iw-current-stage">
 
-
-                            <!-- OVERALL PROGRESS -->
-                            <div class="workflow-overview-progress">
-
-                                <div class="d-flex justify-content-between align-items-end mb-2">
-
-                                    <div>
-
-                                        <div class="workflow-progress-label">
-                                            Overall Progress
-                                        </div>
-
-                                        <div class="workflow-progress-count">
-
-                                            <strong>
-                                                <%= workflowProgress.completedRequired %>
-                                            </strong>
-
-                                            dari
-
-                                            <%= workflowProgress.totalRequired %>
-
-                                            dokumen wajib terpenuhi
-
-                                        </div>
-
-                                    </div>
-
-                                    <div class="workflow-progress-percentage">
-                                        <%= workflowProgress.overallPercent %>%
-                                    </div>
-
-                                </div>
-
-
-                                <div class="progress workflow-progress-track">
-
-                                    <div
-                                        class="progress-bar"
-                                        role="progressbar"
-                                        data-progress-value="<%= workflowProgress.overallPercent %>"
-                                        aria-valuenow="<%= workflowProgress.overallPercent %>"
-                                        aria-valuemin="0"
-                                        aria-valuemax="100"
-                                    ></div>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- CURRENT STAGE -->
                             <% if (workflowProgress.activeStage) { %>
 
-                                <div class="workflow-current-banner">
+                                <div class="iw-current-indicator"></div>
 
-                                    <div class="workflow-current-icon">
-                                        <i class="fas fa-flag"></i>
-                                    </div>
+                                <div class="iw-current-content">
+                                    <span class="iw-label">TAHAPAN SAAT INI</span>
 
-                                    <div>
-
-                                        <small>
-                                            TAHAPAN SAAT INI
-                                        </small>
-
-                                        <strong>
-                                            <%= workflowProgress.activeStage.name %>
-                                        </strong>
-
-                                    </div>
-
+                                    <strong>
+                                        <%= workflowProgress.activeStage.name %>
+                                    </strong>
                                 </div>
+
+                                <span class="iw-current-count">
+                                    <%= workflowProgress.activeStage.completedRequired %>
+                                    /
+                                    <%= workflowProgress.activeStage.totalRequired %>
+                                    dokumen
+                                </span>
 
                             <% } else { %>
 
-                                <div class="workflow-finished-banner">
+                                <div class="iw-current-indicator is-completed"></div>
 
-                                    <i class="fas fa-check-circle"></i>
+                                <div class="iw-current-content">
+                                    <span class="iw-label">STATUS INTEGRASI</span>
 
-                                    <div>
-
-                                        <strong>
-                                            Seluruh tahapan telah selesai
-                                        </strong>
-
-                                        <small>
-                                            Semua dokumen wajib telah terpenuhi.
-                                        </small>
-
-                                    </div>
-
+                                    <strong>
+                                        Seluruh tahapan telah selesai
+                                    </strong>
                                 </div>
+
+                                <span class="iw-current-count is-completed">
+                                    100% selesai
+                                </span>
 
                             <% } %>
 
+                        </div>
 
-                            <div class="workflow-accordion">
+
+                        <div class="iw-stage-section">
+
+                            <div class="iw-section-heading">
+                                <div>
+                                    <h6>Rincian Tahapan</h6>
+                                    <p>
+                                        Buka setiap tahapan untuk melihat kelengkapan dokumen.
+                                    </p>
+                                </div>
+
+                                <span>
+                                    <%= workflowProgress.stages.length %> tahapan
+                                </span>
+                            </div>
+
+
+                            <div class="iw-stage-list">
 
                                 <% workflowProgress.stages.forEach((stage, index) => { %>
 
                                     <details
-                                        class="workflow-accordion-item <%= stage.status === 'COMPLETED' ? 'is-completed' : stage.status === 'IN_PROGRESS' ? 'is-active' : 'is-pending' %>"
+                                        class="iw-stage <%= stage.status === 'COMPLETED' ? 'is-completed' : stage.status === 'IN_PROGRESS' ? 'is-active' : 'is-pending' %>"
                                         <%= stage.status === 'IN_PROGRESS' || (workflowProgress.isCompleted && index === workflowProgress.stages.length - 1) ? 'open' : '' %>
                                     >
 
-                                        <!-- ACCORDION HEADER -->
-                                        <summary class="workflow-accordion-header">
+                                        <summary class="iw-stage-summary">
 
-                                            <div class="workflow-accordion-number">
-
+                                            <div class="iw-stage-number">
                                                 <% if (stage.status === 'COMPLETED') { %>
-                                                    <i class="fas fa-check"></i>
+                                                    <span class="iw-checkmark">✓</span>
                                                 <% } else { %>
-                                                    <%= index + 1 %>
+                                                    <%= String(index + 1).padStart(2, '0') %>
                                                 <% } %>
-
                                             </div>
 
-                                            <div class="workflow-accordion-information">
 
+                                            <div class="iw-stage-info">
                                                 <strong>
                                                     <%= stage.name %>
                                                 </strong>
 
-                                                <small>
+                                                <span>
                                                     <%= stage.completedRequired %>
                                                     dari
                                                     <%= stage.totalRequired %>
-                                                    dokumen wajib terpenuhi
-                                                </small>
-
+                                                    dokumen wajib
+                                                </span>
                                             </div>
 
-                                            <div class="workflow-accordion-status">
+
+                                            <div class="iw-stage-status">
 
                                                 <% if (stage.status === 'COMPLETED') { %>
 
-                                                    <span class="workflow-status completed">
-                                                        Completed
+                                                    <span class="iw-status-text is-completed">
+                                                        Selesai
                                                     </span>
 
                                                 <% } else if (stage.status === 'IN_PROGRESS') { %>
 
-                                                    <span class="workflow-status in-progress">
-                                                        In Progress
+                                                    <span class="iw-status-text is-active">
+                                                        Sedang Berjalan
                                                     </span>
 
                                                 <% } else { %>
 
-                                                    <span class="workflow-status pending">
-                                                        Pending
+                                                    <span class="iw-status-text is-pending">
+                                                        Belum Dimulai
                                                     </span>
 
                                                 <% } %>
 
                                             </div>
 
-                                            <div class="workflow-accordion-chevron">
-                                                <i class="fas fa-chevron-down"></i>
-                                            </div>
+
+                                            <span class="iw-chevron"></span>
 
                                         </summary>
 
 
-                                        <!-- ACCORDION CONTENT -->
-                                        <div class="workflow-accordion-content">
+                                        <div class="iw-stage-content">
 
                                             <% if (stage.documents.length === 0) { %>
 
-                                                <div class="workflow-empty">
+                                                <div class="iw-empty">
                                                     Belum ada jenis dokumen pada tahapan ini.
                                                 </div>
 
@@ -371,99 +339,91 @@
 
                                                 <% stage.documents.forEach((document) => { %>
 
-                                                    <div class="workflow-checklist-item">
+                                                    <div class="iw-document">
 
-                                                        <!-- DOCUMENT INFORMATION -->
-                                                        <div class="workflow-checklist-main">
+                                                        <div class="iw-document-row">
 
-                                                            <div class="workflow-checklist-icon <%= document.isComplete ? 'is-complete' : 'is-missing' %>">
+                                                            <div class="iw-document-info">
+
+                                                                <span class="iw-document-indicator <%= document.isComplete ? 'is-complete' : 'is-incomplete' %>">
+                                                                    <%= document.isComplete ? '✓' : '–' %>
+                                                                </span>
+
+                                                                <div>
+                                                                    <strong>
+                                                                        <%= document.name %>
+                                                                    </strong>
+
+                                                                    <small>
+                                                                        <%= document.isRequired ? 'Wajib' : 'Opsional' %>
+                                                                    </small>
+                                                                </div>
+
+                                                            </div>
+
+
+                                                            <div class="iw-document-status">
 
                                                                 <% if (document.isComplete) { %>
-                                                                    <i class="fas fa-check"></i>
+
+                                                                    <span class="is-complete">
+                                                                        <%= document.uploadedFileCount %>
+                                                                        file tersedia
+                                                                    </span>
+
+                                                                <% } else if (document.isRequired) { %>
+
+                                                                    <span class="is-incomplete">
+                                                                        Belum diunggah
+                                                                    </span>
+
                                                                 <% } else { %>
-                                                                    <i class="fas fa-file-alt"></i>
+
+                                                                    <span class="is-optional">
+                                                                        Belum diunggah
+                                                                    </span>
+
                                                                 <% } %>
 
                                                             </div>
 
-                                                            <div class="workflow-checklist-information">
-
-                                                                <strong>
-                                                                    <%= document.name %>
-                                                                </strong>
-
-                                                                <small>
-                                                                    <% if (document.isRequired) { %>
-                                                                        Dokumen wajib
-                                                                    <% } else { %>
-                                                                        Dokumen opsional
-                                                                    <% } %>
-                                                                </small>
-
-                                                            </div>
-
                                                         </div>
 
 
-                                                        <!-- DOCUMENT STATUS -->
-                                                        <div class="workflow-checklist-result">
-
-                                                            <% if (document.isComplete) { %>
-
-                                                                <span class="document-complete-label">
-                                                                    <i class="fas fa-check-circle mr-1"></i>
-                                                                    <%= document.uploadedFileCount %>
-                                                                    file tersedia
-                                                                </span>
-
-                                                            <% } else { %>
-
-                                                                <span class="document-missing-label">
-                                                                    Belum diunggah
-                                                                </span>
-
-                                                            <% } %>
-
-                                                        </div>
-
-
-                                                        <!-- UPLOADED FILES -->
                                                         <% if (document.files.length > 0) { %>
 
-                                                            <div class="workflow-checklist-files">
+                                                            <div class="iw-file-list">
 
                                                                 <% document.files.forEach((file) => { %>
 
-                                                                    <div class="workflow-file-item">
+                                                                    <div class="iw-file">
 
-                                                                        <div class="workflow-file-icon">
-                                                                            <i class="fas fa-file-alt"></i>
+                                                                        <div class="iw-file-info">
+                                                                            <span class="iw-file-symbol">FILE</span>
+
+                                                                            <div>
+                                                                                <strong>
+                                                                                    <%= file.original_filename %>
+                                                                                </strong>
+
+                                                                                <small>
+                                                                                    <%= (
+                                                                                        Number(file.file_size) /
+                                                                                        (1024 * 1024)
+                                                                                    ).toFixed(2) %>
+                                                                                    MB
+                                                                                </small>
+                                                                            </div>
                                                                         </div>
 
-                                                                        <div class="workflow-file-information">
-
-                                                                            <strong>
-                                                                                <%= file.original_filename %>
-                                                                            </strong>
-
-                                                                            <small>
-                                                                                <%= (
-                                                                                    Number(file.file_size) /
-                                                                                    (1024 * 1024)
-                                                                                ).toFixed(2) %>
-                                                                                MB
-                                                                            </small>
-
-                                                                            <a
-                                                                                href="/view_file?documentId=<%= file.id %>"
-                                                                                target="_blank"
-                                                                                class="workflow-file-view"
-                                                                            >
-                                                                                <i class="fas fa-eye mr-1"></i>
-                                                                                View Document
-                                                                            </a>
-
-                                                                        </div>
+                                                                        <a
+                                                                            href="/view_file?documentId=<%= file.id %>"
+                                                                            target="_blank"
+                                                                            rel="noopener noreferrer"
+                                                                            class="iw-file-link"
+                                                                        >
+                                                                            View
+                                                                        </a>
 
                                                                     </div>
 
@@ -487,29 +447,23 @@
 
                             </div>
 
-
-                            <!-- UNASSIGNED DOCUMENTS -->
-                            <% if (unassignedDocumentsHTML) { %>
-
-                                <%- unassignedDocumentsHTML %>
-
-                            <% } %>
-
-
                         </div>
-                        <!-- END WORKFLOW BODY -->
 
-                    </div>
-                    <!-- END WORKFLOW CARD -->
+
+                        <% if (unassignedDocumentsHTML) { %>
+
+                            <div class="iw-other-documents">
+                                <%- unassignedDocumentsHTML %>
+                            </div>
+
+                        <% } %>
+
+                    </section>
 
 
                 <% } else { %>
 
-
-                    <!-- ===================================== -->
-                    <!-- LEGACY INTEGRATION DOCUMENTS -->
-                    <!-- ===================================== -->
-
+                
                     <div class="card border-0 shadow-sm mb-4">
 
                         <div class="card-header bg-white border-0 px-4 pt-4">
@@ -560,28 +514,17 @@
     </div>
 
 
-    <!-- PROGRESS BAR SCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll("[data-progress-value]").forEach(function (bar) {
+                const value = Number(bar.dataset.progressValue);
 
-            const progressBars = document.querySelectorAll(
-                "[data-progress-value]"
-            );
-
-            progressBars.forEach(function (progressBar) {
-
-                const rawValue = Number(
-                    progressBar.dataset.progressValue
-                );
-
-                const progressValue = Number.isFinite(rawValue)
-                    ? Math.min(100, Math.max(0, rawValue))
+                const progress = Number.isFinite(value)
+                    ? Math.min(100, Math.max(0, value))
                     : 0;
 
-                progressBar.style.width = progressValue + "%";
-
+                bar.style.width = progress + "%";
             });
-
         });
     </script>
 
