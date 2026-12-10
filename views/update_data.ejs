@@ -52,7 +52,11 @@
                                     </h5>
 
                                     <p class="workflow-description mb-0">
-                                        Dokumen yang sudah tersimpan dan dikelompokkan berdasarkan tahapan workflow.
+                                        <% if (workflowProgress) { %>
+                                            Dokumen yang sudah tersimpan dan dikelompokkan berdasarkan tahapan workflow.
+                                        <% } else { %>
+                                            Dokumen yang sudah tersimpan pada integrasi ini.
+                                        <% } %>
                                     </p>
                                 </div>
 
