@@ -256,7 +256,7 @@
 
                             const selectedOption = this.options[this.selectedIndex];
 
-                            item.name = selectedOption
+                            item.name = this.value && selectedOption
                                 ? selectedOption.text.trim()
                                 : "";
                         });
