@@ -48,7 +48,6 @@
                 </div>
             </div>
 
-            <!-- ADD DOCUMENT TYPE -->
             <div class="card shadow-sm border-0 rounded-lg mb-4">
                 <div class="card-body p-4">
 
@@ -72,9 +71,9 @@
                     >
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-                        <div class="form-row align-items-end">
+                        <div class="form-row align-items-end mb-0">
 
-                            <div class="form-group col-lg-5">
+                            <div class="form-group col-lg-5 mb-0">
                                 <label for="documentName" class="font-weight-bold">
                                     Document Name
                                 </label>
@@ -89,7 +88,7 @@
                                 >
                             </div>
 
-                            <div class="form-group col-lg-4">
+                            <div class="form-group col-lg-4 mb-0">
                                 <label for="stageId" class="font-weight-bold">
                                     Workflow Stage
                                 </label>
@@ -109,8 +108,8 @@
                                 </select>
                             </div>
 
-                            <div class="form-group col-lg-2">
-                                <div class="custom-control custom-checkbox mb-2">
+                            <div class="form-group col-lg-2 mb-0">
+                                <div class="custom-control custom-checkbox mb-0">
                                     <input
                                         type="checkbox"
                                         class="custom-control-input"
@@ -124,7 +123,7 @@
                                 </div>
                             </div>
 
-                            <div class="form-group col-lg-1">
+                            <div class="form-group col-lg-1 mb-0">
                                 <button type="submit" class="btn btn-primary btn-block">
                                     Add
                                 </button>
@@ -136,7 +135,6 @@
                 </div>
             </div>
 
-            <!-- DOCUMENT TYPE TABLE -->
             <div class="integration-table-card">
 
                 <div class="integration-table-topbar">
@@ -293,7 +291,6 @@
                         </table>
                     </div>
 
-                    <!-- EDIT MODALS -->
                     <% documents.forEach(document => { %>
 
                         <div
