@@ -424,10 +424,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
         (1024 * 1024)
     ).toFixed(2);
 
-    // Ambil dokumen lama yang belum memiliki relasi
-    // dengan snapshot jenis dokumen workflow.
-    const unassignedResult = await db.query(
-        `
+    const unassignedResult = await db.query(`
         SELECT
             id,
             document_name,
@@ -435,10 +432,15 @@ router.get("/read_data", checkAuth, async (req, res) => {
             file_size
         FROM uploaded_documents
         WHERE upload_document_id = $1
-        AND workflow_document_id IS NULL
-        ORDER BY id ASC
-        `,
-        [id]
+        AND (
+            $2::boolean = FALSE
+            OR workflow_document_id IS NULL
+        )
+        ORDER BY id ASC`,
+        [
+            id,
+            Boolean(workflowProgress)
+        ]
     );
 
     let unassignedDocumentsHTML = "";
@@ -448,10 +450,13 @@ router.get("/read_data", checkAuth, async (req, res) => {
             <div class="workflow-unassigned-section">
                 <div class="workflow-unassigned-heading">
                     <div>
-                        <strong>Dokumen Lainnya</strong>
+                        <strong>
+                            ${workflowProgress ? "Dokumen Lainnya" : "Daftar Dokumen"}
+                        </strong>
                         <p>
-                            Dokumen yang belum terhubung dengan
-                            jenis dokumen pada workflow.
+                            ${workflowProgress
+                                ? "Dokumen yang belum terhubung dengan jenis dokumen pada workflow."
+                                : "Daftar seluruh dokumen yang tersimpan pada integrasi ini."}
                         </p>
                     </div>
 

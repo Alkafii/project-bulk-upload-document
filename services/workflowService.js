@@ -1,15 +1,5 @@
 import db from "../config/database.js";
 
-/**
- * Mengambil progres workflow sebuah integrasi.
- *
- * Status dihitung dari:
- * - Snapshot tahapan integrasi
- * - Snapshot jenis dokumen
- * - File yang terhubung ke setiap jenis dokumen
- *
- * Tidak ada status yang disimpan atau diubah di database.
- */
 export async function getIntegrationWorkflowProgress(integrationId) {
     if (
         !Number.isSafeInteger(Number(integrationId)) ||
@@ -103,9 +93,7 @@ export async function getIntegrationWorkflowProgress(integrationId) {
     const stages = [...stagesMap.values()];
 
     if (stages.length === 0) {
-        throw new Error(
-            "Snapshot workflow untuk integrasi ini tidak ditemukan."
-        );
+        return null;
     }
 
     // 3. Ambil detail file untuk setiap jenis dokumen.
