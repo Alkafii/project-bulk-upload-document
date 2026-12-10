@@ -242,12 +242,33 @@
 
                     const label = row.querySelector("[data-document-label]");
                     const documentSelect = row.querySelector("[data-document-type]");
+                    const legacyDocumentName = row.querySelector("[data-legacy-document-name]");
                     const fileInfo = row.querySelector("[data-file-info]");
                     const removeButton = row.querySelector("[data-remove-document]");
 
                     label.textContent = "Document #" + (index + 1);
 
-                    documentSelect.value = item.workflowDocumentId;
+                    if (documentSelect) {
+                        documentSelect.value = item.workflowDocumentId;
+
+                        documentSelect.addEventListener("change", function() {
+                            item.workflowDocumentId = this.value;
+
+                            const selectedOption = this.options[this.selectedIndex];
+
+                            item.name = selectedOption
+                                ? selectedOption.text.trim()
+                                : "";
+                        });
+                    }
+
+                    if (legacyDocumentName) {
+                        legacyDocumentName.value = item.name;
+
+                        legacyDocumentName.addEventListener("input", function() {
+                            item.name = this.value.trim();
+                        });
+                    }
 
                     fileInfo.textContent =
                         item.file.name + " · " +
