@@ -290,247 +290,198 @@
                             <% } %>
 
 
-                            <!-- WORKFLOW STEPS -->
-                            <div class="workflow-step-list">
+                            <div class="workflow-accordion">
 
                                 <% workflowProgress.stages.forEach((stage, index) => { %>
 
-                                    <div class="workflow-step <%= stage.status === 'COMPLETED' ? 'is-completed' : stage.status === 'IN_PROGRESS' ? 'is-active' : 'is-pending' %>">
+                                    <details
+                                        class="workflow-accordion-item <%= stage.status === 'COMPLETED' ? 'is-completed' : stage.status === 'IN_PROGRESS' ? 'is-active' : 'is-pending' %>"
+                                        <%= stage.status === 'IN_PROGRESS' || (workflowProgress.isCompleted && index === workflowProgress.stages.length - 1) ? 'open' : '' %>
+                                    >
 
+                                        <!-- ACCORDION HEADER -->
+                                        <summary class="workflow-accordion-header">
 
-                                        <!-- STEP INDICATOR -->
-                                        <div class="workflow-step-indicator">
+                                            <div class="workflow-accordion-number">
 
-                                            <div class="workflow-step-circle">
+                                                <% if (stage.status === 'COMPLETED') { %>
+                                                    <i class="fas fa-check"></i>
+                                                <% } else { %>
+                                                    <%= index + 1 %>
+                                                <% } %>
+
+                                            </div>
+
+                                            <div class="workflow-accordion-information">
+
+                                                <strong>
+                                                    <%= stage.name %>
+                                                </strong>
+
+                                                <small>
+                                                    <%= stage.completedRequired %>
+                                                    dari
+                                                    <%= stage.totalRequired %>
+                                                    dokumen wajib terpenuhi
+                                                </small>
+
+                                            </div>
+
+                                            <div class="workflow-accordion-status">
 
                                                 <% if (stage.status === 'COMPLETED') { %>
 
-                                                    <i class="fas fa-check"></i>
+                                                    <span class="workflow-status completed">
+                                                        Completed
+                                                    </span>
+
+                                                <% } else if (stage.status === 'IN_PROGRESS') { %>
+
+                                                    <span class="workflow-status in-progress">
+                                                        In Progress
+                                                    </span>
 
                                                 <% } else { %>
 
-                                                    <%= index + 1 %>
+                                                    <span class="workflow-status pending">
+                                                        Pending
+                                                    </span>
 
                                                 <% } %>
 
                                             </div>
 
+                                            <div class="workflow-accordion-chevron">
+                                                <i class="fas fa-chevron-down"></i>
+                                            </div>
 
-                                            <% if (index !== workflowProgress.stages.length - 1) { %>
+                                        </summary>
 
-                                                <div class="workflow-step-line"></div>
+
+                                        <!-- ACCORDION CONTENT -->
+                                        <div class="workflow-accordion-content">
+
+                                            <% if (stage.documents.length === 0) { %>
+
+                                                <div class="workflow-empty">
+                                                    Belum ada jenis dokumen pada tahapan ini.
+                                                </div>
+
+                                            <% } else { %>
+
+                                                <% stage.documents.forEach((document) => { %>
+
+                                                    <div class="workflow-checklist-item">
+
+                                                        <!-- DOCUMENT INFORMATION -->
+                                                        <div class="workflow-checklist-main">
+
+                                                            <div class="workflow-checklist-icon <%= document.isComplete ? 'is-complete' : 'is-missing' %>">
+
+                                                                <% if (document.isComplete) { %>
+                                                                    <i class="fas fa-check"></i>
+                                                                <% } else { %>
+                                                                    <i class="fas fa-file-alt"></i>
+                                                                <% } %>
+
+                                                            </div>
+
+                                                            <div class="workflow-checklist-information">
+
+                                                                <strong>
+                                                                    <%= document.name %>
+                                                                </strong>
+
+                                                                <small>
+                                                                    <% if (document.isRequired) { %>
+                                                                        Dokumen wajib
+                                                                    <% } else { %>
+                                                                        Dokumen opsional
+                                                                    <% } %>
+                                                                </small>
+
+                                                            </div>
+
+                                                        </div>
+
+
+                                                        <!-- DOCUMENT STATUS -->
+                                                        <div class="workflow-checklist-result">
+
+                                                            <% if (document.isComplete) { %>
+
+                                                                <span class="document-complete-label">
+                                                                    <i class="fas fa-check-circle mr-1"></i>
+                                                                    <%= document.uploadedFileCount %>
+                                                                    file tersedia
+                                                                </span>
+
+                                                            <% } else { %>
+
+                                                                <span class="document-missing-label">
+                                                                    Belum diunggah
+                                                                </span>
+
+                                                            <% } %>
+
+                                                        </div>
+
+
+                                                        <!-- UPLOADED FILES -->
+                                                        <% if (document.files.length > 0) { %>
+
+                                                            <div class="workflow-checklist-files">
+
+                                                                <% document.files.forEach((file) => { %>
+
+                                                                    <div class="workflow-file-item">
+
+                                                                        <div class="workflow-file-icon">
+                                                                            <i class="fas fa-file-alt"></i>
+                                                                        </div>
+
+                                                                        <div class="workflow-file-information">
+
+                                                                            <strong>
+                                                                                <%= file.original_filename %>
+                                                                            </strong>
+
+                                                                            <small>
+                                                                                <%= (
+                                                                                    Number(file.file_size) /
+                                                                                    (1024 * 1024)
+                                                                                ).toFixed(2) %>
+                                                                                MB
+                                                                            </small>
+
+                                                                            <a
+                                                                                href="/view_file?documentId=<%= file.id %>"
+                                                                                target="_blank"
+                                                                                class="workflow-file-view"
+                                                                            >
+                                                                                <i class="fas fa-eye mr-1"></i>
+                                                                                View Document
+                                                                            </a>
+
+                                                                        </div>
+
+                                                                    </div>
+
+                                                                <% }) %>
+
+                                                            </div>
+
+                                                        <% } %>
+
+                                                    </div>
+
+                                                <% }) %>
 
                                             <% } %>
 
                                         </div>
 
-
-                                        <!-- STEP CONTENT -->
-                                        <div class="workflow-step-content">
-
-                                            <div class="workflow-step-heading">
-
-                                                <div class="workflow-step-title-group">
-
-                                                    <div class="workflow-step-title">
-                                                        <%= stage.name %>
-                                                    </div>
-
-                                                    <div class="workflow-step-subtitle">
-
-                                                        <%= stage.completedRequired %>
-
-                                                        dari
-
-                                                        <%= stage.totalRequired %>
-
-                                                        dokumen wajib terpenuhi
-
-                                                    </div>
-
-                                                </div>
-
-
-                                                <!-- STAGE STATUS -->
-                                                <div class="workflow-step-status">
-
-                                                    <% if (stage.status === 'COMPLETED') { %>
-
-                                                        <span class="workflow-status completed">
-                                                            Completed
-                                                        </span>
-
-                                                    <% } else if (stage.status === 'IN_PROGRESS') { %>
-
-                                                        <span class="workflow-status in-progress">
-                                                            In Progress
-                                                        </span>
-
-                                                    <% } else { %>
-
-                                                        <span class="workflow-status pending">
-                                                            Pending
-                                                        </span>
-
-                                                    <% } %>
-
-                                                </div>
-
-                                            </div>
-
-
-                                            <!-- DOCUMENT CHECKLIST -->
-                                            <div class="workflow-step-documents">
-
-                                                <% if (stage.documents.length === 0) { %>
-
-                                                    <div class="workflow-empty">
-                                                        Belum ada jenis dokumen pada tahapan ini.
-                                                    </div>
-
-                                                <% } else { %>
-
-
-                                                    <% stage.documents.forEach((document) => { %>
-
-                                                        <div class="workflow-checklist-item">
-
-
-                                                            <!-- DOCUMENT INFORMATION -->
-                                                            <div class="workflow-checklist-main">
-
-                                                                <div class="workflow-checklist-icon <%= document.isComplete ? 'is-complete' : 'is-missing' %>">
-
-                                                                    <% if (document.isComplete) { %>
-
-                                                                        <i class="fas fa-check"></i>
-
-                                                                    <% } else { %>
-
-                                                                        <i class="fas fa-file-alt"></i>
-
-                                                                    <% } %>
-
-                                                                </div>
-
-
-                                                                <div class="workflow-checklist-information">
-
-                                                                    <strong>
-                                                                        <%= document.name %>
-                                                                    </strong>
-
-                                                                    <small>
-
-                                                                        <% if (document.isRequired) { %>
-
-                                                                            Dokumen wajib
-
-                                                                        <% } else { %>
-
-                                                                            Dokumen opsional
-
-                                                                        <% } %>
-
-                                                                    </small>
-
-                                                                </div>
-
-                                                            </div>
-
-
-                                                            <!-- DOCUMENT STATUS -->
-                                                            <div class="workflow-checklist-result">
-
-                                                                <% if (document.isComplete) { %>
-
-                                                                    <span class="document-complete-label">
-
-                                                                        <i class="fas fa-check-circle mr-1"></i>
-
-                                                                        <%= document.uploadedFileCount %>
-
-                                                                        file tersedia
-
-                                                                    </span>
-
-                                                                <% } else { %>
-
-                                                                    <span class="document-missing-label">
-                                                                        Belum diunggah
-                                                                    </span>
-
-                                                                <% } %>
-
-                                                            </div>
-
-
-                                                            <!-- UPLOADED FILES -->
-                                                            <% if (document.files.length > 0) { %>
-
-                                                                <div class="workflow-checklist-files">
-
-                                                                    <% document.files.forEach((file) => { %>
-
-                                                                        <div class="workflow-file-item">
-
-                                                                            <div class="workflow-file-icon">
-                                                                                <i class="fas fa-file-alt"></i>
-                                                                            </div>
-
-
-                                                                            <div class="workflow-file-information">
-
-                                                                                <strong>
-                                                                                    <%= file.original_filename %>
-                                                                                </strong>
-
-                                                                                <small>
-
-                                                                                    <%= (
-                                                                                        Number(file.file_size) /
-                                                                                        (1024 * 1024)
-                                                                                    ).toFixed(2) %>
-
-                                                                                    MB
-
-                                                                                </small>
-
-
-                                                                                <a
-                                                                                    href="/view_file?documentId=<%= file.id %>"
-                                                                                    target="_blank"
-                                                                                    class="workflow-file-view"
-                                                                                >
-
-                                                                                    <i class="fas fa-eye mr-1"></i>
-
-                                                                                    View Document
-
-                                                                                </a>
-
-                                                                            </div>
-
-                                                                        </div>
-
-                                                                    <% }) %>
-
-                                                                </div>
-
-                                                            <% } %>
-
-
-                                                        </div>
-
-                                                    <% }) %>
-
-                                                <% } %>
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
+                                    </details>
 
                                 <% }) %>
 
