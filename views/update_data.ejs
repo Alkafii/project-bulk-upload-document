@@ -250,6 +250,16 @@
 
                     if (documentSelect) {
                         documentSelect.value = item.workflowDocumentId;
+
+                        documentSelect.addEventListener("change", function() {
+                            item.workflowDocumentId = this.value;
+
+                            const selectedOption = this.options[this.selectedIndex];
+
+                            item.name = selectedOption
+                                ? selectedOption.text.trim()
+                                : "";
+                        });
                     }
 
                     if (legacyDocumentName) {
@@ -355,12 +365,14 @@
 
                 data.delete("newDocuments");
                 data.delete("newWorkflowDocumentIds");
+                data.delete("newLegacyDocumentNames");
                 data.delete("replacementDocumentIds");
 
                 if (action === "update") {
 
                     data.delete("newDocuments");
                     data.delete("newWorkflowDocumentIds");
+                    data.delete("newLegacyDocumentNames");
 
                     for (const fileInput of currentReplacements) {
                         data.append(
