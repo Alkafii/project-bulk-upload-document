@@ -266,16 +266,6 @@
                             ? (item.file.size / 1024).toFixed(1) + " KB"
                             : (item.file.size / 1048576).toFixed(2) + " MB");
 
-                    documentSelect.addEventListener("change", function() {
-                        item.workflowDocumentId = this.value;
-
-                        const selectedOption = this.options[this.selectedIndex];
-
-                        item.name = selectedOption
-                            ? selectedOption.text.trim()
-                            : "";
-                    });
-
                     removeButton.addEventListener("click", function() {
                         added.splice(index, 1);
                         render();
@@ -397,10 +387,17 @@
                             item.file.name
                         );
 
-                        data.append(
-                            "newWorkflowDocumentIds",
-                            item.workflowDocumentId
-                        );
+                        if (item.workflowDocumentId) {
+                            data.append(
+                                "newWorkflowDocumentIds",
+                                item.workflowDocumentId
+                            );
+                        } else {
+                            data.append(
+                                "newLegacyDocumentNames",
+                                item.name
+                            );
+                        }
                     }
 
                     save.disabled = true;

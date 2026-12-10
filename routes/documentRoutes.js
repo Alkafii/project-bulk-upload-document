@@ -1338,107 +1338,93 @@ router.post("/update_data",checkAuth,upload.fields([
                 workflowProgress =
                     await getIntegrationWorkflowProgress(id);
 
-                activeStage = workflowProgress.activeStage;
+                if (workflowProgress) {
+                    activeStage = workflowProgress.activeStage;
 
-                if (!activeStage) {
-                    throw new Error(
-                        "Seluruh tahapan workflow telah selesai. Tidak ada tahapan aktif untuk menerima dokumen baru."
+                    if (!activeStage) {
+                        throw new Error(
+                            "Seluruh tahapan workflow telah selesai. Tidak ada tahapan aktif untuk menerima dokumen baru."
+                        );
+                    }
+
+                    activeDocumentMap = new Map(
+                        activeStage.documents.map(document => [
+                            String(document.id),
+                            document
+                        ])
                     );
                 }
-
-                activeDocumentMap = new Map(
-                    activeStage.documents.map(document => [
-                        String(document.id),
-                        document
-                    ])
-                );
             }
-
-            const deleteIds = ensureArray(
-                req.body.deleteDocumentIds
-            ).map(Number);
-
-            const replacementIds = ensureArray(
-                req.body.replacementDocumentIds
-            ).map(Number);
 
             const newWorkflowDocumentIds = ensureArray(
                 req.body.newWorkflowDocumentIds
             ).map(value => String(value).trim());
 
-            for (const docId of deleteIds) {
-                if (!Number.isSafeInteger(docId) || docId <= 0) {
-                    throw new Error(
-                        "ID dokumen yang akan dihapus tidak valid."
-                    );
-                }
-            }
-
-            for (const docId of replacementIds) {
-                if (!Number.isSafeInteger(docId) || docId <= 0) {
-                    throw new Error(
-                        "ID dokumen pengganti tidak valid."
-                    );
-                }
-            }
-
-            if (new Set(deleteIds).size !== deleteIds.length) {
-                throw new Error(
-                    "Terdapat ID dokumen penghapusan yang duplikat."
-                );
-            }
-
-            if (
-                new Set(replacementIds).size !==
-                replacementIds.length
-            ) {
-                throw new Error(
-                    "Terdapat ID dokumen pengganti yang duplikat."
-                );
-            }
-
-            for (const docId of replacementIds) {
-                if (deleteIds.includes(docId)) {
-                    throw new Error(
-                        "Dokumen yang sama tidak bisa dihapus dan diganti sekaligus."
-                    );
-                }
-            }
-
-            if (replacementIds.length !== replacementFiles.length) {
-                throw new Error(
-                    "Jumlah ID dokumen pengganti tidak sesuai dengan jumlah file."
-                );
-            }
-
-            if (
-                newWorkflowDocumentIds.length !==
-                newFiles.length
-            ) {
-                throw new Error(
-                    "Jumlah jenis dokumen tidak sesuai dengan jumlah file baru."
-                );
-            }
+            const newLegacyDocumentNames = ensureArray(
+                req.body.newLegacyDocumentNames
+            ).map(value => text(value, 255));
 
             const selectedDocuments = [];
 
-            for (const documentId of newWorkflowDocumentIds) {
-                if (!/^[1-9]\d*$/.test(documentId)) {
-                    throw new Error(
-                        "ID jenis dokumen tidak valid."
-                    );
+            if (newFiles.length > 0) {
+
+                if (workflowProgress) {
+
+                    if (
+                        newWorkflowDocumentIds.length !== newFiles.length ||
+                        newLegacyDocumentNames.length > 0
+                    ) {
+                        throw new Error(
+                            "Jumlah atau jenis dokumen workflow tidak sesuai dengan file yang diunggah."
+                        );
+                    }
+
+                    for (const documentId of newWorkflowDocumentIds) {
+                        if (!/^[1-9]\d*$/.test(documentId)) {
+                            throw new Error(
+                                "ID jenis dokumen tidak valid."
+                            );
+                        }
+
+                        const selectedDocument =
+                            activeDocumentMap.get(documentId);
+
+                        if (!selectedDocument) {
+                            throw new Error(
+                                "Jenis dokumen tidak valid atau bukan bagian dari tahapan workflow aktif."
+                            );
+                        }
+
+                        selectedDocuments.push({
+                            name: selectedDocument.name,
+                            id: selectedDocument.id
+                        });
+                    }
+
+                } else {
+
+                    if (
+                        newLegacyDocumentNames.length !== newFiles.length ||
+                        newWorkflowDocumentIds.length > 0
+                    ) {
+                        throw new Error(
+                            "Jumlah nama dokumen tidak sesuai dengan jumlah file."
+                        );
+                    }
+
+                    for (const documentName of newLegacyDocumentNames) {
+                        if (!documentName) {
+                            throw new Error(
+                                "Nama dokumen wajib diisi."
+                            );
+                        }
+
+                        selectedDocuments.push({
+                            name: documentName,
+                            id: null
+                        });
+                    }
                 }
-
-                const selectedDocument =
-                    activeDocumentMap.get(documentId);
-
-                if (!selectedDocument) {
-                    throw new Error(
-                        "Jenis dokumen tidak valid atau bukan bagian dari tahapan workflow aktif."
-                    );
-                }
-
-                selectedDocuments.push(selectedDocument);
             }
 
             const hasMetadataChanges =
