@@ -331,6 +331,30 @@
                                                             Edit
                                                         </button>
 
+                                                        <form
+                                                            action="/workflow_stages/<%= stage.id %>/delete"
+                                                            method="POST"
+                                                            class="m-0"
+                                                            data-confirm-modal="true"
+                                                            data-confirm-title="Delete Workflow Stage"
+                                                            data-confirm-message="Are you sure you want to permanently delete this workflow stage?"
+                                                            data-confirm-detail="This action cannot be undone. A stage can only be deleted if it has no document types and has never been used by an integration."
+                                                            data-confirm-label="Delete Permanently"
+                                                            data-confirm-class="btn-danger"
+                                                        >
+                                                            <input
+                                                                type="hidden"
+                                                                name="_csrf"
+                                                                value="<%= csrfToken %>"
+                                                            >
+
+                                                            <button
+                                                                type="submit"
+                                                                class="btn btn-sm btn-outline-danger"
+                                                            >
+                                                                Delete
+                                                            </button>
+                                                        </form>
 
                                                         <form
                                                             action="/workflow_stages/<%= stage.id %>/toggle"
