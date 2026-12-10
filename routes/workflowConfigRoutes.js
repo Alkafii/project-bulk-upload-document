@@ -433,7 +433,22 @@ router.post(
                 );
             }
 
-            // Jangan sampai seluruh tahapan dinonaktifkan.
+            if (stage.is_active) {
+                const activeCountResult = await client.query(
+                    `
+                    SELECT COUNT(*)::int AS total
+                    FROM workflow_stages
+                    WHERE is_active = TRUE
+                    `
+                );
+
+                if (activeCountResult.rows[0].total <= 1) {
+                    throw new Error(
+                        "Tahapan aktif terakhir tidak dapat dihapus. Aktifkan tahapan lain terlebih dahulu."
+                    );
+                }
+            }
+
             if (stage.is_active) {
                 const activeResult = await db.query(
                     `SELECT COUNT(*)::int AS total
@@ -511,13 +526,13 @@ router.post(`${PAGE_URL}/:id/delete`, checkAdmin, async (req, res) => {
 
             await client.query("BEGIN");
 
-            // 1. Lock stage yang akan dihapus.
             const stageResult = await client.query(
                 `
                 SELECT
                     id,
                     name,
-                    stage_order
+                    stage_order,
+                    is_active
 
                 FROM workflow_stages
 
@@ -536,7 +551,22 @@ router.post(`${PAGE_URL}/:id/delete`, checkAdmin, async (req, res) => {
                 );
             }
 
-            // 2. Periksa apakah masih memiliki document type.
+            if (stage.is_active) {
+                const activeCountResult = await client.query(
+                    `
+                    SELECT COUNT(*)::int AS total
+                    FROM workflow_stages
+                    WHERE is_active = TRUE
+                    `
+                );
+
+                if (activeCountResult.rows[0].total <= 1) {
+                    throw new Error(
+                        "Tahapan aktif terakhir tidak dapat dihapus. Aktifkan tahapan lain terlebih dahulu."
+                    );
+                }
+            }
+
             const documentResult = await client.query(
                 `
                 SELECT COUNT(*)::int AS total
@@ -557,7 +587,6 @@ router.post(`${PAGE_URL}/:id/delete`, checkAdmin, async (req, res) => {
                 );
             }
 
-            // 3. Periksa apakah stage pernah digunakan.
             const usageResult = await client.query(
                 `
                 SELECT COUNT(*)::int AS total
@@ -577,7 +606,6 @@ router.post(`${PAGE_URL}/:id/delete`, checkAdmin, async (req, res) => {
                 );
             }
 
-            // 4. Ambil urutan stage yang tersisa.
             const remainingResult = await client.query(
                 `
                 SELECT id
@@ -597,7 +625,6 @@ router.post(`${PAGE_URL}/:id/delete`, checkAdmin, async (req, res) => {
                 item => Number(item.id)
             );
 
-            // 5. Hapus stage.
             await client.query(
                 `
                 DELETE FROM workflow_stages
@@ -607,7 +634,6 @@ router.post(`${PAGE_URL}/:id/delete`, checkAdmin, async (req, res) => {
                 [id]
             );
 
-            // 6. Rapikan kembali urutan stage.
             await reorderStages(
                 client,
                 remainingIds
