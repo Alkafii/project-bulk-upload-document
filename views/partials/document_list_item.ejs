@@ -12,36 +12,31 @@
             </div>
 
             <div class="col-12 col-md">
-                <select
-                    class="form-control form-control-sm doc-name"
-                    data-document-type
-                    required
-                >
-                    <% if (workflowProgress) { %>
-                        <select
-                            class="form-control form-control-sm doc-name"
-                            data-document-type
-                            required
-                        >
-                            <option value="">-- Select Document Type --</option>
 
-                            <% workflowDocumentTypes.forEach(function(document) { %>
-                                <option value="<%= document.id %>">
-                                    <%= document.name %>
-                                </option>
-                            <% }); %>
-                        </select>
-                    <% } else { %>
-                        <input
-                            type="text"
-                            class="form-control form-control-sm doc-name"
-                            data-legacy-document-name
-                            maxlength="255"
-                            placeholder="Masukkan nama dokumen"
-                            required
-                        >
-                    <% } %>
-                </select>
+                <% if (workflowProgress) { %>
+                    <select
+                        class="form-control form-control-sm doc-name"
+                        data-document-type
+                        required
+                    >
+                        <option value="">-- Select Document Type --</option>
+
+                        <% workflowDocumentTypes.forEach(function(document) { %>
+                            <option value="<%= document.id %>">
+                                <%= document.name %>
+                            </option>
+                        <% }); %>
+                    </select>
+                <% } else { %>
+                    <input
+                        type="text"
+                        class="form-control form-control-sm doc-name"
+                        data-legacy-document-name
+                        maxlength="255"
+                        placeholder="Masukkan nama dokumen"
+                        required
+                    >
+                <% } %>
 
                 <div
                     class="file-name pl-1 mt-1"
