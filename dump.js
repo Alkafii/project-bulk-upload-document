@@ -1,15 +1,2 @@
-const newFiles = req.files?.newDocuments || [];
-const replacementFiles = req.files?.replacementFiles || [];
-
-// ID dokumen yang dipilih untuk dihapus
-const deleteIds = ensureArray(
-    req.body.deleteDocumentIds
-).map(value => Number(value));
-
-if (
-    deleteIds.some(id =>
-        !Number.isSafeInteger(id) || id <= 0
-    )
-) {
-    throw new Error("ID dokumen yang akan dihapus tidak valid.");
-}
+- perbaiki dashboard agar menampilkan latest progress/stage
+- buat untuk halaman read_data agar minimize step lain (sebelum atau sesudahnya), default menampilkan step atau progress saat ini saja, namun user bisa klik show detail guna menampilka atau membuka accordeon data step lain
