@@ -1,54 +1,69 @@
-const integration = await getIntegration(id, req);
 
-if (!integration) {
-    return res.status(404).send(
-        "Data integrasi tidak ditemukan."
-    );
+<% if (workflowProgress) { %>
+    <select
+        class="form-control form-control-sm doc-name"
+        data-document-type
+        required
+    >
+        <option value="">-- Select Document Type --</option>
+
+        <% workflowDocumentTypes.forEach(function(document) { %>
+            <option value="<%= document.id %>">
+                <%= document.name %>
+            </option>
+        <% }); %>
+    </select>
+<% } else { %>
+    <input
+        type="text"
+        class="form-control form-control-sm doc-name"
+        data-legacy-document-name
+        maxlength="255"
+        placeholder="Masukkan nama dokumen"
+        required
+    >
+<% } %>
+
+
+
+
+
+
+
+const documentSelect = row.querySelector("[data-document-type]");
+const legacyDocumentName = row.querySelector("[data-legacy-document-name]");
+
+
+
+
+
+
+
+if (documentSelect) {
+    documentSelect.value = item.workflowDocumentId;
+
+    documentSelect.addEventListener("change", function() {
+        item.workflowDocumentId = this.value;
+
+        const selectedOption = this.options[this.selectedIndex];
+
+        item.name = selectedOption
+            ? selectedOption.text.trim()
+            : "";
+    });
 }
 
-const workflowProgress =
-    await getIntegrationWorkflowProgress(id);
+if (legacyDocumentName) {
+    legacyDocumentName.value = item.name;
 
-const activeStage = workflowProgress
-    ? workflowProgress.activeStage
-    : null;
-
-const workflowDocumentTypes = activeStage
-    ? activeStage.documents.map(document => ({
-        id: document.id,
-        name: document.name,
-        isRequired: document.isRequired
-    }))
-    : [];
-    
-    
-    
-    
-    
-if (workflowProgress) {
-
-    for (const stage of workflowProgress.stages) {
-    
-    
-    
-    
-    
-const unassignedDocuments = workflowProgress
-    ? documents.filter(
-        doc => !assignedFileIds.has(String(doc.id))
-    )
-    : documents;
-    
-    
-    
+    legacyDocumentName.addEventListener("input", function() {
+        item.name = this.value.trim();
+    });
+}
 
 
 
 
-<p class="workflow-description mb-0">
-    <% if (workflowProgress) { %>
-        Dokumen yang sudah tersimpan dan dikelompokkan berdasarkan tahapan workflow.
-    <% } else { %>
-        Dokumen yang sudah tersimpan pada integrasi ini.
-    <% } %>
-</p>
+
+
+
