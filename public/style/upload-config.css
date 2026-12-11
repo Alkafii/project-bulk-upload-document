@@ -460,24 +460,41 @@
 }
 
 /* =====================================================
-   UPLOAD CONFIG — FIT INFORMATION PANEL WITHOUT SCROLL
-   Keep all existing typography sizes unchanged.
+   UPLOAD CONFIG — REDUCE PAGE HEIGHT
+   Keep the information panel and all typography unchanged.
 ===================================================== */
 
 @media (min-width: 992px) {
     .upload-config-main {
-        padding-top: 18px !important;
-        padding-bottom: 18px !important;
+        padding-top: 16px !important;
+        padding-bottom: 16px !important;
     }
 
-    .upload-config-page .workflow-info-card {
-        gap: 11px;
-        margin-bottom: 14px !important;
-        padding: 10px 14px;
+    .upload-config-page .page-heading {
+        margin-bottom: 12px;
     }
 
-    .upload-config-page .workflow-info-icon {
-        width: 23px;
-        height: 23px;
+    .upload-config-card {
+        margin-bottom: 10px;
+    }
+
+    .upload-config-card-header {
+        padding-top: 13px;
+        padding-bottom: 10px;
+    }
+
+    .upload-config-card-body {
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .upload-config-note {
+        margin-top: 9px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .upload-config-footer {
+        padding-bottom: 4px;
     }
 }
