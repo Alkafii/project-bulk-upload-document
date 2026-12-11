@@ -171,11 +171,13 @@
                                             <% task.attachments.forEach(file => { %>
                                                 <div class="task-attached-file">
                                                     <a href="/view_file?documentId=<%= file.id %>" target="_blank" rel="noopener noreferrer"><%= file.original_filename %></a>
-                                                    <form action="/workflow/tasks/<%= task.id %>/detach" method="POST">
-                                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                                                        <input type="hidden" name="documentId" value="<%= file.id %>">
-                                                        <button type="submit" aria-label="Detach document">Remove</button>
-                                                    </form>
+                                                    <% if (task.canEdit) { %>
+                                                        <form action="/workflow/tasks/<%= task.id %>/detach" method="POST">
+                                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                            <input type="hidden" name="documentId" value="<%= file.id %>">
+                                                            <button type="submit" aria-label="Detach document">Remove</button>
+                                                        </form>
+                                                    <% } %>
                                                 </div>
                                             <% }) %>
                                         <% } %>
