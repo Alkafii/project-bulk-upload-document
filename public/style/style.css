@@ -6164,3 +6164,21 @@ textarea:focus-visible {
 .upload-config-page #uploadConfigForm .alert {
     border-radius: 8px;
 }
+
+/* =====================================================
+   CONSISTENT CONFIGURATION CARD RADIUS
+===================================================== */
+
+/* Shared card radius for configuration forms across pages. */
+.consistent-config-card {
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+/* Shared radius for controls and nested option panels. */
+.upload-config-page #uploadConfigForm .form-control,
+.upload-config-page #uploadConfigForm .col-md-4.col-sm-6 > div,
+.upload-config-page #uploadConfigForm .alert,
+.workflow-stage-page .consistent-config-card .workflow-input {
+    border-radius: 8px;
+}
