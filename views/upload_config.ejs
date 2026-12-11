@@ -37,6 +37,18 @@
 
                 <%- include('./partials/alerts.ejs') %>
 
+                <div class="workflow-info-card mb-4">
+                    <div class="workflow-info-icon">i</div>
+                    <div>
+                        <strong>Upload configuration information</strong>
+                        <p class="mb-0">
+                            These settings control the maximum size of each file, the maximum number
+                            of files per upload, the total upload size, and the file formats accepted
+                            by the application. Changes apply to subsequent upload processes.
+                        </p>
+                    </div>
+                </div>
+
                 <form action="/upload_config" method="POST" id="uploadConfigForm" novalidate>
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
