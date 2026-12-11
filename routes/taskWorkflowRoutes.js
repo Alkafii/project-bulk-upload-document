@@ -319,10 +319,13 @@ router.post("/workflow/tasks/:id/delete", checkAuth, async (req, res) => {
         if (!task) return res.status(404).send("Task tidak ditemukan.");
         client = await db.connect();
         await client.query("BEGIN");
-        await logActivity(client, taskId, req.session.userId, "TASK_DELETED", "Task dihapus.");
-        await client.query("DELETE FROM integration_tasks WHERE id=$1", [taskId]);
+        await client.query(
+            "UPDATE integration_tasks SET status='CANCELLED', waiting_reason=NULL, updated_at=CURRENT_TIMESTAMP WHERE id=$1",
+            [taskId]
+        );
+        await logActivity(client, taskId, req.session.userId, "TASK_CANCELLED", "Task dibatalkan dan dikeluarkan dari perhitungan progress.");
         await client.query("COMMIT");
-        req.flash("success", "Task berhasil dihapus.");
+        req.flash("success", "Task berhasil dibatalkan.");
         return res.redirect(`/workflow_board?id=${task.upload_document_id}`);
     } catch (error) {
         if (client) await client.query("ROLLBACK").catch(() => {});
