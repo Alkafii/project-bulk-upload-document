@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 
 import pg from "pg";
@@ -7,6 +6,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 const { Pool } = pg;
+
+// PostgreSQL TIMESTAMP WITHOUT TIME ZONE menyimpan waktu lokal aplikasi (WIB).
+// Jangan ubah nilainya menjadi Date karena dapat menggeser jam berdasarkan timezone OS.
+pg.types.setTypeParser(1114, value => value);
 
 const sqlitePath = path.resolve(
     process.cwd(),
@@ -19,68 +22,64 @@ const schemaPath = path.resolve(
 );
 
 if (!fs.existsSync(schemaPath)) {
-    throw new Error("Schema SQLite tidak ditemukan.");
+    throw new Error(`Schema SQLite tidak ditemukan: ${schemaPath}`);
 }
 
 const pgPool = new Pool({
     host: process.env.PG_SOURCE_HOST || process.env.DB_HOST,
-    port: Number(
-        process.env.PG_SOURCE_PORT || process.env.DB_PORT
-    ) || 5432,
-    database:
-        process.env.PG_SOURCE_DATABASE || process.env.DB_DATABASE,
-    user:
-        process.env.PG_SOURCE_USER || process.env.DB_USER,
-    password:
-        process.env.PG_SOURCE_PASSWORD || process.env.DB_PASSWORD
+    port: Number(process.env.PG_SOURCE_PORT || process.env.DB_PORT) || 5432,
+    database: process.env.PG_SOURCE_DATABASE || process.env.DB_DATABASE,
+    user: process.env.PG_SOURCE_USER || process.env.DB_USER,
+    password: process.env.PG_SOURCE_PASSWORD || process.env.DB_PASSWORD,
+    options: "-c timezone=Asia/Jakarta",
+    max: 3,
+    connectionTimeoutMillis: 10000
 });
 
-fs.mkdirSync(path.dirname(sqlitePath), {
-    recursive: true
-});
+fs.mkdirSync(path.dirname(sqlitePath), { recursive: true });
 
-const sqlite = new Database(sqlitePath, {
-    timeout: 10000
-});
-
+const sqlite = new Database(sqlitePath, { timeout: 10000 });
+let pgClient = null;
+let sourceTransactionOpen = false;
 sqlite.pragma("foreign_keys = ON");
 sqlite.pragma("busy_timeout = 10000");
 sqlite.pragma("journal_mode = WAL");
 
+// Urutan mengikuti ketergantungan foreign key.
+// Seluruh tabel aplikasi dan tabel session ikut disalin.
 const tableNames = [
     "users",
     "api_name",
     "upload_config",
     "upload_allowed_extensions",
+    "workflow_stages",
+    "workflow_document_types",
     "upload_document",
-    "uploaded_documents"
+    "integration_workflow_stages",
+    "integration_workflow_documents",
+    "uploaded_documents",
+    "user_sessions"
 ];
 
-function convertRow(table, row) {
+function quoteIdentifier(identifier) {
+    return `"${String(identifier).replaceAll('"', '""')}"`;
+}
+
+function convertRow(row) {
     const converted = {};
 
     for (const [column, value] of Object.entries(row)) {
         if (value instanceof Date) {
             converted[column] = value.toISOString();
-        }
-
-        else if (Array.isArray(value)) {
+        } else if (Array.isArray(value)) {
             converted[column] = JSON.stringify(value);
-        }
-
-        else if (typeof value === "boolean") {
+        } else if (typeof value === "boolean") {
             converted[column] = value ? 1 : 0;
-        }
-
-        else if (Buffer.isBuffer(value)) {
+        } else if (Buffer.isBuffer(value)) {
             converted[column] = value;
-        }
-
-        else if (value !== null && typeof value === "object") {
+        } else if (value !== null && typeof value === "object") {
             converted[column] = JSON.stringify(value);
-        }
-
-        else {
+        } else {
             converted[column] = value;
         }
     }
@@ -88,189 +87,228 @@ function convertRow(table, row) {
     return converted;
 }
 
+function getPrimaryKeyColumns(table) {
+    const columns = sqlite.pragma(
+        `table_info(${quoteIdentifier(table)})`
+    );
+
+    return columns
+        .filter(column => column.pk > 0)
+        .sort((a, b) => a.pk - b.pk)
+        .map(column => column.name);
+}
+
+async function validateTableColumns(table) {
+    const sourceResult = await pgClient.query(
+        `SELECT column_name
+         FROM information_schema.columns
+         WHERE table_schema = 'public'
+           AND table_name = $1
+         ORDER BY ordinal_position`,
+        [table]
+    );
+
+    if (sourceResult.rows.length === 0) {
+        throw new Error(
+            `Tabel PostgreSQL public.${table} tidak ditemukan.`
+        );
+    }
+
+    const sourceColumns = sourceResult.rows.map(row => row.column_name);
+    const destinationColumns = sqlite.pragma(
+        `table_info(${quoteIdentifier(table)})`
+    ).map(column => column.name);
+
+    const missingInSQLite = sourceColumns.filter(
+        column => !destinationColumns.includes(column)
+    );
+    const extraInSQLite = destinationColumns.filter(
+        column => !sourceColumns.includes(column)
+    );
+
+    if (missingInSQLite.length || extraInSQLite.length) {
+        throw new Error(
+            `Kolom tabel ${table} tidak identik. ` +
+            `Tidak ada di SQLite: [${missingInSQLite.join(", ")}]. ` +
+            `Hanya ada di SQLite: [${extraInSQLite.join(", ")}].`
+        );
+    }
+}
+
 function insertRows(table, rows) {
     if (rows.length === 0) return;
 
     const columns = Object.keys(rows[0]);
-
-    const columnSQL = columns
-        .map(column => `"${column}"`)
-        .join(", ");
-
-    const placeholders = columns
-        .map(() => "?")
-        .join(", ");
+    const columnSQL = columns.map(quoteIdentifier).join(", ");
+    const placeholders = columns.map(() => "?").join(", ");
 
     const statement = sqlite.prepare(
-        `INSERT INTO "${table}" (${columnSQL})
-         VALUES (${placeholders})`
+        `INSERT INTO ${quoteIdentifier(table)}
+         (${columnSQL}) VALUES (${placeholders})`
     );
 
-    for (const row of rows) {
-        const converted = convertRow(table, row);
+    for (const sourceRow of rows) {
+        const row = convertRow(sourceRow);
 
         statement.run(
-            ...columns.map(column => converted[column] ?? null)
+            ...columns.map(column =>
+                row[column] === undefined ? null : row[column]
+            )
         );
     }
 }
 
 async function migrate() {
     try {
-        console.log("==================================");
-        console.log("POSTGRESQL TO SQLITE MIGRATION");
-        console.log("==================================");
+        console.log("==========================================");
+        console.log("POSTGRESQL -> SQLITE DATA CLONE");
+        console.log("==========================================");
+        console.log("SQLite tujuan:", sqlitePath);
 
-        console.log("\nMenguji koneksi PostgreSQL...");
+        console.log("\n1. Menguji koneksi PostgreSQL...");
+        pgClient = await pgPool.connect();
+        await pgClient.query("SELECT 1");
+        await pgClient.query(
+            "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"
+        );
+        sourceTransactionOpen = true;
+        console.log("Koneksi PostgreSQL berhasil. Snapshot sumber dikunci konsisten.");
 
-        await pgPool.query("SELECT 1");
-
-        console.log("PostgreSQL berhasil terhubung.");
-
-        console.log("\nMemeriksa schema SQLite...");
-
-        sqlite.exec(
-            fs.readFileSync(schemaPath, "utf8")
+        const sourceTablesResult = await pgClient.query(
+            `SELECT table_name
+             FROM information_schema.tables
+             WHERE table_schema = 'public'
+               AND table_type = 'BASE TABLE'
+             ORDER BY table_name`
         );
 
-        for (const table of tableNames) {
-            const result = sqlite.prepare(
-                `SELECT COUNT(*) AS total FROM "${table}"`
-            ).get();
+        const sourceTableNames = sourceTablesResult.rows.map(row => row.table_name);
+        const missingFromClone = sourceTableNames.filter(
+            table => !tableNames.includes(table)
+        );
+        const missingFromPostgres = tableNames.filter(
+            table => !sourceTableNames.includes(table)
+        );
 
-            if (result.total > 0) {
+        if (missingFromClone.length || missingFromPostgres.length) {
+            throw new Error(
+                "Daftar tabel PostgreSQL dan daftar tabel migrasi belum cocok. " +
+                `Belum dimasukkan ke migrasi: [${missingFromClone.join(", ")}]. ` +
+                `Tidak ditemukan di PostgreSQL: [${missingFromPostgres.join(", ")}].`
+            );
+        }
+
+        console.log("\n2. Membuat/memeriksa struktur SQLite...");
+        sqlite.exec(fs.readFileSync(schemaPath, "utf8"));
+
+        // Tolak database tujuan yang sudah berisi data agar tidak terjadi
+        // penggabungan atau penimpaan data tanpa sengaja.
+        for (const table of tableNames) {
+            const count = sqlite.prepare(
+                `SELECT COUNT(*) AS total FROM ${quoteIdentifier(table)}`
+            ).get().total;
+
+            if (count > 0) {
                 throw new Error(
-                    `Tabel ${table} sudah berisi ${result.total} data. ` +
-                    "Migrasi dibatalkan agar data tidak tertimpa."
+                    `Migrasi dibatalkan: tabel SQLite ${table} sudah berisi ${count} baris. ` +
+                    "Gunakan file SQLite tujuan yang kosong atau backup lalu kosongkan database tujuan terlebih dahulu."
                 );
             }
         }
 
-        console.log("Database SQLite tujuan masih kosong.");
+        console.log("\n3. Memvalidasi daftar kolom...");
+        for (const table of tableNames) {
+            await validateTableColumns(table);
+            console.log(`- ${table}: kolom cocok`);
+        }
 
+        console.log("\n4. Mengambil data PostgreSQL...");
         const sourceData = {};
 
         for (const table of tableNames) {
-            console.log(`Mengambil data ${table}...`);
+            const primaryKeys = getPrimaryKeyColumns(table);
 
-            const result = await pgPool.query(
-                `SELECT * FROM "${table}" ORDER BY id ASC`
+            if (primaryKeys.length === 0) {
+                throw new Error(
+                    `Tabel ${table} tidak memiliki primary key di schema SQLite.`
+                );
+            }
+
+            const orderBy = primaryKeys.map(quoteIdentifier).join(", ");
+            const result = await pgClient.query(
+                `SELECT * FROM public.${quoteIdentifier(table)} ORDER BY ${orderBy}`
             );
 
             sourceData[table] = result.rows;
+            console.log(`- ${table}: ${result.rows.length} baris`);
         }
 
-        const userIds = new Set(
-            sourceData.users.map(row => Number(row.id))
-        );
-
-        const integrationIds = new Set(
-            sourceData.upload_document.map(
-                row => Number(row.id)
-            )
-        );
-
-        for (const row of sourceData.upload_document) {
-            if (
-                row.user_id !== null &&
-                !userIds.has(Number(row.user_id))
-            ) {
-                throw new Error(
-                    `User ID ${row.user_id} tidak ditemukan.`
-                );
-            }
-        }
-
-        for (const row of sourceData.uploaded_documents) {
-            if (
-                !integrationIds.has(
-                    Number(row.upload_document_id)
-                )
-            ) {
-                throw new Error(
-                    `Integrasi ID ${row.upload_document_id} ` +
-                    "tidak ditemukan."
-                );
-            }
-        }
-
-        const insertTransaction = sqlite.transaction(() => {
+        console.log("\n5. Menyalin data ke SQLite...");
+        const copyTransaction = sqlite.transaction(() => {
             for (const table of tableNames) {
-                console.log(`Memindahkan ${table}...`);
-
-                insertRows(
-                    table,
-                    sourceData[table]
-                );
+                insertRows(table, sourceData[table]);
             }
         });
 
-        insertTransaction();
+        copyTransaction();
 
-        console.log("\n==================================");
-        console.log("VERIFIKASI HASIL MIGRASI");
-        console.log("==================================");
-
-        let migrationValid = true;
+        console.log("\n6. Memverifikasi jumlah data...");
+        let allCountsMatch = true;
 
         for (const table of tableNames) {
             const sourceCount = sourceData[table].length;
-
-            const destinationCount = sqlite.prepare(
-                `SELECT COUNT(*) AS total FROM "${table}"`
+            const sqliteCount = sqlite.prepare(
+                `SELECT COUNT(*) AS total FROM ${quoteIdentifier(table)}`
             ).get().total;
 
-            const valid = sourceCount === destinationCount;
+            const matches = sourceCount === sqliteCount;
+            if (!matches) allCountsMatch = false;
 
             console.log(
-                `${table}: PostgreSQL=${sourceCount}, ` +
-                `SQLite=${destinationCount} ` +
-                (valid ? "OK" : "GAGAL")
+                `- ${table}: PostgreSQL=${sourceCount}, SQLite=${sqliteCount} ${matches ? "OK" : "GAGAL"}`
             );
-
-            if (!valid) {
-                migrationValid = false;
-            }
         }
 
-        const foreignKeyErrors = sqlite.pragma(
-            "foreign_key_check"
-        );
+        console.log("\n7. Memeriksa foreign key SQLite...");
+        const foreignKeyErrors = sqlite.pragma("foreign_key_check");
 
         if (foreignKeyErrors.length > 0) {
-            migrationValid = false;
-
-            console.error(
-                "Foreign key errors:",
-                foreignKeyErrors
-            );
+            console.error(foreignKeyErrors);
+            throw new Error("Pemeriksaan foreign key gagal.");
         }
 
-        if (!migrationValid) {
-            throw new Error(
-                "Verifikasi migrasi gagal."
-            );
+        if (!allCountsMatch) {
+            throw new Error("Jumlah baris PostgreSQL dan SQLite tidak sama.");
         }
 
-        console.log("\nMIGRASI BERHASIL.");
-        console.log(
-            "Database SQLite:",
-            sqlitePath
-        );
+        await pgClient.query("COMMIT");
+        sourceTransactionOpen = false;
+
+        console.log("\n==========================================");
+        console.log("CLONE BERHASIL");
+        console.log("==========================================");
+        console.log("Semua tabel memiliki kolom yang cocok.");
+        console.log("Jumlah baris setiap tabel cocok.");
+        console.log("Tidak ditemukan pelanggaran foreign key.");
+        console.log("Database SQLite:", sqlitePath);
 
     } catch (error) {
-        console.error("\n==================================");
-        console.error("MIGRASI GAGAL");
-        console.error("==================================");
-
-        console.error("Pesan:", error.message);
-        console.error("Kode:", error.code || "-");
-        console.error("Stack:", error.stack || "-");
-
+        console.error("\n==========================================");
+        console.error("CLONE GAGAL");
+        console.error("==========================================");
+        console.error(error.message);
         process.exitCode = 1;
 
     } finally {
-        sqlite.close();
+        if (sourceTransactionOpen && pgClient) {
+            try {
+                await pgClient.query("ROLLBACK");
+            } catch (rollbackError) {
+                console.error("Gagal rollback snapshot PostgreSQL:", rollbackError.message);
+            }
+        }
+        if (pgClient) pgClient.release();
+        if (sqlite.open) sqlite.close();
         await pgPool.end();
     }
 }
