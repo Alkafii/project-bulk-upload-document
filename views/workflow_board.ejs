@@ -123,6 +123,7 @@
                                     <% if (task.status === 'WAITING' && task.waiting_reason) { %>
                                         <div class="task-waiting-reason"><strong>Waiting for:</strong> <%= task.waiting_reason %></div>
                                     <% } %>
+                                    <% if (task.canEdit) { %>
                                     <form action="/workflow/tasks/<%= task.id %>/update" method="POST" class="task-update-form">
                                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <label class="task-control-label">Task Name</label>
@@ -160,6 +161,9 @@
                                         </label>
                                         <button type="submit" class="btn btn-sm btn-outline-primary btn-block mt-3">Save Task</button>
                                     </form>
+                                    <% } else { %>
+                                        <p class="task-readonly-note">Only the integration owner or assigned PIC can update this task.</p>
+                                    <% } %>
                                     <div class="task-evidence">
                                         <strong>Evidence</strong>
                                         <p class="task-evidence-hint">Attach existing integration documents as evidence for this task.</p>
@@ -175,6 +179,7 @@
                                                 </div>
                                             <% }) %>
                                         <% } %>
+                                        <% if (task.canEdit) { %>
                                         <form action="/workflow/tasks/<%= task.id %>/attach" method="POST" class="d-flex">
                                             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                             <select name="documentId" class="form-control form-control-sm mr-2" required>
@@ -183,7 +188,9 @@
                                             </select>
                                             <button class="btn btn-sm btn-light" type="submit">Attach</button>
                                         </form>
+                                        <% } %>
                                     </div>
+                                    <% if (task.canEdit) { %>
                                     <form action="/workflow/tasks/<%= task.id %>/update" method="POST" class="task-cancel-form">
                                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <input type="hidden" name="status" value="CANCELLED">
@@ -196,6 +203,7 @@
                                         <input type="hidden" name="dueDate" value="<%= task.due_date ? String(task.due_date).slice(0,10) : '' %>">
                                         <button type="submit" class="task-cancel-link">Cancel task</button>
                                     </form>
+                                    <% } %>
                                 </article>
                             <% }) %>
                         </div>
