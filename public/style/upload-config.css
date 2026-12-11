@@ -340,11 +340,6 @@
    COMPACT DESKTOP LAYOUT — REDUCE UNNECESSARY SCROLLING
 ===================================================== */
 
-.upload-config-main {
-    padding-top: 24px !important;
-    padding-bottom: 24px !important;
-}
-
 .upload-config-card {
     margin-bottom: 14px;
 }
@@ -400,11 +395,6 @@
 }
 
 @media (max-width: 991.98px) {
-    .upload-config-main {
-        padding-top: 20px !important;
-        padding-bottom: 20px !important;
-    }
-
     .upload-config-card-body {
         padding: 16px 18px;
     }
@@ -415,11 +405,6 @@
 }
 
 @media (max-width: 575.98px) {
-    .upload-config-main {
-        padding-top: 16px !important;
-        padding-bottom: 16px !important;
-    }
-
     .upload-config-card-body {
         padding: 15px 14px;
     }
@@ -466,11 +451,6 @@
 ===================================================== */
 
 @media (min-width: 992px) {
-    .upload-config-main {
-        padding-top: 12px !important;
-        padding-bottom: 8px !important;
-    }
-
     .upload-config-card {
         margin-bottom: 8px;
     }
