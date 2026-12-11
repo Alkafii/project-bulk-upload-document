@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS upload_document (
     created_at TEXT DEFAULT (datetime('now', '+7 hours')),
     updated_at TEXT DEFAULT (datetime('now', '+7 hours')),
     uploaded_files TEXT,
+    workflow_mode TEXT NOT NULL DEFAULT 'document',
     user_id INTEGER NOT NULL,
     CONSTRAINT fk_upload_document_user
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
@@ -121,6 +122,71 @@ CREATE TABLE IF NOT EXISTS uploaded_documents (
         REFERENCES integration_workflow_documents(id) ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS workflow_task_templates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE CHECK (length(name) <= 150),
+    description TEXT,
+    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    created_at TEXT NOT NULL DEFAULT (datetime('now', '+7 hours'))
+);
+
+CREATE TABLE IF NOT EXISTS workflow_task_template_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    template_id INTEGER NOT NULL,
+    title TEXT NOT NULL CHECK (length(title) <= 200),
+    description TEXT,
+    category TEXT NOT NULL DEFAULT 'Integration' CHECK (length(category) <= 80),
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    is_required INTEGER NOT NULL DEFAULT 1 CHECK (is_required IN (0, 1)),
+    FOREIGN KEY (template_id) REFERENCES workflow_task_templates(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS integration_tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    upload_document_id INTEGER NOT NULL,
+    title TEXT NOT NULL CHECK (length(title) <= 200),
+    description TEXT,
+    category TEXT NOT NULL DEFAULT 'Integration' CHECK (length(category) <= 80),
+    status TEXT NOT NULL DEFAULT 'TODO'
+        CHECK (status IN ('TODO','IN_PROGRESS','WAITING','REVIEW','DONE','CANCELLED')),
+    priority TEXT NOT NULL DEFAULT 'NORMAL'
+        CHECK (priority IN ('LOW','NORMAL','HIGH','URGENT')),
+    assigned_to_user_id INTEGER,
+    due_date TEXT,
+    waiting_reason TEXT,
+    is_required INTEGER NOT NULL DEFAULT 1 CHECK (is_required IN (0, 1)),
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_by_user_id INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', '+7 hours')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now', '+7 hours')),
+    FOREIGN KEY (upload_document_id) REFERENCES upload_document(id) ON DELETE CASCADE,
+    FOREIGN KEY (assigned_to_user_id) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS integration_task_activity (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL,
+    user_id INTEGER,
+    action TEXT NOT NULL CHECK (length(action) <= 80),
+    details TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', '+7 hours')),
+    FOREIGN KEY (task_id) REFERENCES integration_tasks(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS integration_task_attachments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL,
+    uploaded_document_id INTEGER NOT NULL,
+    created_by_user_id INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', '+7 hours')),
+    UNIQUE(task_id, uploaded_document_id),
+    FOREIGN KEY (task_id) REFERENCES integration_tasks(id) ON DELETE CASCADE,
+    FOREIGN KEY (uploaded_document_id) REFERENCES uploaded_documents(id) ON DELETE CASCADE,
+    FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON DELETE RESTRICT
+);
+
 CREATE TABLE IF NOT EXISTS user_sessions (
     sid TEXT PRIMARY KEY NOT NULL CHECK (length(sid) <= 255),
     sess TEXT NOT NULL CHECK (json_valid(sess)),
@@ -143,3 +209,10 @@ CREATE INDEX IF NOT EXISTS idx_uploaded_documents_workflow_document
     ON uploaded_documents(workflow_document_id);
 CREATE INDEX IF NOT EXISTS idx_uploaded_documents_upload_document
     ON uploaded_documents(upload_document_id);
+
+CREATE INDEX IF NOT EXISTS idx_integration_tasks_integration_status
+    ON integration_tasks(upload_document_id, status, sort_order);
+CREATE INDEX IF NOT EXISTS idx_integration_task_activity_task
+    ON integration_task_activity(task_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_integration_task_attachments_task
+    ON integration_task_attachments(task_id);
