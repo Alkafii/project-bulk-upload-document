@@ -39,6 +39,8 @@ const pgPool = new Pool({
 fs.mkdirSync(path.dirname(sqlitePath), { recursive: true });
 
 const sqlite = new Database(sqlitePath, { timeout: 10000 });
+let pgClient = null;
+let sourceTransactionOpen = false;
 sqlite.pragma("foreign_keys = ON");
 sqlite.pragma("busy_timeout = 10000");
 sqlite.pragma("journal_mode = WAL");
@@ -97,7 +99,7 @@ function getPrimaryKeyColumns(table) {
 }
 
 async function validateTableColumns(table) {
-    const sourceResult = await pgPool.query(
+    const sourceResult = await pgClient.query(
         `SELECT column_name
          FROM information_schema.columns
          WHERE table_schema = 'public'
@@ -164,8 +166,37 @@ async function migrate() {
         console.log("SQLite tujuan:", sqlitePath);
 
         console.log("\n1. Menguji koneksi PostgreSQL...");
-        await pgPool.query("SELECT 1");
-        console.log("Koneksi PostgreSQL berhasil.");
+        pgClient = await pgPool.connect();
+        await pgClient.query("SELECT 1");
+        await pgClient.query(
+            "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"
+        );
+        sourceTransactionOpen = true;
+        console.log("Koneksi PostgreSQL berhasil. Snapshot sumber dikunci konsisten.");
+
+        const sourceTablesResult = await pgClient.query(
+            `SELECT table_name
+             FROM information_schema.tables
+             WHERE table_schema = 'public'
+               AND table_type = 'BASE TABLE'
+             ORDER BY table_name`
+        );
+
+        const sourceTableNames = sourceTablesResult.rows.map(row => row.table_name);
+        const missingFromClone = sourceTableNames.filter(
+            table => !tableNames.includes(table)
+        );
+        const missingFromPostgres = tableNames.filter(
+            table => !sourceTableNames.includes(table)
+        );
+
+        if (missingFromClone.length || missingFromPostgres.length) {
+            throw new Error(
+                "Daftar tabel PostgreSQL dan daftar tabel migrasi belum cocok. " +
+                `Belum dimasukkan ke migrasi: [${missingFromClone.join(", ")}]. ` +
+                `Tidak ditemukan di PostgreSQL: [${missingFromPostgres.join(", ")}].`
+            );
+        }
 
         console.log("\n2. Membuat/memeriksa struktur SQLite...");
         sqlite.exec(fs.readFileSync(schemaPath, "utf8"));
@@ -204,7 +235,7 @@ async function migrate() {
             }
 
             const orderBy = primaryKeys.map(quoteIdentifier).join(", ");
-            const result = await pgPool.query(
+            const result = await pgClient.query(
                 `SELECT * FROM public.${quoteIdentifier(table)} ORDER BY ${orderBy}`
             );
 
@@ -250,6 +281,9 @@ async function migrate() {
             throw new Error("Jumlah baris PostgreSQL dan SQLite tidak sama.");
         }
 
+        await pgClient.query("COMMIT");
+        sourceTransactionOpen = false;
+
         console.log("\n==========================================");
         console.log("CLONE BERHASIL");
         console.log("==========================================");
@@ -266,6 +300,14 @@ async function migrate() {
         process.exitCode = 1;
 
     } finally {
+        if (sourceTransactionOpen && pgClient) {
+            try {
+                await pgClient.query("ROLLBACK");
+            } catch (rollbackError) {
+                console.error("Gagal rollback snapshot PostgreSQL:", rollbackError.message);
+            }
+        }
+        if (pgClient) pgClient.release();
         if (sqlite.open) sqlite.close();
         await pgPool.end();
     }
