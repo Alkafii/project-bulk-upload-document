@@ -21,6 +21,11 @@ const schemaPath = path.resolve(
     "database/schema.sqlite.sql"
 );
 
+const taskWorkflowMigrationPath = path.resolve(
+    process.cwd(),
+    "database/migrations/004_dynamic_task_workflow.sql"
+);
+
 if (!fs.existsSync(schemaPath)) {
     throw new Error(`Schema SQLite tidak ditemukan: ${schemaPath}`);
 }
@@ -196,6 +201,16 @@ async function migrate() {
         console.log("\n1. Menguji koneksi PostgreSQL...");
         pgClient = await pgPool.connect();
         await pgClient.query("SELECT 1");
+
+        if (!fs.existsSync(taskWorkflowMigrationPath)) {
+            throw new Error("Migration dynamic task workflow tidak ditemukan.");
+        }
+
+        console.log("Menerapkan schema dynamic task workflow pada PostgreSQL...");
+        await pgClient.query(
+            fs.readFileSync(taskWorkflowMigrationPath, "utf8")
+        );
+
         await pgClient.query(
             "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"
         );
