@@ -1309,6 +1309,24 @@ router.post("/update_data",checkAuth,upload.fields([
             const newFiles = req.files?.newDocuments || [];
             const replacementFiles = req.files?.replacementFiles || [];
 
+            // Pasangkan setiap file pengganti dengan ID dokumen yang dipilih.
+            // Browser mengirim ID melalui field replacementDocumentIds.
+            const replacementIds = ensureArray(
+                req.body.replacementDocumentIds
+            ).map(value => Number(value));
+
+            if (
+                replacementIds.length !== replacementFiles.length ||
+                replacementIds.some(id =>
+                    !Number.isSafeInteger(id) || id <= 0
+                ) ||
+                new Set(replacementIds).size !== replacementIds.length
+            ) {
+                throw new Error(
+                    "Data dokumen pengganti tidak valid. Silakan pilih ulang file pengganti."
+                );
+            }
+
             const deleteIds = ensureArray(
                 req.body.deleteDocumentIds
             ).map(value => Number(value));
@@ -1316,9 +1334,17 @@ router.post("/update_data",checkAuth,upload.fields([
             if (
                 deleteIds.some(id =>
                     !Number.isSafeInteger(id) || id <= 0
-                )
+                ) ||
+                new Set(deleteIds).size !== deleteIds.length
             ) {
                 throw new Error("ID dokumen yang akan dihapus tidak valid.");
+            }
+
+            const deleteIdSet = new Set(deleteIds);
+            if (replacementIds.some(id => deleteIdSet.has(id))) {
+                throw new Error(
+                    "Dokumen yang sama tidak dapat dihapus dan diganti sekaligus."
+                );
             }
 
             const totalFiles = [
