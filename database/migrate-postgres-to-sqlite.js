@@ -243,42 +243,49 @@ async function migrate() {
             console.log(`- ${table}: ${result.rows.length} baris`);
         }
 
-        console.log("\n5. Menyalin data ke SQLite...");
-        const copyTransaction = sqlite.transaction(() => {
+        console.log("\n5. Menyalin data dan memverifikasi SQLite...");
+        // Copy dan verifikasi berada dalam satu transaksi agar kegagalan
+        // apa pun mengembalikan database tujuan ke kondisi kosong.
+        const copyAndVerifyTransaction = sqlite.transaction(() => {
             for (const table of tableNames) {
                 insertRows(table, sourceData[table]);
             }
+
+            const counts = [];
+
+            for (const table of tableNames) {
+                const sourceCount = sourceData[table].length;
+                const sqliteCount = sqlite.prepare(
+                    `SELECT COUNT(*) AS total FROM ${quoteIdentifier(table)}`
+                ).get().total;
+
+                if (sourceCount !== sqliteCount) {
+                    throw new Error(
+                        `Jumlah baris tabel ${table} berbeda: PostgreSQL=${sourceCount}, SQLite=${sqliteCount}.`
+                    );
+                }
+
+                counts.push({ table, sourceCount, sqliteCount });
+            }
+
+            const foreignKeyErrors = sqlite.pragma("foreign_key_check");
+
+            if (foreignKeyErrors.length > 0) {
+                throw new Error(
+                    "Pemeriksaan foreign key gagal: " +
+                    JSON.stringify(foreignKeyErrors)
+                );
+            }
+
+            return counts;
         });
 
-        copyTransaction();
+        const verificationCounts = copyAndVerifyTransaction();
 
-        console.log("\n6. Memverifikasi jumlah data...");
-        let allCountsMatch = true;
-
-        for (const table of tableNames) {
-            const sourceCount = sourceData[table].length;
-            const sqliteCount = sqlite.prepare(
-                `SELECT COUNT(*) AS total FROM ${quoteIdentifier(table)}`
-            ).get().total;
-
-            const matches = sourceCount === sqliteCount;
-            if (!matches) allCountsMatch = false;
-
+        for (const item of verificationCounts) {
             console.log(
-                `- ${table}: PostgreSQL=${sourceCount}, SQLite=${sqliteCount} ${matches ? "OK" : "GAGAL"}`
+                `- ${item.table}: PostgreSQL=${item.sourceCount}, SQLite=${item.sqliteCount} OK`
             );
-        }
-
-        console.log("\n7. Memeriksa foreign key SQLite...");
-        const foreignKeyErrors = sqlite.pragma("foreign_key_check");
-
-        if (foreignKeyErrors.length > 0) {
-            console.error(foreignKeyErrors);
-            throw new Error("Pemeriksaan foreign key gagal.");
-        }
-
-        if (!allCountsMatch) {
-            throw new Error("Jumlah baris PostgreSQL dan SQLite tidak sama.");
         }
 
         await pgClient.query("COMMIT");
