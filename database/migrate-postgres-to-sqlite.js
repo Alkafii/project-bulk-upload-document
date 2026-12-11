@@ -75,10 +75,15 @@ const tableNames = [
     "upload_allowed_extensions",
     "workflow_stages",
     "workflow_document_types",
+    "workflow_task_templates",
+    "workflow_task_template_items",
     "upload_document",
     "integration_workflow_stages",
     "integration_workflow_documents",
     "uploaded_documents",
+    "integration_tasks",
+    "integration_task_activity",
+    "integration_task_attachments",
     "user_sessions"
 ];
 
@@ -186,7 +191,7 @@ async function migrate() {
         console.log("POSTGRESQL -> SQLITE DATA CLONE");
         console.log("==========================================");
         console.log("SQLite tujuan:", sqlitePath);
-        console.log("PERINGATAN: data pada 11 tabel SQLite tujuan akan diganti.");
+        console.log("PERINGATAN: data pada 16 tabel SQLite tujuan akan diganti.");
 
         console.log("\n1. Menguji koneksi PostgreSQL...");
         pgClient = await pgPool.connect();
@@ -313,7 +318,7 @@ async function migrate() {
         console.log("CLONE BERHASIL");
         console.log("==========================================");
         console.log("Struktur SQLite dibangun ulang dari schema repository.");
-        console.log("Data 11 tabel SQLite sudah diganti dengan data PostgreSQL.");
+        console.log("Data 16 tabel SQLite sudah diganti dengan data PostgreSQL.");
         console.log("Jumlah baris seluruh tabel cocok.");
         console.log("Tidak ditemukan pelanggaran foreign key.");
         console.log("Database SQLite:", sqlitePath);
