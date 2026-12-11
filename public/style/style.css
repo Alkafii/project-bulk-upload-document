@@ -6850,3 +6850,25 @@ textarea:focus-visible {
         flex-direction: column;
     }
 }
+
+.task-readonly-note {
+    margin: 10px 0 0;
+    padding: 8px 9px;
+    border-radius: 6px;
+    background: #f6f8fb;
+    color: #8995a6;
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+.task-attached-file a {
+    min-width: 0;
+    color: #426c9f;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+.task-attached-file a:hover {
+    color: #1769c2;
+    text-decoration: underline;
+}
