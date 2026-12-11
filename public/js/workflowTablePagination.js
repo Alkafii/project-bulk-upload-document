@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const paginationList = document.createElement("ul");
         paginationList.className =
-            "pagination workflow-pagination-list";
+            "pagination workflow-pagination-list unified-pagination";
 
         navigation.appendChild(paginationList);
 
