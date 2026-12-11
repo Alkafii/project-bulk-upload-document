@@ -456,14 +456,13 @@
         margin-bottom: 14px;
     }
 
-    /* Increase vertical breathing room around each section heading. */
+    /* Restore the compact vertical spacing to prevent page overflow. */
     .upload-config-card-header {
-        padding: 28px 24px 18px;
+        padding: 24px 24px 12px;
     }
 
-    /* Keep the form content comfortably separated from the header and card edge. */
     .upload-config-card-body {
-        padding: 18px 24px 28px;
+        padding: 12px 24px 24px;
     }
 
     .upload-config-field label {
