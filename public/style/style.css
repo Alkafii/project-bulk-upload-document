@@ -2626,10 +2626,57 @@ input[type="search"]::-webkit-search-results-decoration {
 }
 
 .workflow-add-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
     height: 42px;
+    padding: 0 10px;
+    border: 1px solid #087bfa;
     border-radius: 8px;
+    background: #087bfa;
+    color: #ffffff;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    box-shadow: 0 2px 5px rgba(8, 123, 250, 0.16);
+    transition: background-color 0.18s ease, border-color 0.18s ease,
+                box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.workflow-add-btn:hover {
+    border-color: #0669d5;
+    background: #0669d5;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(8, 105, 213, 0.22);
+    transform: translateY(-1px);
+}
+
+.workflow-add-btn:focus {
+    color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(8, 123, 250, 0.18);
+}
+
+.workflow-add-btn:active {
+    background: #075bb5;
+    border-color: #075bb5;
+    box-shadow: 0 1px 3px rgba(8, 105, 213, 0.18);
+    transform: translateY(0);
+}
+
+.workflow-add-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
 }
 
 .workflow-stage-table {
