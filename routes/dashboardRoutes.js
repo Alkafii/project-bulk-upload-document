@@ -350,9 +350,9 @@ router.get("/", checkAuth, async (req, res) => {
 
                                             <small class="dashboard-workflow-count">
                                                 ${workflowProgress.completedRequired}
-                                                dari
+                                                from
                                                 ${workflowProgress.totalRequired}
-                                                dokumen wajib
+                                                documents
                                             </small>
                                         </div>
                                     `

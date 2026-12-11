@@ -41,9 +41,6 @@
 import "dotenv/config";
 import pg from "pg";
 
-// Simpan TIMESTAMP WITHOUT TIME ZONE sebagai string.
-// Kolom aplikasi ini berisi waktu dinding WIB; mengubahnya menjadi Date
-// dapat menggeser jam ketika zona waktu OS server bukan Asia/Jakarta.
 pg.types.setTypeParser(1114, value => value);
 
 const requiredEnv = [
