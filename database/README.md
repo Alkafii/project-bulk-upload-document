@@ -56,7 +56,7 @@ Gunakan langkah ini jika SQLite harus berisi salinan data PostgreSQL yang sudah 
    npm run dev
    ```
 
-Proses clone memeriksa daftar tabel dan kolom PostgreSQL terhadap schema SQLite, termasuk tabel workflow task (template, task, activity, dan evidence), menyalin data, membandingkan jumlah baris setiap tabel, dan menjalankan pemeriksaan foreign key.
+Proses clone terlebih dahulu menerapkan migration dynamic task workflow pada PostgreSQL sumber, lalu memeriksa daftar tabel dan kolom PostgreSQL terhadap schema SQLite. Setelah itu data disalin, jumlah baris setiap tabel dibandingkan, dan foreign key diperiksa. Tabel workflow task (template, task, activity, dan evidence) ikut disalin.
 
 **Penting:** proses clone mengganti isi 16 tabel yang dikelola aplikasi pada file SQLite tujuan. Data lama pada tabel-tabel tersebut akan ditimpa. Tabel lain di luar daftar migrasi tidak dihapus. Penggantian struktur dan data dilakukan dalam satu transaksi SQLite sehingga kegagalan saat proses penggantian akan membatalkan transaksi.
 
