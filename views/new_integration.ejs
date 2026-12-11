@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>New Integration</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/style/style.css">
+</head>
+<body class="bg-light">
+<div class="d-flex w-100 upload-page" style="min-height:100vh;">
+    <%- include('./partials/sidebar.ejs') %>
+    <main class="flex-fill p-5 overflow-auto">
+        <div class="container-fluid px-0 upload-container">
+            <div class="page-heading">
+                <div>
+                    <span class="page-eyebrow">INTEGRATION MANAGEMENT</span>
+                    <h1 class="page-title">New Integration</h1>
+                    <p class="page-subtitle mb-0">Create an integration and prepare its own task board.</p>
+                </div>
+                <a href="/" class="btn btn-outline-secondary">Back</a>
+            </div>
+
+            <%- include('./partials/alerts.ejs') %>
+
+            <form action="/new_integration" method="POST" class="card border-0 shadow-sm">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <h5 class="font-weight-bold mb-1">Integration Information</h5>
+                        <p class="text-muted mb-0">Enter the partner and API details. Tasks can be customized after creation.</p>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="partnerName">Partner Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="partnerName" name="partnerName" maxlength="256" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="apiName">API Name <span class="text-danger">*</span></label>
+                            <select class="form-control" id="apiName" name="apiName" required>
+                                <option value="">Select API Name</option>
+                                <% apis.forEach(api => { %>
+                                    <option value="<%= api.api_name %>"><%= api.api_name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <label for="templateId">Starting Task Template <span class="text-danger">*</span></label>
+                        <select class="form-control" id="templateId" name="templateId" required>
+                            <% templates.forEach((template, index) => { %>
+                                <option value="<%= template.id %>" <%= index === 0 ? 'selected' : '' %>>
+                                    <%= template.name %>
+                                </option>
+                            <% }) %>
+                        </select>
+                        <small class="form-text text-muted">Template tasks are copied into this integration. You can add, edit, remove, assign, and reorder tasks independently afterward.</small>
+                    </div>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-end align-items-center p-4">
+                    <a href="/" class="btn btn-light mr-2">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4">Create Integration</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>
