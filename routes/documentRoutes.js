@@ -418,7 +418,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
   try {
     const id = Number(req.query.id);
 
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!Number.isSafeInteger(id) || id <= 0) {
       return res.status(400).send("ID integrasi tidak valid.");
     }
 
@@ -592,7 +592,7 @@ router.get("/download_zip", checkAuth, async (req, res) => {
   try {
     const id = Number(req.query.id);
 
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!Number.isSafeInteger(id) || id <= 0) {
       return res.status(400).send("ID integrasi tidak valid.");
     }
 
@@ -798,7 +798,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
     const id = Number(req.query.id);
     const uploadConfig = await getUploadConfig();
 
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!Number.isSafeInteger(id) || id <= 0) {
       return res.status(400).send("ID integrasi tidak valid.");
     }
 
