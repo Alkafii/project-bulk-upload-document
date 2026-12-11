@@ -517,6 +517,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
                         <a
                             href="/view_file?documentId=${encodeURIComponent(doc.id)}"
                             target="_blank"
+                            rel="noopener noreferrer"
                             class="workflow-file-view"
                         >
                             View
@@ -950,6 +951,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
                                             <a
                                                 href="/view_file?documentId=${encodeURIComponent(file.id)}"
                                                 target="_blank"
+                                                rel="noopener noreferrer"
                                                 class="workflow-current-view"
                                             >
                                                 <i class="fas fa-eye mr-1"></i>
@@ -1173,6 +1175,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
                                     <a
                                         href="/view_file?documentId=${encodeURIComponent(doc.id)}"
                                         target="_blank"
+                                        rel="noopener noreferrer"
                                         class="workflow-current-view"
                                     >
                                         <i class="fas fa-eye mr-1"></i>
