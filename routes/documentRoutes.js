@@ -826,7 +826,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
             const currentApiName = dataDb[i].api_name;
             const isSelected = integration.api_name === currentApiName ? 'selected' : '';
 
-            rowsData += `<option value="${currentApiName}" ${isSelected}>${currentApiName}</option>`;
+            rowsData += `<option value="${escapeHTML(currentApiName)}" ${isSelected}>${escapeHTML(currentApiName)}</option>`;
         }
     }
 
