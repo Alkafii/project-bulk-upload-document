@@ -430,20 +430,22 @@
 
 
 /* =====================================================
-   TYPOGRAPHY — MATCH SHARED APPLICATION COMPONENTS
+   TYPOGRAPHY — MATCH WORKFLOW STAGES PAGE
 ===================================================== */
 
-/* Same size as .integration-table-heading. */
+/* Match the "Add New Stage" h6 heading. */
 .upload-config-card-header h2 {
-    font-size: 14px;
+    font-size: 16px;
+    font-weight: 700;
 }
 
-/* Same size as .api-form-label. */
+/* Match the bold "Stage Name" form label. */
 .upload-config-field label {
-    font-size: 12px;
+    font-size: 14px;
+    font-weight: 700;
 }
 
-/* Same size as .api-form-input and .workflow-input. */
+/* Match .workflow-input. */
 .upload-config-field .form-control,
 .upload-config-field .input-group-append .input-group-text {
     font-size: 13px;
