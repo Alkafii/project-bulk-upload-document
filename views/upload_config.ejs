@@ -4,27 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Upload Configuration</title>
-    <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css"
-    >
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/style/style.css">
+    <link rel="stylesheet" href="/style/upload-config.css">
 </head>
+
 <body class="bg-light">
     <div class="d-flex w-100 upload-page upload-config-page" style="min-height: 100vh;">
 
         <%- include('./partials/sidebar.ejs') %>
 
         <main class="flex-fill p-5 overflow-auto">
-            <div class="container-fluid px-0 upload-container">
+            <div class="container-fluid px-0 upload-container upload-config-container">
+
                 <div class="page-heading">
                     <div>
                         <span class="page-eyebrow">SYSTEM CONFIGURATION</span>
-
                         <h1 class="page-title">Upload Configuration</h1>
-
                         <p class="page-subtitle mb-0">
-                            Manage document upload limits and allowed file extensions.
+                            Set upload limits and choose the file formats accepted by the application.
                         </p>
                     </div>
 
@@ -38,165 +37,158 @@
 
                 <%- include('./partials/alerts.ejs') %>
 
-                <form action="/upload_config" method="POST" id="uploadConfigForm">
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" >
-                    <div class="card shadow-sm border-0 rounded-lg mb-4 consistent-config-card">
-                        <div class="card-body p-4">
-                            <div class="mb-3">
-                                <h6 class="font-weight-bold mb-1">
-                                    Upload Limits
-                                </h6>
-                                <small class="text-muted">
-                                    Configure the maximum upload size and file quantity.
-                                </small>
-                            </div>
+                <form action="/upload_config" method="POST" id="uploadConfigForm" novalidate>
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-                            <hr>
-
-                            <div class="form-row">
-                                <div class="form-group col-md-4">
-                                    <label for="maxFileMB" class="font-weight-bold">
-                                        Max MB per File
-                                    </label>
-                                    <input
-                                        type="number"
-                                        class="form-control"
-                                        id="maxFileMB"
-                                        name="maxFileMB"
-                                        min="1"
-                                        step="1"
-                                        value="<%= settings.max_file_mb %>"
-                                        data-current-value="<%= settings.max_file_mb %>"
-                                        required
-                                    >
-
-                                    <small class="form-text text-muted">
-                                        Maximum size allowed for each document.
-                                    </small>
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label for="maxFiles" class="font-weight-bold">
-                                        Max Files
-                                    </label>
-                                    <input
-                                        type="number"
-                                        class="form-control"
-                                        id="maxFiles"
-                                        name="maxFiles"
-                                        min="1"
-                                        step="1"
-                                        value="<%= settings.max_files %>"
-                                        data-current-value="<%= settings.max_files %>"
-                                        required
-                                    >
-
-                                    <small class="form-text text-muted">
-                                        Maximum number of files in one upload.
-                                    </small>
-
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label for="maxTotalMB" class="font-weight-bold">
-                                        Max Total MB
-                                    </label>
-                                    <input
-                                        type="number"
-                                        class="form-control"
-                                        id="maxTotalMB"
-                                        name="maxTotalMB"
-                                        min="1"
-                                        step="1"
-                                        value="<%= settings.max_total_mb %>"
-                                        data-current-value="<%= settings.max_total_mb %>"
-                                        required
-                                    >
-
-                                    <small class="form-text text-muted">
-                                        Maximum combined size of all uploaded files.
-                                    </small>
-                                </div>
-                            </div>
-                            <div class="alert alert-info mb-0">
-                                <strong>Upload limit information</strong>
-                                <div class="small mt-1">
-                                    Each document must not exceed the per-file limit.
-                                    The combined size and number of documents must also
-                                    remain within the configured limits.
-                                </div>
+                    <!-- Upload limits -->
+                    <section class="upload-config-card">
+                        <div class="upload-config-card-header">
+                            <div>
+                                <h2>Upload Limits</h2>
+                                <p>Set the maximum size and number of files allowed in one upload.</p>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="card shadow-sm border-0 rounded-lg mb-4">
-                        <div class="card-body p-4">
-                            <div class="d-flex justify-content-between align-items-start flex-wrap mb-3">
-                                <div>
-                                    <h6 class="font-weight-bold mb-1">
-                                        Allowed File Extensions
-                                    </h6>
-                                    <small class="text-muted">
-                                        Select the document formats accepted by the application.
-                                    </small>
-                                </div>
-                                <small class="text-muted mt-1">
-                                    <%= allowedExtensions.filter(item => item.is_active).length %>
-                                    active formats
-                                </small>
-                            </div>
-                            <hr>
-
-                            <% if (allowedExtensions.length === 0) { %>
-
-                                <div class="text-center text-muted py-4">
-                                    No file extensions configured.
-                                </div>
-
-                            <% } else { %>
-
-                                <div class="form-row">
-
-                                    <% allowedExtensions.forEach(item => { %>
-
-                                        <div class="col-md-4 col-sm-6 mb-3">
-                                            <div class="border rounded p-3 h-100">
-                                                <div class="custom-control custom-checkbox">
-                                                    <input
-                                                        type="checkbox"
-                                                        class="custom-control-input extension-checkbox"
-                                                        id="extension_<%= item.id %>"
-                                                        name="allowedExtensions"
-                                                        value="<%= item.id %>"
-                                                        data-extension="<%= item.extension.toUpperCase() %>"
-                                                        data-current-active="<%= item.is_active ? 'true' : 'false' %>"
-                                                        <%= item.is_active ? "checked" : "" %>
-                                                    >
-
-                                                    <label
-                                                        class="custom-control-label font-weight-bold"
-                                                        for="extension_<%= item.id %>"
-                                                    >
-                                                        <%= item.extension.toUpperCase() %>
-                                                    </label>
-                                                </div>
-                                                <small class="text-muted d-block mt-2">
-                                                    <%= item.mime_types.join(", ") %>
-                                                </small>
+                        <div class="upload-config-card-body">
+                            <div class="row">
+                                <div class="col-lg-4 col-md-6">
+                                    <div class="upload-config-field">
+                                        <label for="maxFileMB">Maximum file size</label>
+                                        <div class="input-group">
+                                            <input
+                                                type="number"
+                                                class="form-control"
+                                                id="maxFileMB"
+                                                name="maxFileMB"
+                                                min="1"
+                                                step="1"
+                                                value="<%= settings.max_file_mb %>"
+                                                data-current-value="<%= settings.max_file_mb %>"
+                                                required
+                                            >
+                                            <div class="input-group-append">
+                                                <span class="input-group-text">MB</span>
                                             </div>
                                         </div>
-
-                                    <% }) %>
-
-                                </div>
-                                <div class="d-flex justify-content-end mb-3 mt-3">
-                                    <button type="submit" class="btn btn-primary px-4" id="saveUploadConfig" > Save </button>
+                                        <small>Maximum size for each individual file.</small>
+                                    </div>
                                 </div>
 
-                            <% } %>
+                                <div class="col-lg-4 col-md-6">
+                                    <div class="upload-config-field">
+                                        <label for="maxFiles">Maximum number of files</label>
+                                        <div class="input-group">
+                                            <input
+                                                type="number"
+                                                class="form-control"
+                                                id="maxFiles"
+                                                name="maxFiles"
+                                                min="1"
+                                                step="1"
+                                                value="<%= settings.max_files %>"
+                                                data-current-value="<%= settings.max_files %>"
+                                                required
+                                            >
+                                            <div class="input-group-append">
+                                                <span class="input-group-text">Files</span>
+                                            </div>
+                                        </div>
+                                        <small>Maximum number of files in one upload.</small>
+                                    </div>
+                                </div>
 
+                                <div class="col-lg-4 col-md-6">
+                                    <div class="upload-config-field">
+                                        <label for="maxTotalMB">Maximum total size</label>
+                                        <div class="input-group">
+                                            <input
+                                                type="number"
+                                                class="form-control"
+                                                id="maxTotalMB"
+                                                name="maxTotalMB"
+                                                min="1"
+                                                step="1"
+                                                value="<%= settings.max_total_mb %>"
+                                                data-current-value="<%= settings.max_total_mb %>"
+                                                required
+                                            >
+                                            <div class="input-group-append">
+                                                <span class="input-group-text">MB</span>
+                                            </div>
+                                        </div>
+                                        <small>Combined size of all files in one upload.</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="upload-config-note">
+                                <span class="upload-config-note-mark" aria-hidden="true">i</span>
+                                <p>
+                                    The total upload size must be equal to or greater than the maximum
+                                    size allowed for a single file.
+                                </p>
+                            </div>
                         </div>
+                    </section>
+
+                    <!-- Allowed extensions -->
+                    <section class="upload-config-card">
+                        <div class="upload-config-card-header upload-config-extension-header">
+                            <div>
+                                <h2>Allowed File Extensions</h2>
+                                <p>Enable the file formats users are allowed to upload.</p>
+                            </div>
+
+                            <span class="upload-config-count">
+                                <strong id="activeExtensionCount"><%= allowedExtensions.filter(item => item.is_active).length %></strong>
+                                <span>active</span>
+                            </span>
+                        </div>
+
+                        <div class="upload-config-card-body">
+                            <% if (allowedExtensions.length === 0) { %>
+                                <div class="upload-config-empty">
+                                    No file extensions have been configured.
+                                </div>
+                            <% } else { %>
+                                <div class="upload-config-extension-grid">
+                                    <% allowedExtensions.forEach(item => { %>
+                                        <label class="upload-config-extension" for="extension_<%= item.id %>">
+                                            <input
+                                                type="checkbox"
+                                                class="extension-checkbox"
+                                                id="extension_<%= item.id %>"
+                                                name="allowedExtensions"
+                                                value="<%= item.id %>"
+                                                data-extension="<%= item.extension.toUpperCase() %>"
+                                                data-current-active="<%= item.is_active ? 'true' : 'false' %>"
+                                                <%= item.is_active ? "checked" : "" %>
+                                            >
+
+                                            <span class="upload-config-extension-content">
+                                                <strong><%= item.extension.toUpperCase() %></strong>
+                                                <small><%= item.mime_types.join(", ") %></small>
+                                            </span>
+
+                                            <span class="upload-config-extension-check" aria-hidden="true">✓</span>
+                                        </label>
+                                    <% }) %>
+                                </div>
+                            <% } %>
+                        </div>
+                    </section>
+
+                    <div class="upload-config-footer">
+                        <span class="upload-config-footer-hint">
+                            Changes will apply to subsequent uploads.
+                        </span>
+
+                        <button type="submit" class="btn btn-primary" id="saveUploadConfig">
+                            Save Configuration
+                        </button>
                     </div>
-                    
                 </form>
+
             </div>
         </main>
 
@@ -205,7 +197,7 @@
             modalId: 'modalConfirmUploadConfig',
             modalTitle: 'Confirm Upload Configuration',
             modalMessage: 'Review the current and new upload settings before saving.',
-            confirmLabel: 'Save',
+            confirmLabel: 'Save Changes',
             confirmClass: 'btn-primary',
             confirmationType: 'uploadConfig',
             submitButtonId: 'saveUploadConfig'
@@ -216,49 +208,26 @@
     <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/js/bootstrap.min.js"></script>
+
     <script>
         (() => {
             "use strict";
 
-            const form = document.getElementById(
-                "uploadConfigForm"
-            );
-
-            const maxFileMB = document.getElementById(
-                "maxFileMB"
-            );
-
-            const maxFiles = document.getElementById(
-                "maxFiles"
-            );
-
-            const maxTotalMB = document.getElementById(
-                "maxTotalMB"
-            );
-
-            const saveButton = document.getElementById(
-                "saveUploadConfig"
-            );
-
+            const form = document.getElementById("uploadConfigForm");
+            const maxFileMB = document.getElementById("maxFileMB");
+            const maxFiles = document.getElementById("maxFiles");
+            const maxTotalMB = document.getElementById("maxTotalMB");
+            const saveButton = document.getElementById("saveUploadConfig");
+            const activeExtensionCount = document.getElementById("activeExtensionCount");
             const alertContainer = document.getElementById("alertMessage");
             const alertText = document.getElementById("alertText");
 
             const showErrorAlert = (message) => {
-                if (!alertContainer || !alertText) {
-                    return;
-                }
+                if (!alertContainer || !alertText) return;
 
                 alertText.textContent = message;
-
-                alertContainer.classList.remove(
-                    "d-none",
-                    "alert-success"
-                );
-
-                alertContainer.classList.add(
-                    "alert-danger",
-                    "show"
-                );
+                alertContainer.classList.remove("d-none", "alert-success");
+                alertContainer.classList.add("alert-danger", "show");
 
                 alertContainer.scrollIntoView({
                     behavior: "smooth",
@@ -267,123 +236,94 @@
             };
 
             const hideAlert = () => {
-                if (!alertContainer || !alertText) {
-                    return;
-                }
+                if (!alertContainer || !alertText) return;
 
                 alertContainer.classList.add("d-none");
-                alertContainer.classList.remove(
-                    "alert-danger",
-                    "alert-success",
-                    "show"
-                );
-
+                alertContainer.classList.remove("alert-danger", "alert-success", "show");
                 alertText.textContent = "";
             };
 
-            if (
-                !form ||
-                !maxFileMB ||
-                !maxFiles ||
-                !maxTotalMB ||
-                !saveButton
-            ) {
+            if (!form || !maxFileMB || !maxFiles || !maxTotalMB || !saveButton) {
                 return;
             }
 
-            const hasUploadConfigChanges = () => {
-
-            const numericInputs = [
-                maxFileMB,
-                maxFiles,
-                maxTotalMB
-            ];
-
-            const hasLimitChanges = numericInputs.some(input => {
-                return input.value !== input.dataset.currentValue;
-            });
-
-            const extensionCheckboxes = document.querySelectorAll(
-                ".extension-checkbox"
+            const extensionCheckboxes = Array.from(
+                document.querySelectorAll(".extension-checkbox")
             );
 
-            const hasExtensionChanges = Array.from(
-                extensionCheckboxes
-            ).some(checkbox => {
-                const originalValue =
-                    checkbox.dataset.currentActive === "true";
+            const updateActiveExtensionCount = () => {
+                if (!activeExtensionCount) return;
 
-                return checkbox.checked !== originalValue;
-            });
+                activeExtensionCount.textContent = extensionCheckboxes.filter(
+                    checkbox => checkbox.checked
+                ).length;
+            };
 
-            return hasLimitChanges || hasExtensionChanges;
-        };
+            const hasUploadConfigChanges = () => {
+                const numericInputs = [maxFileMB, maxFiles, maxTotalMB];
+
+                const hasLimitChanges = numericInputs.some(input => {
+                    return input.value !== input.dataset.currentValue;
+                });
+
+                const hasExtensionChanges = extensionCheckboxes.some(checkbox => {
+                    const originalValue = checkbox.dataset.currentActive === "true";
+                    return checkbox.checked !== originalValue;
+                });
+
+                return hasLimitChanges || hasExtensionChanges;
+            };
 
             form.addEventListener("submit", (event) => {
                 const fileSize = Number(maxFileMB.value);
                 const fileCount = Number(maxFiles.value);
                 const totalSize = Number(maxTotalMB.value);
-
-                const activeExtensions = document.querySelectorAll(
-                    ".extension-checkbox:checked"
+                const activeExtensions = extensionCheckboxes.filter(
+                    checkbox => checkbox.checked
                 );
 
                 if (
-                    !Number.isInteger(fileSize) ||
-                    !Number.isInteger(fileCount) ||
-                    !Number.isInteger(totalSize) ||
+                    !Number.isSafeInteger(fileSize) ||
+                    !Number.isSafeInteger(fileCount) ||
+                    !Number.isSafeInteger(totalSize) ||
                     fileSize <= 0 ||
                     fileCount <= 0 ||
                     totalSize <= 0
                 ) {
                     event.preventDefault();
-
-                    showErrorAlert(
-                        "All upload limits must be positive whole numbers."
-                    );
-
+                    showErrorAlert("All upload limits must be positive whole numbers.");
                     return;
                 }
 
                 if (totalSize < fileSize) {
                     event.preventDefault();
-
-                    showErrorAlert(
-                        "Max Total MB cannot be smaller than Max MB per File."
-                    );
-
+                    showErrorAlert("Maximum total size cannot be smaller than the maximum size per file.");
                     return;
                 }
 
                 if (activeExtensions.length === 0) {
                     event.preventDefault();
-
-                    showErrorAlert(
-                        "Select at least one allowed file extension."
-                    );
-
+                    showErrorAlert("Select at least one allowed file extension.");
                     return;
                 }
 
                 if (!hasUploadConfigChanges()) {
                     event.preventDefault();
-
-                    showErrorAlert(
-                        "Tidak ada perubahan konfigurasi upload. Silakan ubah pengaturan terlebih dahulu sebelum menyimpan."
-                    );
-
+                    showErrorAlert("Tidak ada perubahan konfigurasi upload. Ubah pengaturan terlebih dahulu sebelum menyimpan.");
                     return;
                 }
 
                 hideAlert();
-
             });
 
             form.addEventListener("input", hideAlert);
-            form.addEventListener("change", hideAlert);
-            
+            form.addEventListener("change", () => {
+                hideAlert();
+                updateActiveExtensionCount();
+            });
+
+            updateActiveExtensionCount();
         })();
     </script>
-
 </body>
 </html>
