@@ -219,7 +219,13 @@ router.get("/workflow_board", checkAuth, async (req, res) => {
         ]);
 
         const tasks = taskResult.rows;
+        const canManageAllTasks =
+            req.session.role === "admin" ||
+            Number(integration.user_id) === Number(req.session.userId);
+
         for (const task of tasks) {
+            task.canEdit = canManageAllTasks ||
+                Number(task.assigned_to_user_id) === Number(req.session.userId);
             task.attachments = attachmentResult.rows.filter(
                 attachment => Number(attachment.task_id) === Number(task.id)
             );
