@@ -458,3 +458,26 @@
     font-size: 13px;
     font-weight: 700;
 }
+
+/* =====================================================
+   UPLOAD CONFIG — FIT INFORMATION PANEL WITHOUT SCROLL
+   Keep all existing typography sizes unchanged.
+===================================================== */
+
+@media (min-width: 992px) {
+    .upload-config-main {
+        padding-top: 18px !important;
+        padding-bottom: 18px !important;
+    }
+
+    .upload-config-page .workflow-info-card {
+        gap: 11px;
+        margin-bottom: 14px !important;
+        padding: 10px 14px;
+    }
+
+    .upload-config-page .workflow-info-icon {
+        width: 23px;
+        height: 23px;
+    }
+}
