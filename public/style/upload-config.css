@@ -451,18 +451,19 @@
 ===================================================== */
 
 @media (min-width: 992px) {
+    /* Give each configuration section the same breathing room as other cards. */
     .upload-config-card {
-        margin-bottom: 8px;
+        margin-bottom: 14px;
     }
 
+    /* More space above section titles and balanced horizontal alignment. */
     .upload-config-card-header {
-        padding-top: 10px;
-        padding-bottom: 8px;
+        padding: 16px 24px 13px;
     }
 
+    /* Keep the form compact while giving its contents comfortable side spacing. */
     .upload-config-card-body {
-        padding-top: 10px;
-        padding-bottom: 10px;
+        padding: 12px 24px;
     }
 
     .upload-config-field label {
