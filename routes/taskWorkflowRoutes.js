@@ -282,6 +282,16 @@ router.post("/workflow/tasks/:id/update", checkAuth, async (req, res) => {
             return flashError(req, res, "Alasan menunggu wajib diisi ketika status Waiting.", `/workflow_board?id=${task.upload_document_id}`);
         }
 
+        if (assignedTo !== null) {
+            const userCheck = await db.query(
+                "SELECT id FROM users WHERE id = $1 LIMIT 1",
+                [assignedTo]
+            );
+            if (!userCheck.rows.length) {
+                return flashError(req, res, "PIC yang dipilih tidak ditemukan.", `/workflow_board?id=${task.upload_document_id}`);
+            }
+        }
+
         client = await db.connect();
         await client.query("BEGIN");
         await client.query(
@@ -293,8 +303,17 @@ router.post("/workflow/tasks/:id/update", checkAuth, async (req, res) => {
             [title, description, category, status, priority, assignedTo, dueDate, waitingReason, isRequired, taskId]
         );
         if (status !== task.status) await logActivity(client, taskId, req.session.userId, "STATUS_CHANGED", `Status: ${task.status} → ${status}`);
-        if (title !== task.title || description !== (task.description || "") || category !== task.category) {
-            await logActivity(client, taskId, req.session.userId, "TASK_UPDATED", "Detail task diperbarui.");
+        if (
+            title !== task.title ||
+            description !== (task.description || "") ||
+            category !== task.category ||
+            priority !== task.priority ||
+            String(assignedTo || "") !== String(task.assigned_to_user_id || "") ||
+            String(dueDate || "") !== String(task.due_date || "").slice(0, 10) ||
+            isRequired !== Boolean(task.is_required) ||
+            waitingReason !== (task.waiting_reason || null)
+        ) {
+            await logActivity(client, taskId, req.session.userId, "TASK_UPDATED", "Detail, PIC, prioritas, tenggat, atau pengaturan task diperbarui.");
         }
         await client.query("COMMIT");
         req.flash("success", "Task berhasil diperbarui.");
