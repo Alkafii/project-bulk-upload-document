@@ -35,6 +35,40 @@ configureConnection(mainConnection);
 
 mainConnection.pragma("journal_mode = WAL");
 
+// Kompatibilitas database SQLite lama:
+// schema.sql memakai index pada uploaded_documents.workflow_document_id.
+// CREATE TABLE IF NOT EXISTS tidak menambahkan kolom ke tabel yang sudah ada,
+// sehingga kolom perlu ditambahkan sebelum schema membuat index tersebut.
+const uploadedDocumentsTable = mainConnection.prepare(
+    `SELECT name
+     FROM sqlite_master
+     WHERE type = 'table'
+       AND name = 'uploaded_documents'`
+).get();
+
+if (uploadedDocumentsTable) {
+    const uploadedDocumentColumns = mainConnection.pragma(
+        "table_info(uploaded_documents)"
+    );
+
+    const hasWorkflowDocumentId = uploadedDocumentColumns.some(
+        column => column.name === "workflow_document_id"
+    );
+
+    if (!hasWorkflowDocumentId) {
+        mainConnection.exec(
+            `ALTER TABLE uploaded_documents
+             ADD COLUMN workflow_document_id INTEGER
+             REFERENCES integration_workflow_documents(id)
+             ON DELETE SET NULL`
+        );
+
+        console.log(
+            "SQLite schema update: kolom uploaded_documents.workflow_document_id ditambahkan."
+        );
+    }
+}
+
 mainConnection.exec(
     fs.readFileSync(schemaPath, "utf8")
 );
