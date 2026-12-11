@@ -10,6 +10,7 @@ import {
 import {
     getIntegrationWorkflowProgress
 } from "../services/workflowService.js";
+import { getTaskProgress } from "../services/taskWorkflowService.js";
 
 const router = express.Router();
 
@@ -75,12 +76,14 @@ router.get("/", checkAuth, async (req, res) => {
          */
         const workflowResults = await Promise.all(
             integrations.map(async (item) => {
-                const progress = await getIntegrationWorkflowProgress(
-                    item.id
-                );
+                const isTaskWorkflow = item.workflow_mode === "task";
+                const progress = isTaskWorkflow
+                    ? await getTaskProgress(item.id)
+                    : await getIntegrationWorkflowProgress(item.id);
 
                 return {
                     integrationId: String(item.id),
+                    workflowType: isTaskWorkflow ? "task" : "document",
                     progress
                 };
             })
@@ -89,7 +92,7 @@ router.get("/", checkAuth, async (req, res) => {
         const workflowMap = new Map(
             workflowResults.map(item => [
                 item.integrationId,
-                item.progress
+                item
             ])
         );
 
@@ -127,9 +130,9 @@ router.get("/", checkAuth, async (req, res) => {
             for (let i = 0; i < integrations.length; i++) {
                 const item = integrations[i];
 
-                const workflowProgress = workflowMap.get(
-                    String(item.id)
-                );
+                const workflowEntry = workflowMap.get(String(item.id));
+                const workflowProgress = workflowEntry?.workflowType === "document" ? workflowEntry.progress : null;
+                const taskProgress = workflowEntry?.workflowType === "task" ? workflowEntry.progress : null;
 
                 const createdAt = formatWIBDateTime(
                     item.created_at
@@ -154,7 +157,13 @@ router.get("/", checkAuth, async (req, res) => {
                 let workflowPercent = 0;
                 let workflowProgressText = "Belum tersedia";
 
-                if (workflowProgress) {
+                if (taskProgress) {
+                    workflowPercent = Math.min(100, Math.max(0, Number(taskProgress.percent) || 0));
+                    currentStage = "Dynamic Task Board";
+                    workflowStatus = taskProgress.requiredTotal > 0 && taskProgress.percent === 100 ? "COMPLETED" : "IN_PROGRESS";
+                    workflowStatusLabel = workflowStatus === "COMPLETED" ? "Completed" : "In Progress";
+                    workflowProgressText = `${taskProgress.completed} / ${taskProgress.requiredTotal} required tasks`;
+                } else if (workflowProgress) {
                     workflowPercent = Math.min(
                         100,
                         Math.max(
