@@ -1,4 +1,7 @@
 import express from "express";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import db from "../config/database.js";
 import { STORAGE_ROOT } from "../config/storage.js";
 import { checkAuth, getIntegration, flashError, escapeHTML, text } from "./shared.js";
@@ -15,13 +18,6 @@ const COLUMNS = [
 ];
 
 await ensureTaskWorkflowSchema();
-
-function canManageIntegration(integration, req) {
-    return integration && (
-        req.session.role === "admin" ||
-        Number(integration.user_id) === Number(req.session.userId)
-    );
-}
 
 async function getTaskIntegration(integrationId, req) {
     const result = await db.query(
