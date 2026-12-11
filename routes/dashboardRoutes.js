@@ -371,7 +371,7 @@ router.get("/", checkAuth, async (req, res) => {
                                                 ${workflowProgress.completedRequired}
                                                 from
                                                 ${workflowProgress.totalRequired}
-                                                documents
+                                                ${item.workflow_mode === "task" ? "tasks" : "documents"}
                                             </small>
                                         </div>
                                     `
