@@ -427,3 +427,30 @@
         padding: 14px 14px 11px;
     }
 }
+
+
+/* =====================================================
+   TYPOGRAPHY ALIGNMENT WITH OTHER CONFIGURATION PAGES
+===================================================== */
+
+.upload-config-card-header h2 {
+    font-size: 16px;
+}
+
+.upload-config-field label {
+    font-size: 12px;
+}
+
+.upload-config-field .form-control {
+    font-size: 14px;
+}
+
+.upload-config-field .input-group-append .input-group-text {
+    font-size: 12px;
+}
+
+@media (max-width: 575.98px) {
+    .upload-config-card-header h2 {
+        font-size: 15px;
+    }
+}
