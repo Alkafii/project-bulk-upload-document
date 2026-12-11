@@ -73,84 +73,8 @@ async function restoreQuarantinedPaths(items = []) {
     }
 }
 
-router.get("/upload", checkAuth, async (req, res) => {
-    try {
-        const config = await getUploadConfig();
-
-        const apiResult = await db.query(
-            "SELECT id, api_name FROM api_name ORDER BY id ASC"
-        );
-
-        let rowsData = "";
-
-        for (const item of apiResult.rows) {
-            rowsData += `<option value="${escapeHTML(item.api_name)}">${escapeHTML(item.api_name)}</option>`;
-        }
-
-        const stageResult = await db.query(
-            `
-            SELECT
-                ws.id,
-                ws.name,
-                ws.stage_order
-            FROM workflow_stages ws
-            WHERE ws.is_active = TRUE
-              AND EXISTS (
-                  SELECT 1
-                  FROM workflow_document_types wdt
-                  WHERE wdt.stage_id = ws.id
-                    AND wdt.is_active = TRUE
-              )
-            ORDER BY ws.stage_order ASC
-            LIMIT 1
-            `
-        );
-
-        if (stageResult.rows.length === 0) {
-            throw new Error("Belum ada tahapan workflow yang aktif.");
-        }
-
-        const firstStage = stageResult.rows[0];
-
-        const documentResult = await db.query(
-            `
-            SELECT id, document_name, is_required
-            FROM workflow_document_types
-            WHERE stage_id = $1
-              AND is_active = TRUE
-            ORDER BY id ASC
-            `,
-            [firstStage.id]
-        );
-
-        if (documentResult.rows.length === 0) {
-            throw new Error(
-                "Belum ada jenis dokumen aktif pada stage pertama."
-            );
-        }
-
-        return res.render("upload.ejs", {
-            successMessage: req.flash("success")[0] || "",
-            errorMessage: req.flash("error")[0] || "",
-            maxMB: config.maxMB,
-            maxFiles: config.maxFiles,
-            maxTotalMB: config.maxTotalMB,
-            allowedExtensions: config.allowedExtensions,
-            allowedAccept: config.allowedAccept,
-            allowedFormatLabel: config.allowedFormatLabel,
-            uploadMessages: UPLOAD_MESSAGES,
-            rowsData,
-            firstStage,
-            documentTypes: documentResult.rows
-        });
-
-    } catch (err) {
-        console.error("GET /upload error:", err);
-
-        return res.status(500).send(
-            "Gagal mengambil konfigurasi upload."
-        );
-    }
+router.get("/upload", checkAuth, (req, res) => {
+    return res.redirect("/new_integration");
 });
 
 
