@@ -394,7 +394,7 @@ router.get("/", checkAuth, async (req, res) => {
 
                         <td class="text-center">
                             <a
-                                href="/read_data?id=${encodeURIComponent(item.id)}"
+                                href="${item.workflow_mode === "task" ? "/workflow_board" : "/read_data"}?id=${encodeURIComponent(item.id)}"
                                 class="table-view-btn"
                                 aria-label="View documents for ${escapeHTML(item.name)}"
                             >
