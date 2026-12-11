@@ -89,10 +89,19 @@ router.get("/upload", checkAuth, async (req, res) => {
 
         const stageResult = await db.query(
             `
-            SELECT id, name, stage_order
-            FROM workflow_stages
-            WHERE is_active = TRUE
-            ORDER BY stage_order ASC
+            SELECT
+                ws.id,
+                ws.name,
+                ws.stage_order
+            FROM workflow_stages ws
+            WHERE ws.is_active = TRUE
+              AND EXISTS (
+                  SELECT 1
+                  FROM workflow_document_types wdt
+                  WHERE wdt.stage_id = ws.id
+                    AND wdt.is_active = TRUE
+              )
+            ORDER BY ws.stage_order ASC
             LIMIT 1
             `
         );
@@ -288,9 +297,11 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
               ON iws.id = iwd.integration_workflow_stage_id
           WHERE iws.upload_document_id = $1
             AND iws.stage_order_snapshot = (
-                SELECT MIN(stage_order_snapshot)
-                FROM integration_workflow_stages
-                WHERE upload_document_id = $1
+                SELECT MIN(iws2.stage_order_snapshot)
+                FROM integration_workflow_stages iws2
+                INNER JOIN integration_workflow_documents iwd2
+                    ON iwd2.integration_workflow_stage_id = iws2.id
+                WHERE iws2.upload_document_id = $1
             )
           `,
           [integrationId]
