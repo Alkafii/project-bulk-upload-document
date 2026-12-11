@@ -1,12 +1,10 @@
 node_modules/
-.env
-data/uploaded_file/
-env_production.js
-data/.upload_tmp/
-views/register.js
-Notes development.txt
 
-# SQLite database files
-data/*.db
-data/*.db-shm
-data/*.db-wal
+# Environment and deployment secrets
+.env
+.env.*
+!.env.example
+env_production.js
+
+# Uploaded files, temporary files, and local databases
+data/
