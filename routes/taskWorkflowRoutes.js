@@ -1,7 +1,4 @@
 import express from "express";
-import path from "node:path";
-import fs from "node:fs/promises";
-import { randomUUID } from "node:crypto";
 import db from "../config/database.js";
 import { STORAGE_ROOT } from "../config/storage.js";
 import { checkAuth, getIntegration, flashError, escapeHTML, text } from "./shared.js";
