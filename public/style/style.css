@@ -6058,3 +6058,93 @@ textarea:focus-visible {
     outline: 2px solid rgba(8, 123, 250, 0.65);
     outline-offset: 2px;
 }
+
+
+/* =====================================================
+   UNIFIED PAGINATION
+   Shared visual style for all application pagination.
+===================================================== */
+
+.unified-pagination {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 0;
+}
+
+#integrationPagination.unified-pagination .page-link,
+#apiPagination.unified-pagination .page-link,
+#mainPaginationControls.unified-pagination .page-link,
+#reviewModal #reviewPaginationControls.unified-pagination .page-link,
+.workflow-pagination-list.unified-pagination .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 5px 9px;
+    border: 1px solid var(--border, #e5eaf1);
+    border-radius: 6px !important;
+    background: #ffffff;
+    color: var(--text-muted, #64748b);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    box-shadow: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#integrationPagination.unified-pagination .page-link:hover,
+#apiPagination.unified-pagination .page-link:hover,
+#mainPaginationControls.unified-pagination .page-link:hover,
+#reviewModal #reviewPaginationControls.unified-pagination .page-link:hover,
+.workflow-pagination-list.unified-pagination .page-link:hover:not(:disabled) {
+    border-color: var(--primary, #087bfa);
+    background: #f0f6ff;
+    color: var(--primary, #087bfa);
+}
+
+#integrationPagination.unified-pagination .page-item.active .page-link,
+#apiPagination.unified-pagination .page-item.active .page-link,
+#mainPaginationControls.unified-pagination .page-item.active .page-link,
+#reviewModal #reviewPaginationControls.unified-pagination .page-item.active .page-link,
+.workflow-pagination-list.unified-pagination .page-item.active .page-link {
+    border-color: var(--primary, #087bfa);
+    background: var(--primary, #087bfa);
+    color: #ffffff;
+}
+
+#integrationPagination.unified-pagination .page-item.disabled .page-link,
+#apiPagination.unified-pagination .page-item.disabled .page-link,
+#mainPaginationControls.unified-pagination .page-item.disabled .page-link,
+#reviewModal #reviewPaginationControls.unified-pagination .page-item.disabled .page-link,
+.workflow-pagination-list.unified-pagination .page-link:disabled {
+    border-color: var(--border, #e5eaf1);
+    background: #f8fafc;
+    color: #b0bac8;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.unified-pagination .page-link:focus {
+    outline: 0;
+    box-shadow: 0 0 0 2px rgba(8, 123, 250, 0.14);
+}
+
+@media (max-width: 576px) {
+    .unified-pagination {
+        gap: 4px;
+    }
+
+    #integrationPagination.unified-pagination .page-link,
+    #apiPagination.unified-pagination .page-link,
+    #mainPaginationControls.unified-pagination .page-link,
+    #reviewModal #reviewPaginationControls.unified-pagination .page-link,
+    .workflow-pagination-list.unified-pagination .page-link {
+        min-width: 30px;
+        min-height: 30px;
+        padding: 5px 8px;
+    }
+}
