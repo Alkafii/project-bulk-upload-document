@@ -1,0 +1,335 @@
+/* =====================================================
+   UPLOAD CONFIGURATION PAGE
+   Minimal layout aligned with the application's shared UI.
+===================================================== */
+
+.upload-config-container {
+    max-width: 1440px;
+}
+
+.upload-config-card {
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid #e8edf4;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
+}
+
+.upload-config-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 22px 25px 18px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.upload-config-card-header h2 {
+    margin: 0;
+    color: #26364a;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.upload-config-card-header p {
+    margin: 5px 0 0;
+    color: #8491a3;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.upload-config-card-body {
+    padding: 23px 25px;
+}
+
+.upload-config-field {
+    height: 100%;
+    margin-bottom: 2px;
+}
+
+.upload-config-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.upload-config-field .form-control,
+.upload-config-field .input-group-text {
+    height: 40px;
+    border-color: #e2e8f0;
+    border-radius: 7px;
+    font-size: 12px;
+    box-shadow: none;
+}
+
+.upload-config-field .form-control {
+    color: #26364a;
+    font-weight: 600;
+}
+
+.upload-config-field .form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 2px rgba(8, 123, 250, 0.1);
+}
+
+.upload-config-field .input-group-append .input-group-text {
+    min-width: 55px;
+    justify-content: center;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.upload-config-field small {
+    display: block;
+    margin-top: 7px;
+    color: #94a3b8;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.upload-config-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 12px 14px;
+    border: 1px solid #e5eefb;
+    border-radius: 8px;
+    background: #f7faff;
+}
+
+.upload-config-note-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #e4efff;
+    color: #087bfa;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.upload-config-note p {
+    margin: 1px 0 0;
+    color: #64748b;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.upload-config-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border: 1px solid #e5eefb;
+    border-radius: 20px;
+    background: #f7faff;
+    color: #64748b;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.upload-config-count strong {
+    color: #087bfa;
+    font-size: 11px;
+}
+
+.upload-config-extension-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+}
+
+.upload-config-extension {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+    min-height: 70px;
+    margin: 0;
+    padding: 13px 38px 13px 14px;
+    border: 1px solid #e5eaf1;
+    border-radius: 8px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.upload-config-extension:hover {
+    border-color: #b8d5fb;
+    background: #fbfdff;
+}
+
+.upload-config-extension:has(input:checked) {
+    border-color: #9fc8fb;
+    background: #f7faff;
+}
+
+.upload-config-extension input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.upload-config-extension-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 5px;
+}
+
+.upload-config-extension-content strong {
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.upload-config-extension-content small {
+    color: #94a3b8;
+    font-size: 9px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.upload-config-extension-check {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid #d7dee8;
+    border-radius: 5px;
+    background: #ffffff;
+    color: transparent;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.upload-config-extension:has(input:checked) .upload-config-extension-check {
+    border-color: #087bfa;
+    background: #087bfa;
+    color: #ffffff;
+}
+
+.upload-config-extension input:focus-visible + .upload-config-extension-content {
+    outline: 2px solid rgba(8, 123, 250, 0.45);
+    outline-offset: 4px;
+}
+
+.upload-config-extension:has(input:focus-visible) {
+    outline: 2px solid rgba(8, 123, 250, 0.45);
+    outline-offset: 2px;
+}
+
+.upload-config-empty {
+    padding: 26px 15px;
+    border: 1px dashed #dce3ec;
+    border-radius: 8px;
+    color: #8491a3;
+    font-size: 12px;
+    text-align: center;
+}
+
+.upload-config-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 3px 0 22px;
+}
+
+.upload-config-footer-hint {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.upload-config-footer .btn {
+    min-height: 39px;
+    padding: 9px 18px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+@media (max-width: 991.98px) {
+    .upload-config-extension-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .upload-config-field {
+        margin-bottom: 19px;
+    }
+
+    .upload-config-card-body {
+        padding: 20px;
+    }
+
+    .upload-config-card-header {
+        padding: 19px 20px 16px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .upload-config-card {
+        margin-bottom: 15px;
+        border-radius: 10px;
+    }
+
+    .upload-config-card-header {
+        align-items: flex-start;
+        padding: 17px 16px 14px;
+    }
+
+    .upload-config-card-header h2 {
+        font-size: 14px;
+    }
+
+    .upload-config-card-header p {
+        font-size: 10px;
+    }
+
+    .upload-config-card-body {
+        padding: 17px 16px;
+    }
+
+    .upload-config-extension-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .upload-config-extension {
+        min-height: 62px;
+    }
+
+    .upload-config-footer {
+        align-items: stretch;
+        flex-direction: column;
+        padding-bottom: 18px;
+    }
+
+    .upload-config-footer .btn {
+        width: 100%;
+    }
+
+    .upload-config-footer-hint {
+        order: 1;
+        text-align: center;
+    }
+}
