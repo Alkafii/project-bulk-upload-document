@@ -131,8 +131,18 @@ router.get("/", checkAuth, async (req, res) => {
                 const item = integrations[i];
 
                 const workflowEntry = workflowMap.get(String(item.id));
-                const workflowProgress = workflowEntry?.workflowType === "document" ? workflowEntry.progress : null;
+                let workflowProgress = workflowEntry?.workflowType === "document" ? workflowEntry.progress : null;
                 const taskProgress = workflowEntry?.workflowType === "task" ? workflowEntry.progress : null;
+
+                if (taskProgress) {
+                    workflowProgress = {
+                        isCompleted: taskProgress.requiredTotal > 0 && taskProgress.percent === 100,
+                        overallPercent: taskProgress.percent,
+                        completedRequired: taskProgress.completed,
+                        totalRequired: taskProgress.requiredTotal,
+                        activeStage: { name: "Dynamic Task Board" }
+                    };
+                }
 
                 const createdAt = formatWIBDateTime(
                     item.created_at
