@@ -718,8 +718,6 @@ input[type="search"]::-webkit-search-results-decoration {
     cursor: not-allowed;
 }
 
-/* Upload documents */
-
 .upload-card-body {
     padding: 24px;
 }
