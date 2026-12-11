@@ -1752,10 +1752,7 @@ input[type="search"]::-webkit-search-results-decoration {
         padding: 18px 28px !important;
     }
 
-    /* Page heading */
-    .upload-config-page .page-heading {
-        margin-bottom: 13px;
-    }
+    /* Page heading uses the shared .page-heading spacing (24px). */
 
     .upload-config-page .page-eyebrow {
         font-size: 10px;
