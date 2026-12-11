@@ -1,1 +1,0 @@
-itu kekecilan, tulisan card "Upload Limits", field "Maximum file size, Maximum number of files, Maximum total size", tulisan card "Allowed File Extensions" kekecilan. buat agar font size-nya sama seperti halaman halaman lain, namun pastikan ukurannya tetap pas dengan halaman saya
