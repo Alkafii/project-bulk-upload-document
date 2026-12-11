@@ -121,7 +121,13 @@
                                     <% } %>
                                     <form action="/workflow/tasks/<%= task.id %>/update" method="POST" class="task-update-form">
                                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                                        <label class="task-control-label">Status</label>
+                                        <label class="task-control-label">Task Name</label>
+                                        <input name="title" class="form-control form-control-sm" maxlength="200" value="<%= task.title %>" required>
+                                        <label class="task-control-label mt-2">Description</label>
+                                        <textarea name="description" class="form-control form-control-sm" rows="2" maxlength="2000"><%= task.description || '' %></textarea>
+                                        <label class="task-control-label mt-2">Category</label>
+                                        <input name="category" class="form-control form-control-sm" maxlength="80" value="<%= task.category %>">
+                                        <label class="task-control-label mt-2">Status</label>
                                         <select name="status" class="form-control form-control-sm task-status-select">
                                             <% statuses.forEach(status => { if (status !== 'CANCELLED') { %>
                                                 <option value="<%= status %>" <%= task.status === status ? 'selected' : '' %>><%= status.replace('_',' ') %></option>
@@ -144,12 +150,27 @@
                                                 <option value="<%= priority %>" <%= task.priority === priority ? 'selected' : '' %>><%= priority %></option>
                                             <% }) %>
                                         </select>
+                                        <label class="task-required-toggle mt-3">
+                                            <input type="checkbox" name="isRequired" value="1" <%= task.is_required ? 'checked' : '' %>>
+                                            Include in integration progress
+                                        </label>
                                         <button type="submit" class="btn btn-sm btn-outline-primary btn-block mt-3">Save Task</button>
                                     </form>
                                     <div class="task-evidence">
                                         <strong>Evidence</strong>
-                                        <% const taskFiles = files.filter(file => false); %>
                                         <p class="task-evidence-hint">Attach existing integration documents as evidence for this task.</p>
+                                        <% if (task.attachments && task.attachments.length) { %>
+                                            <% task.attachments.forEach(file => { %>
+                                                <div class="task-attached-file">
+                                                    <span><%= file.original_filename %></span>
+                                                    <form action="/workflow/tasks/<%= task.id %>/detach" method="POST">
+                                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                        <input type="hidden" name="documentId" value="<%= file.id %>">
+                                                        <button type="submit" aria-label="Detach document">Remove</button>
+                                                    </form>
+                                                </div>
+                                            <% }) %>
+                                        <% } %>
                                         <form action="/workflow/tasks/<%= task.id %>/attach" method="POST" class="d-flex">
                                             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                             <select name="documentId" class="form-control form-control-sm mr-2" required>
@@ -163,6 +184,10 @@
                                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <input type="hidden" name="status" value="CANCELLED">
                                         <input type="hidden" name="priority" value="<%= task.priority %>">
+                                        <input type="hidden" name="title" value="<%= task.title %>">
+                                        <input type="hidden" name="description" value="<%= task.description || '' %>">
+                                        <input type="hidden" name="category" value="<%= task.category %>">
+                                        <input type="hidden" name="isRequired" value="<%= task.is_required ? '1' : '0' %>">
                                         <input type="hidden" name="assignedTo" value="<%= task.assigned_to_user_id || '' %>">
                                         <button type="submit" class="task-cancel-link">Cancel task</button>
                                     </form>
