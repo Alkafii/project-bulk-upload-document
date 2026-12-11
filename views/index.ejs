@@ -147,7 +147,7 @@
                         </div>
                     </div>
 
-                    <div class="integration-table-card">
+                    <div class="integration-table-card <%= hasIntegrations ? '' : 'is-empty' %>">
                         <div class="integration-table-topbar">
                             <div>
                                 <h6 class="integration-table-heading mb-1">
@@ -158,9 +158,13 @@
                                 </p>
                             </div>
 
-                            <span class="integration-table-hint">
+                            <span class="integration-table-hint <%= hasIntegrations ? '' : 'is-empty' %>">
                                 <span class="integration-status-dot"></span>
-                                Live records
+
+                                <%= hasIntegrations
+                                    ? "Live records"
+                                    : "No records yet"
+                                %>
                             </span>
                         </div>
 

@@ -451,12 +451,12 @@ router.get("/read_data", checkAuth, async (req, res) => {
                 <div class="workflow-unassigned-heading">
                     <div>
                         <strong>
-                            ${workflowProgress ? "Dokumen Lainnya" : "Daftar Dokumen"}
+                            ${workflowProgress ? "Other Documents" : "Document List"}
                         </strong>
                         <p>
                             ${workflowProgress
-                                ? "Dokumen yang belum terhubung dengan jenis dokumen pada workflow."
-                                : "Daftar seluruh dokumen yang tersimpan pada integrasi ini."}
+                                ? "Documents not yet linked to any workflow document type."
+                                : "List of all documents stored in this integration."}
                         </p>
                     </div>
 
@@ -840,7 +840,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
                 style="font-size: 30px;"></i>
 
                 <p class="mb-0">
-                    Belum ada dokumen yang diunggah.
+                    No documents have been uploaded yet.
                 </p>
             </div>
         `;
@@ -1018,14 +1018,14 @@ router.get("/update_data", checkAuth, async (req, res) => {
                         String(stage.id) === String(lastStage.id)
                     );
 
-                let stageStatusLabel = "Belum Dimulai";
+                let stageStatusLabel = "Not Started";
                 let stageStatusClass = "is-pending";
 
                 if (stage.status === "COMPLETED") {
-                    stageStatusLabel = "Selesai";
+                    stageStatusLabel = "Completed";
                     stageStatusClass = "is-completed";
                 } else if (stage.status === "IN_PROGRESS") {
-                    stageStatusLabel = "Sedang Berjalan";
+                    stageStatusLabel = "In Progress";
                     stageStatusClass = "is-active";
                 }
 
@@ -1052,9 +1052,9 @@ router.get("/update_data", checkAuth, async (req, res) => {
                                 </strong>
 
                                 <small>
-                                    ${stageFileCount} file tersimpan
+                                    ${stageFileCount} files saved
                                     · ${stage.completedRequired}/${stage.totalRequired}
-                                    dokumen wajib
+                                    required documents
                                 </small>
 
                             </div>
@@ -1205,21 +1205,21 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
                             <strong>
                                 ${workflowProgress
-                                    ? "Dokumen Lainnya"
-                                    : "Daftar Dokumen"}
+                                    ? "Other Documents" : "Document List"}
                             </strong>
 
                             <small>
                                 ${workflowProgress
-                                    ? `${unassignedDocuments.length} file belum terhubung dengan workflow`
-                                    : `${unassignedDocuments.length} dokumen tersimpan`}
+                                    ? `${unassignedDocuments.length} ${unassignedDocuments.length === 1 ? 'document' : 'documents'} not yet linked to the workflow`
+                                    : `${unassignedDocuments.length} ${unassignedDocuments.length === 1 ? 'document' : 'documents'} saved`}
                             </small>
+
 
                         </div>
 
                         <div class="ud-stage-meta">
                             <span class="ud-stage-status is-pending">
-                                Dokumen lainnya
+                                Other documents
                             </span>
                         </div>
 

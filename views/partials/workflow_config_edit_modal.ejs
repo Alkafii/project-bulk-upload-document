@@ -9,7 +9,7 @@
         ? `/workflow_stages/${item.id}/update`
         : `/workflow_document_types/${item.id}/update`;
 
-    const itemIsActive = Boolean(item.is_active);
+    const itemIsActive = item.is_active === true;
 %>
 
 <div
@@ -17,10 +17,11 @@
     id="<%= modalId %>"
     tabindex="-1"
     role="dialog"
+    aria-labelledby="<%= modalId %>Title"
     aria-hidden="true"
 >
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow">
+        <div class="modal-content">
 
             <form action="<%= formAction %>" method="POST">
 
@@ -30,60 +31,94 @@
                     value="<%= csrfToken %>"
                 >
 
+                <!-- HEADER -->
                 <div class="modal-header">
-                    <div>
-                        <h5 class="modal-title font-weight-bold">
-                            <%= isStage ? "Edit Workflow Stage" : "Edit Document Type" %>
-                        </h5>
 
-                        <small class="text-muted">
-                            Update configuration and availability.
-                        </small>
+                    <div class="workflow-edit-heading">
+
+                        <div class="workflow-edit-icon">
+                            <% if (isStage) { %>
+                                <span>ST</span>
+                            <% } else { %>
+                                <span>DOC</span>
+                            <% } %>
+                        </div>
+
+                        <div class="workflow-edit-heading-text">
+                            <span class="workflow-edit-eyebrow">
+                                WORKFLOW CONFIGURATION
+                            </span>
+
+                            <h5
+                                class="modal-title"
+                                id="<%= modalId %>Title"
+                            >
+                                <%= isStage
+                                    ? "Edit Workflow Stage"
+                                    : "Edit Document Type"
+                                %>
+                            </h5>
+
+                            <p>
+                                <%= isStage
+                                    ? "Update the stage name, position, and availability."
+                                    : "Update document information and workflow requirements."
+                                %>
+                            </p>
+                        </div>
+
                     </div>
 
                     <button
                         type="button"
-                        class="close"
+                        class="close workflow-edit-close"
                         data-dismiss="modal"
                         aria-label="Close"
                     >
                         <span aria-hidden="true">&times;</span>
                     </button>
+
                 </div>
 
+                <!-- BODY -->
                 <div class="modal-body">
 
                     <% if (isStage) { %>
 
-                        <div class="form-group">
-                            <label
-                                for="editStageName<%= item.id %>"
-                                class="font-weight-bold"
-                            >
+                        <div class="workflow-edit-section-label">
+                            STAGE INFORMATION
+                        </div>
+
+                        <div class="form-group workflow-edit-form-group">
+                            <label for="editStageName<%= item.id %>">
                                 Stage Name
+                                <span class="required-mark">*</span>
                             </label>
 
                             <input
                                 type="text"
-                                class="form-control workflow-input"
+                                class="form-control workflow-edit-control"
                                 id="editStageName<%= item.id %>"
                                 name="name"
                                 maxlength="150"
                                 value="<%= item.name %>"
+                                placeholder="Enter stage name"
                                 required
                             >
+
+                            <small class="workflow-edit-help">
+                                Use a clear name that describes the integration stage.
+                            </small>
                         </div>
 
-                        <div class="form-group mb-4">
-                            <label
-                                for="editStageOrder<%= item.id %>"
-                                class="font-weight-bold"
-                            >
-                                Position
+                        <div class="form-group workflow-edit-form-group">
+                            <label for="editStageOrder<%= item.id %>">
+                                Stage Position
+                                <span class="required-mark">*</span>
                             </label>
 
                             <select
-                                class="form-control workflow-input"
+                                class="form-control workflow-edit-control"
                                 id="editStageOrder<%= item.id %>"
                                 name="stageOrder"
                                 required
@@ -97,39 +132,44 @@
                                     </option>
                                 <% } %>
                             </select>
+
+                            <small class="workflow-edit-help">
+                                Changing the position will reorder the workflow stages.
+                            </small>
                         </div>
 
                     <% } else { %>
 
-                        <div class="form-group">
-                            <label
-                                for="editDocumentName<%= item.id %>"
-                                class="font-weight-bold"
-                            >
+                        <div class="workflow-edit-section-label">
+                            DOCUMENT INFORMATION
+                        </div>
+
+                        <div class="form-group workflow-edit-form-group">
+                            <label for="editDocumentName<%= item.id %>">
                                 Document Name
+                                <span class="required-mark">*</span>
                             </label>
 
                             <input
                                 type="text"
-                                class="form-control workflow-input"
+                                class="form-control workflow-edit-control"
                                 id="editDocumentName<%= item.id %>"
                                 name="documentName"
                                 maxlength="255"
                                 value="<%= item.document_name %>"
+                                placeholder="Enter document name"
                                 required
                             >
                         </div>
 
-                        <div class="form-group">
-                            <label
-                                for="editDocumentStage<%= item.id %>"
-                                class="font-weight-bold"
-                            >
+                        <div class="form-group workflow-edit-form-group">
+                            <label for="editDocumentStage<%= item.id %>">
                                 Workflow Stage
+                                <span class="required-mark">*</span>
                             </label>
 
                             <select
-                                class="form-control workflow-input"
+                                class="form-control workflow-edit-control"
                                 id="editDocumentStage<%= item.id %>"
                                 name="stageId"
                                 required
@@ -140,45 +180,67 @@
                                         <%= Number(item.stage_id) === Number(stage.id) ? "selected" : "" %>
                                     >
                                         <%= stage.stage_order %>. <%= stage.name %>
-                                        <%= stage.is_active ? "" : "(Inactive)" %>
+                                        <%= stage.is_active ? "" : " (Inactive)" %>
                                     </option>
                                 <% }) %>
                             </select>
+
+                            <small class="workflow-edit-help">
+                                Select the workflow stage where this document belongs.
+                            </small>
                         </div>
 
-                        <div class="custom-control custom-checkbox mb-4">
-                            <input
-                                type="checkbox"
-                                class="custom-control-input"
-                                id="editRequired<%= item.id %>"
-                                name="isRequired"
-                                <%= item.is_required ? "checked" : "" %>
-                            >
+                        <!-- REQUIRED DOCUMENT -->
+                        <div class="workflow-edit-option-card">
 
-                            <label
-                                class="custom-control-label font-weight-bold"
-                                for="editRequired<%= item.id %>"
-                            >
-                                Required Document
-                            </label>
+                            <div class="workflow-edit-option-info">
+                                <strong>Document Requirement</strong>
+                                <small>
+                                    Determine whether this document is mandatory.
+                                </small>
+                            </div>
+
+                            <div class="custom-control custom-checkbox workflow-edit-checkbox">
+                                <input
+                                    type="checkbox"
+                                    class="custom-control-input"
+                                    id="editRequired<%= item.id %>"
+                                    name="isRequired"
+                                    <%= item.is_required ? "checked" : "" %>
+                                >
+
+                                <label
+                                    class="custom-control-label"
+                                    for="editRequired<%= item.id %>"
+                                >
+                                    Required
+                                </label>
+                            </div>
+
                         </div>
 
                     <% } %>
 
-                    <div class="workflow-modal-status-panel">
+                    <!-- AVAILABILITY -->
+                    <div class="workflow-edit-section-label workflow-edit-status-label">
+                        CONFIGURATION STATUS
+                    </div>
 
-                        <div class="workflow-modal-status-information">
+                    <div class="workflow-edit-status-card">
+
+                        <div class="workflow-edit-status-indicator">
+                            <span class="<%= itemIsActive ? 'is-active' : 'is-inactive' %>"></span>
+                        </div>
+
+                        <div class="workflow-edit-status-info">
                             <strong>Availability</strong>
 
                             <small>
-                                <%= isStage
-                                    ? "Determine whether this stage is available for new workflow configurations."
-                                    : "Determine whether this document type is available for new workflow configurations."
-                                %>
+                                Enable or disable this configuration for new integrations.
                             </small>
                         </div>
 
-                        <div class="custom-control custom-switch workflow-modal-switch">
+                        <div class="custom-control custom-switch workflow-edit-switch">
                             <input
                                 type="checkbox"
                                 class="custom-control-input"
@@ -192,29 +254,30 @@
                                 class="custom-control-label"
                                 for="editActive<%= modalType %><%= item.id %>"
                             >
-                                <span class="workflow-modal-active-label">
-                                    <%= itemIsActive ? "Active" : "Inactive" %>
-                                </span>
+                                <%= itemIsActive ? "Active" : "Inactive" %>
                             </label>
                         </div>
 
                     </div>
 
-                    <div class="workflow-modal-note">
-                        <span>i</span>
+                    <!-- INFORMATION -->
+                    <div class="workflow-edit-notice">
+                        <span class="workflow-edit-notice-icon">i</span>
 
                         <p>
-                            Changes apply to newly created integrations.
-                            Existing integrations retain their original workflow configuration.
+                            Changes will only apply to newly created integrations.
+                            Existing integrations will retain their original workflow configuration.
                         </p>
                     </div>
 
                 </div>
 
+                <!-- FOOTER -->
                 <div class="modal-footer">
+
                     <button
                         type="button"
-                        class="btn btn-light"
+                        class="btn workflow-edit-cancel"
                         data-dismiss="modal"
                     >
                         Cancel
@@ -222,10 +285,11 @@
 
                     <button
                         type="submit"
-                        class="btn btn-primary px-4"
+                        class="btn btn-primary workflow-edit-save"
                     >
                         Save Changes
                     </button>
+
                 </div>
 
             </form>

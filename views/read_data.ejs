@@ -148,7 +148,7 @@
                             <div>
                                 <h5>Integration Workflow</h5>
                                 <p>
-                                    Monitoring progres dan kelengkapan dokumen integrasi.
+                                    Monitoring the progress and completeness of integration documents.
                                 </p>
                             </div>
 
@@ -171,8 +171,8 @@
                                             <%= workflowProgress.completedRequired %>
                                         </strong>
                                         <span>
-                                            dari <%= workflowProgress.totalRequired %>
-                                            dokumen wajib
+                                            of <%= workflowProgress.totalRequired %>
+                                            required documents
                                         </span>
                                     </div>
                                 </div>
@@ -193,12 +193,12 @@
                             <div class="iw-progress-footer">
                                 <span>
                                     <%= workflowProgress.completedRequired %>
-                                    dokumen terpenuhi
+                                    <%= workflowProgress.completedRequired === 1 ? 'document' : 'documents' %> fulfilled
                                 </span>
 
                                 <span>
                                     <%= workflowProgress.totalRequired - workflowProgress.completedRequired %>
-                                    dokumen belum terpenuhi
+                                    documents not yet fulfilled
                                 </span>
                             </div>
 
@@ -212,7 +212,7 @@
                                 <div class="iw-current-indicator"></div>
 
                                 <div class="iw-current-content">
-                                    <span class="iw-label">TAHAPAN SAAT INI</span>
+                                    <span class="iw-label">CURRENT STAGE</span>
 
                                     <strong>
                                         <%= workflowProgress.activeStage.name %>
@@ -223,7 +223,7 @@
                                     <%= workflowProgress.activeStage.completedRequired %>
                                     /
                                     <%= workflowProgress.activeStage.totalRequired %>
-                                    dokumen
+                                    document
                                 </span>
 
                             <% } else { %>
@@ -234,12 +234,12 @@
                                     <span class="iw-label">STATUS INTEGRASI</span>
 
                                     <strong>
-                                        Seluruh tahapan telah selesai
+                                        All stages have been completed
                                     </strong>
                                 </div>
 
                                 <span class="iw-current-count is-completed">
-                                    100% selesai
+                                    100% completed
                                 </span>
 
                             <% } %>
@@ -251,14 +251,14 @@
 
                             <div class="iw-section-heading">
                                 <div>
-                                    <h6>Rincian Tahapan</h6>
+                                    <h6>Details</h6>
                                     <p>
-                                        Buka setiap tahapan untuk melihat kelengkapan dokumen.
+                                        Open each stage to view document completeness.
                                     </p>
                                 </div>
 
                                 <span>
-                                    <%= workflowProgress.stages.length %> tahapan
+                                    <%= workflowProgress.stages.length %> stages
                                 </span>
                             </div>
 
@@ -290,10 +290,11 @@
 
                                                 <span>
                                                     <%= stage.completedRequired %>
-                                                    dari
+                                                    of
                                                     <%= stage.totalRequired %>
-                                                    dokumen wajib
+                                                    <%= stage.totalRequired === 1 ? 'required document' : 'required documents' %>
                                                 </span>
+
                                             </div>
 
 
@@ -302,19 +303,19 @@
                                                 <% if (stage.status === 'COMPLETED') { %>
 
                                                     <span class="iw-status-text is-completed">
-                                                        Selesai
+                                                        Completed
                                                     </span>
 
                                                 <% } else if (stage.status === 'IN_PROGRESS') { %>
 
                                                     <span class="iw-status-text is-active">
-                                                        Sedang Berjalan
+                                                        In Progress
                                                     </span>
 
                                                 <% } else { %>
 
                                                     <span class="iw-status-text is-pending">
-                                                        Belum Dimulai
+                                                        Not Started
                                                     </span>
 
                                                 <% } %>
@@ -332,7 +333,7 @@
                                             <% if (stage.documents.length === 0) { %>
 
                                                 <div class="iw-empty">
-                                                    Belum ada jenis dokumen pada tahapan ini.
+                                                    No document types available in this stage.
                                                 </div>
 
                                             <% } else { %>
@@ -355,7 +356,7 @@
                                                                     </strong>
 
                                                                     <small>
-                                                                        <%= document.isRequired ? 'Wajib' : 'Opsional' %>
+                                                                        <%= document.isRequired ? 'Required' : 'Opsional' %>
                                                                     </small>
                                                                 </div>
 
@@ -368,13 +369,13 @@
 
                                                                     <span class="is-complete">
                                                                         <%= document.uploadedFileCount %>
-                                                                        file tersedia
+                                                                        file available
                                                                     </span>
 
                                                                 <% } else if (document.isRequired) { %>
 
                                                                     <span class="is-incomplete">
-                                                                        Belum diunggah
+                                                                        not uploaded
                                                                     </span>
 
                                                                 <% } else { %>
@@ -473,7 +474,7 @@
                             </h5>
 
                             <p class="workflow-description mb-0">
-                                Daftar dokumen yang tersimpan pada integrasi ini.
+                                List of documents stored in this integration.
                             </p>
 
                         </div>
@@ -492,7 +493,7 @@
                                     <i class="fas fa-folder-open mb-3 fa-2x"></i>
 
                                     <p class="mb-0">
-                                        Belum ada dokumen yang diunggah.
+                                        No documents have been uploaded yet.
                                     </p>
 
                                 </div>

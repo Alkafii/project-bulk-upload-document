@@ -62,14 +62,15 @@
                                 <h5>Current Documents</h5>
 
                                 <p>
-                                    Kelola dokumen yang sudah tersimpan berdasarkan tahapan integrasi.
+                                    Manage stored documents based on integration stages.
                                 </p>
                             </div>
 
                             <div class="ud-document-total">
                                 <strong><%= totalDocuments %></strong>
-                                <span>Documents</span>
+                                <span><%= totalDocuments === 1 ? 'Document' : 'Documents' %></span>
                             </div>
+
 
                         </div>
 
@@ -84,24 +85,24 @@
 
                                     <% if (activeStage) { %>
 
-                                        <small>TAHAPAN AKTIF</small>
+                                        <small>ACTIVE STAGE</small>
 
                                         <strong>
                                             <%= activeStage.name %>
                                         </strong>
 
                                         <span>
-                                            Lengkapi dokumen pada tahapan ini untuk melanjutkan proses.
+                                            Complete the documents in this stage to continue the process.
                                         </span>
 
                                     <% } else { %>
 
                                         <small>WORKFLOW STATUS</small>
 
-                                        <strong>Seluruh tahapan telah selesai</strong>
+                                        <strong>All stages have been completed</strong>
 
                                         <span>
-                                            Semua dokumen wajib telah terpenuhi.
+                                            All required documents have been fulfilled.
                                         </span>
 
                                     <% } %>
@@ -115,7 +116,7 @@
                                             <%= activeStage.completedRequired %>/<%= activeStage.totalRequired %>
                                         </strong>
 
-                                        <span>Dokumen</span>
+                                        <span>Document</span>
                                     </div>
 
                                 <% } else { %>
@@ -173,7 +174,7 @@
                                 <h5>Upload New Documents</h5>
 
                                 <p>
-                                    Tambahkan dokumen baru ke dalam integrasi ini.
+                                    Add new documents to this integration.
                                 </p>
                             </div>
 
@@ -204,11 +205,10 @@
                                     <div class="ud-upload-completed-icon">✓</div>
 
                                     <div>
-                                        <strong>Workflow telah selesai</strong>
+                                        <strong>Workflow completed</strong>
 
                                         <p>
-                                            Seluruh dokumen wajib sudah terpenuhi.
-                                            Tidak ada jenis dokumen workflow tambahan yang perlu diunggah.
+                                            All required documents have been fulfilled. There are no additional workflow document types that need to be uploaded.
                                         </p>
                                     </div>
 
@@ -227,7 +227,7 @@
                                 <% if (workflowProgress && activeStage) { %>
 
                                     <div class="ud-upload-instruction">
-                                        <strong>Dokumen untuk tahap <%= activeStage.name %></strong>
+                                        <strong>Documents for <%= activeStage.name %></strong>
                                         <p>Select the documents you want to upload.</p>
                                     </div>
 
@@ -235,10 +235,10 @@
 
                                     <div class="ud-upload-instruction">
 
-                                        <strong>Tambahkan dokumen integrasi</strong>
+                                        <strong>Add integration documents</strong>
 
                                         <p>
-                                            Pilih file dan masukkan nama dokumen sebelum menyimpan.
+                                            Select a file and enter the document name before saving.
                                         </p>
 
                                     </div>

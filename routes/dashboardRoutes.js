@@ -389,7 +389,8 @@ router.get("/", checkAuth, async (req, res) => {
             tableRows,
             successMessage,
             errorMessage,
-            isAdmin
+            isAdmin,
+            hasIntegrations: integrations.length > 0
         });
 
     } catch (err) {
