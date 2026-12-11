@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import db from "../config/database.js";
 import { STORAGE_ROOT } from "../config/storage.js";
-import { checkAuth, getIntegration, flashError, escapeHTML, text } from "./shared.js";
+import { checkAuth, getIntegration, flashError, text } from "./shared.js";
 import { ensureTaskWorkflowSchema, getTaskProgress } from "../services/taskWorkflowService.js";
 
 const router = express.Router();
