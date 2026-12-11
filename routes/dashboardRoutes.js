@@ -59,7 +59,16 @@ router.get("/", checkAuth, async (req, res) => {
             FROM upload_document i
             LEFT JOIN users u
                 ON u.id = i.user_id
-            WHERE ($1 = 'admin' OR i.user_id = $2)
+            WHERE (
+                $1 = 'admin'
+                OR i.user_id = $2
+                OR EXISTS (
+                    SELECT 1
+                    FROM integration_tasks assigned
+                    WHERE assigned.upload_document_id = i.id
+                      AND assigned.assigned_to_user_id = $2
+                )
+            )
             ORDER BY i.id DESC
             `,
             [
