@@ -159,7 +159,7 @@ router.get("/workflow_board", checkAuth, async (req, res) => {
         if (!integration) return res.status(404).send("Data integrasi tidak ditemukan.");
         if (integration.workflow_mode !== "task") return res.redirect(`/read_data?id=${id}`);
 
-        const [taskResult, userResult, fileResult, activityResult, progress] = await Promise.all([
+        const [taskResult, userResult, fileResult, activityResult, attachmentResult, progress] = await Promise.all([
             db.query(
                 `SELECT t.*, u.username AS assigned_username
                  FROM integration_tasks t
@@ -186,10 +186,24 @@ router.get("/workflow_board", checkAuth, async (req, res) => {
                  LIMIT 40`,
                 [id]
             ),
+            db.query(
+                `SELECT a.task_id, d.id, d.document_name, d.original_filename, d.file_size
+                 FROM integration_task_attachments a
+                 JOIN uploaded_documents d ON d.id = a.uploaded_document_id
+                 JOIN integration_tasks t ON t.id = a.task_id
+                 WHERE t.upload_document_id = $1
+                 ORDER BY a.id ASC`,
+                [id]
+            ),
             getTaskProgress(id)
         ]);
 
         const tasks = taskResult.rows;
+        for (const task of tasks) {
+            task.attachments = attachmentResult.rows.filter(
+                attachment => Number(attachment.task_id) === Number(task.id)
+            );
+        }
         const columns = COLUMNS.map(column => ({
             ...column,
             tasks: tasks.filter(task => task.status === column.key)
@@ -263,6 +277,10 @@ router.post("/workflow/tasks/:id/update", checkAuth, async (req, res) => {
         const assignedTo = req.body.assignedTo ? Number(req.body.assignedTo) : null;
         const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(req.body.dueDate || "") ? req.body.dueDate : null;
         const waitingReason = status === "WAITING" ? text(req.body.waitingReason, 1000) : null;
+        const title = text(req.body.title, 200) || task.title;
+        const description = text(req.body.description, 2000);
+        const category = text(req.body.category, 80) || task.category;
+        const isRequired = req.body.isRequired === "1";
         if (status === "WAITING" && !waitingReason) {
             return flashError(req, res, "Alasan menunggu wajib diisi ketika status Waiting.", `/workflow_board?id=${task.upload_document_id}`);
         }
@@ -271,12 +289,16 @@ router.post("/workflow/tasks/:id/update", checkAuth, async (req, res) => {
         await client.query("BEGIN");
         await client.query(
             `UPDATE integration_tasks
-             SET status=$1, priority=$2, assigned_to_user_id=$3, due_date=$4,
-                 waiting_reason=$5, updated_at=CURRENT_TIMESTAMP
-             WHERE id=$6`,
-            [status, priority, assignedTo, dueDate, waitingReason, taskId]
+             SET title=$1, description=$2, category=$3, status=$4, priority=$5,
+                 assigned_to_user_id=$6, due_date=$7, waiting_reason=$8,
+                 is_required=$9, updated_at=CURRENT_TIMESTAMP
+             WHERE id=$10`,
+            [title, description, category, status, priority, assignedTo, dueDate, waitingReason, isRequired, taskId]
         );
         if (status !== task.status) await logActivity(client, taskId, req.session.userId, "STATUS_CHANGED", `Status: ${task.status} → ${status}`);
+        if (title !== task.title || description !== (task.description || "") || category !== task.category) {
+            await logActivity(client, taskId, req.session.userId, "TASK_UPDATED", "Detail task diperbarui.");
+        }
         await client.query("COMMIT");
         req.flash("success", "Task berhasil diperbarui.");
         return res.redirect(`/workflow_board?id=${task.upload_document_id}`);
