@@ -6,7 +6,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const requirementFilter = document.getElementById("documentRequirementFilter");
     const statusFilter = document.getElementById("documentStatusFilter");
     const resetButton = document.getElementById("resetDocumentTypeFilters");
-    const filterInfo = document.getElementById("documentTypeFilterInfo");
     const totalLabel = document.getElementById("documentTypeTotal");
 
     const table = document.querySelector(
@@ -22,7 +21,6 @@ document.addEventListener("DOMContentLoaded", function () {
         !requirementFilter ||
         !statusFilter ||
         !resetButton ||
-        !filterInfo ||
         !totalLabel ||
         !table ||
         !tableBody ||
@@ -209,10 +207,6 @@ document.addEventListener("DOMContentLoaded", function () {
             filteredCount === totalItems
                 ? totalItems + " Document Types"
                 : filteredCount + " of " + totalItems + " Document Types";
-
-        filterInfo.textContent = filteredCount === totalItems
-            ? "Showing all " + totalItems + " document types."
-            : "Showing " + filteredCount + " of " + totalItems + " document types matching your filters.";
 
         paginationInfo.textContent = filteredCount === 0
             ? "Showing 0 entries"
