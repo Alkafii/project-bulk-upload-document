@@ -23,13 +23,36 @@ function canManageIntegration(integration, req) {
     );
 }
 
+async function getTaskIntegration(integrationId, req) {
+    const result = await db.query(
+        `SELECT i.*
+         FROM upload_document i
+         WHERE i.id = $1
+           AND (
+               $2 = 'admin'
+               OR i.user_id = $3
+               OR EXISTS (
+                   SELECT 1 FROM integration_tasks assigned
+                   WHERE assigned.upload_document_id = i.id
+                     AND assigned.assigned_to_user_id = $3
+               )
+           )`,
+        [integrationId, req.session.role, req.session.userId]
+    );
+    return result.rows[0] || null;
+}
+
 async function getTask(taskId, req) {
     const result = await db.query(
         `SELECT t.*, i.user_id, i.name AS partner_name
          FROM integration_tasks t
          JOIN upload_document i ON i.id = t.upload_document_id
          WHERE t.id = $1
-           AND ($2 = 'admin' OR i.user_id = $3)`,
+           AND (
+               $2 = 'admin'
+               OR i.user_id = $3
+               OR t.assigned_to_user_id = $3
+           )`,
         [taskId, req.session.role, req.session.userId]
     );
     return result.rows[0] || null;
@@ -152,7 +175,7 @@ router.get("/workflow_board", checkAuth, async (req, res) => {
         const id = Number(req.query.id);
         if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).send("ID integrasi tidak valid.");
 
-        const integration = await getIntegration(id, req);
+        const integration = await getTaskIntegration(id, req);
         if (!integration) return res.status(404).send("Data integrasi tidak ditemukan.");
         if (integration.workflow_mode !== "task") return res.redirect(`/read_data?id=${id}`);
 
@@ -215,6 +238,7 @@ router.get("/workflow_board", checkAuth, async (req, res) => {
             files: fileResult.rows,
             activities: activityResult.rows,
             progress,
+            canManageDocuments: Number(integration.user_id) === Number(req.session.userId) || req.session.role === "admin",
             statuses: STATUSES,
             successMessage: req.flash("success")[0] || "",
             errorMessage: req.flash("error")[0] || ""
