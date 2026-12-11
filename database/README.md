@@ -56,9 +56,9 @@ Gunakan langkah ini jika SQLite harus berisi salinan data PostgreSQL yang sudah 
    npm run dev
    ```
 
-Proses clone memeriksa daftar tabel dan kolom PostgreSQL terhadap schema SQLite, menyalin data, membandingkan jumlah baris setiap tabel, dan menjalankan pemeriksaan foreign key.
+Proses clone memeriksa daftar tabel dan kolom PostgreSQL terhadap schema SQLite, termasuk tabel workflow task (template, task, activity, dan evidence), menyalin data, membandingkan jumlah baris setiap tabel, dan menjalankan pemeriksaan foreign key.
 
-**Penting:** proses clone mengganti isi 11 tabel yang dikelola aplikasi pada file SQLite tujuan. Data lama pada tabel-tabel tersebut akan ditimpa. Tabel lain di luar daftar migrasi tidak dihapus. Penggantian struktur dan data dilakukan dalam satu transaksi SQLite sehingga kegagalan saat proses penggantian akan membatalkan transaksi.
+**Penting:** proses clone mengganti isi 16 tabel yang dikelola aplikasi pada file SQLite tujuan. Data lama pada tabel-tabel tersebut akan ditimpa. Tabel lain di luar daftar migrasi tidak dihapus. Penggantian struktur dan data dilakukan dalam satu transaksi SQLite sehingga kegagalan saat proses penggantian akan membatalkan transaksi.
 
 Secara default, proses clone menggunakan konfigurasi PostgreSQL `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USER`, dan `DB_PASSWORD`. Jika sumber PostgreSQL berbeda, gunakan variabel opsional `PG_SOURCE_HOST`, `PG_SOURCE_PORT`, `PG_SOURCE_DATABASE`, `PG_SOURCE_USER`, dan `PG_SOURCE_PASSWORD`.
 
