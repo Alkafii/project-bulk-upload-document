@@ -189,6 +189,7 @@
                                         <input type="hidden" name="category" value="<%= task.category %>">
                                         <input type="hidden" name="isRequired" value="<%= task.is_required ? '1' : '0' %>">
                                         <input type="hidden" name="assignedTo" value="<%= task.assigned_to_user_id || '' %>">
+                                        <input type="hidden" name="dueDate" value="<%= task.due_date ? String(task.due_date).slice(0,10) : '' %>">
                                         <button type="submit" class="task-cancel-link">Cancel task</button>
                                     </form>
                                 </article>
