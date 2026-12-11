@@ -51,7 +51,7 @@ function normalizeQuery(sql, params = []) {
         return value;
     };
 
-    let query = sql.replace(/FOR\\s+(?:UPDATE|SHARE)(?:\\s+OF\\s+[a-zA-Z0-9_]+)?/gi, "");
+    let query = sql.replace(/FOR\s+(?:UPDATE|SHARE)(?:\s+OF\s+[a-zA-Z0-9_]+)?/gi, "");
 
     const parameterPattern =
         /=\s*ANY\s*\(\s*\$(\d+)::(?:int|integer|bigint)\[\]\s*\)|\$(\d+)/gi;
