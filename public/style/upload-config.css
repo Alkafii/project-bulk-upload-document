@@ -457,13 +457,14 @@
     }
 
     /* More space above section titles and balanced horizontal alignment. */
+    /* Match Add API's 24px top/bottom card-body spacing. */
     .upload-config-card-header {
-        padding: 16px 24px 13px;
+        padding: 24px 24px 12px;
     }
 
-    /* Keep the form compact while giving its contents comfortable side spacing. */
+    /* The header and body share the inner spacing; the card ends with 24px bottom padding. */
     .upload-config-card-body {
-        padding: 12px 24px;
+        padding: 12px 24px 24px;
     }
 
     .upload-config-field label {
