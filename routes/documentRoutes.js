@@ -195,6 +195,21 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
       await client.query("BEGIN");
       transactionStarted = true;
 
+      // Pastikan API Name masih terdaftar dan tidak sedang diubah/dihapus.
+      const apiCheck = await client.query(
+          `SELECT id
+           FROM api_name
+           WHERE api_name = $1
+           FOR SHARE`,
+          [apiName]
+      );
+
+      if (apiCheck.rowCount === 0) {
+          throw new Error(
+              "API Name tidak ditemukan. Silakan pilih API Name yang tersedia."
+          );
+      }
+
       const timestamp = getWIBTimestamp();
 
       const integrationResult = await client.query(
@@ -1558,6 +1573,21 @@ router.post("/update_data",checkAuth,upload.fields([
             await client.query("BEGIN");
 
             transactionStarted = true;
+
+            // Validasi API Name di sisi server; hidden input tetap dapat dimanipulasi.
+            const apiCheck = await client.query(
+                `SELECT id
+                 FROM api_name
+                 WHERE api_name = $1
+                 FOR SHARE`,
+                [apiName]
+            );
+
+            if (apiCheck.rowCount === 0) {
+                throw new Error(
+                    "API Name tidak ditemukan. Silakan muat ulang halaman dan pilih API Name yang tersedia."
+                );
+            }
 
             await client.query(
                 `
