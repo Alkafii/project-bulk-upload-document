@@ -1,5 +1,5 @@
 import "dotenv/config";
-import db from "../config/database.js";
+import db from "../config/sqliteDatabase.js";
 import bcrypt from "bcrypt";
 
 async function seedDatabase() {
