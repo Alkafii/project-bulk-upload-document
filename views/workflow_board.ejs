@@ -19,7 +19,9 @@
                     <p class="page-subtitle mb-0"><%= integration.api_name %> · Task-based integration tracking</p>
                 </div>
                 <div class="page-heading-actions">
-                    <a href="/update_data?id=<%= integration.id %>" class="btn btn-outline-primary">Manage Documents</a>
+                    <% if (canManageDocuments) { %>
+                        <a href="/update_data?id=<%= integration.id %>" class="btn btn-outline-primary">Manage Documents</a>
+                    <% } %>
                     <a href="/" class="btn btn-outline-secondary">Dashboard</a>
                 </div>
             </div>
@@ -90,7 +92,9 @@
                     <h5>Kanban Board</h5>
                     <p>Move each task by changing its status. Waiting tasks should include a reason.</p>
                 </div>
-                <a href="/update_data?id=<%= integration.id %>" class="task-documents-link">Open document repository →</a>
+                <% if (canManageDocuments) { %>
+                    <a href="/update_data?id=<%= integration.id %>" class="task-documents-link">Open document repository →</a>
+                <% } %>
             </div>
 
             <div class="task-kanban">
