@@ -3,13 +3,7 @@ import flash from "connect-flash";
 
 const databaseClient = (
     process.env.DB_CLIENT || "postgres"
-).toLowerCase();
-
-if (databaseClient !== "postgres") {
-    throw new Error(
-        "Aplikasi saat ini menggunakan PostgreSQL. Atur DB_CLIENT=postgres atau hapus variabel DB_CLIENT."
-    );
-}
+).trim().toLowerCase();
 
 const isProduction = process.env.NODE_ENV === "production";
 const sessionSecret = process.env.SESSION_SECRET;
@@ -36,20 +30,37 @@ if (sessionSecret && sessionSecret.length < 32) {
     );
 }
 
-const { default: connectPgSimple } =
-    await import("connect-pg-simple");
+let sessionStore;
 
-const { default: db } =
-    await import("../config/database.js");
+if (databaseClient === "sqlite") {
+    const { default: SQLiteSessionStore } =
+        await import("./sqliteSessionStore.js");
 
-const PgSession = connectPgSimple(session);
+    sessionStore = new SQLiteSessionStore({
+        ttl: IDLE_TIMEOUT_MS
+    });
 
-const sessionStore = new PgSession({
-    pool: db,
-    tableName: "user_sessions",
-    createTableIfMissing: true,
-    ttl: IDLE_TIMEOUT_MS / 1000
-});
+} else if (databaseClient === "postgres" || databaseClient === "postgresql") {
+    const { default: connectPgSimple } =
+        await import("connect-pg-simple");
+
+    const { default: db } =
+        await import("../config/database.js");
+
+    const PgSession = connectPgSimple(session);
+
+    sessionStore = new PgSession({
+        pool: db,
+        tableName: "user_sessions",
+        createTableIfMissing: true,
+        ttl: IDLE_TIMEOUT_MS / 1000
+    });
+
+} else {
+    throw new Error(
+        `DB_CLIENT tidak dikenal: ${databaseClient}. Gunakan sqlite atau postgres.`
+    );
+}
 
 const sessionMiddleware = session({
     store: sessionStore,
