@@ -8,3 +8,7 @@ env_production.js
 
 # Uploaded files, temporary files, and local databases
 data/
+
+# Local development files
+views/register.js
+Notes development.txt
