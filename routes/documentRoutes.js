@@ -487,7 +487,17 @@ router.get("/view_file", checkAuth, async (req, res) => {
       JOIN upload_document i
           ON i.id = d.upload_document_id
       WHERE d.id = $1
-        AND ($2 = 'admin' OR i.user_id = $3)`,
+        AND (
+            $2 = 'admin'
+            OR i.user_id = $3
+            OR EXISTS (
+                SELECT 1
+                FROM integration_task_attachments a
+                JOIN integration_tasks t ON t.id = a.task_id
+                WHERE a.uploaded_document_id = d.id
+                  AND t.assigned_to_user_id = $3
+            )
+        )`,
       [docId, req.session.role, req.session.userId]
     );
 
