@@ -1,38 +1,123 @@
-<div class="modal fade" id="<%= modalId %>" tabindex="-1" role="dialog" aria-hidden="true">
+<div
+    class="modal fade delete-confirm-modal"
+    id="<%= modalId %>"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="<%= modalId %>Title"
+    aria-hidden="true"
+>
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 10px;">
 
+        <div class="modal-content">
+
+            <!-- Header -->
             <div class="modal-header">
-                <h5 class="modal-title font-weight-bold text-danger">
-                    <%= modalTitle %>
-                </h5>
 
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
+                <div class="delete-modal-heading">
 
-            <div class="modal-body py-3">
-                <p class="mb-2"><%= modalMessage %></p>
+                    <div class="delete-modal-icon">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
 
-                <ul
-                    id="<%= listId %>"
-                    class="pl-4 font-weight-bold text-dark mb-0"
-                    style="max-height: 180px; overflow-y: auto;"
-                ></ul>
-            </div>
+                    <div>
+                        <span class="delete-modal-eyebrow">
+                            DELETE CONFIRMATION
+                        </span>
 
-            <div class="modal-footer">
+                        <h5
+                            class="modal-title"
+                            id="<%= modalId %>Title"
+                        >
+                            <%= modalTitle %>
+                        </h5>
+
+                        <p class="delete-modal-subtitle">
+                            Review the selected documents before continuing.
+                        </p>
+                    </div>
+
+                </div>
+
                 <button
                     type="button"
-                    class="btn btn-light font-weight-bold text-secondary"
+                    class="close"
+                    data-dismiss="modal"
+                    aria-label="Close"
+                >
+                    <span aria-hidden="true">&times;</span>
+                </button>
+
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body">
+
+                <p class="delete-modal-message">
+                    <%= modalMessage %>
+                </p>
+
+                <div class="delete-document-panel">
+
+                    <div class="delete-document-panel-header">
+
+                        <div>
+                            <strong>Selected Documents</strong>
+                            <small>
+                                The following documents will be deleted.
+                            </small>
+                        </div>
+
+                        <span class="delete-modal-badge">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Permanent action
+                        </span>
+
+                    </div>
+
+                    <ul
+                        id="<%= listId %>"
+                        class="delete-document-list"
+                        aria-label="Documents selected for deletion"
+                    ></ul>
+
+                </div>
+
+                <div class="delete-modal-warning">
+
+                    <i class="fas fa-info-circle"></i>
+
+                    <p>
+                        Deleted documents cannot be recovered.
+                        Please make sure the selected documents are correct.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn delete-cancel-btn"
                     data-dismiss="modal"
                 >
                     Cancel
                 </button>
 
-                <form id="deleteForm" action="/delete" method="POST">
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <form
+                    id="deleteForm"
+                    action="/delete"
+                    method="POST"
+                >
+
+                    <input
+                        type="hidden"
+                        name="_csrf"
+                        value="<%= csrfToken %>"
+                    >
+
                     <input
                         type="hidden"
                         id="selectedIdsInput"
@@ -42,13 +127,17 @@
                     <button
                         type="submit"
                         id="<%= confirmId %>"
-                        class="btn btn-danger font-weight-bold"
+                        class="btn delete-confirm-btn"
                     >
+                        <i class="fas fa-trash-alt mr-2"></i>
                         <%= confirmLabel %>
                     </button>
+
                 </form>
+
             </div>
 
         </div>
+
     </div>
 </div>
