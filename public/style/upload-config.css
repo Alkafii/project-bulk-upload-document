@@ -430,27 +430,21 @@
 
 
 /* =====================================================
-   TYPOGRAPHY ALIGNMENT WITH OTHER CONFIGURATION PAGES
+   TYPOGRAPHY — MATCH SHARED APPLICATION COMPONENTS
 ===================================================== */
 
+/* Same size as .integration-table-heading. */
 .upload-config-card-header h2 {
-    font-size: 16px;
+    font-size: 14px;
 }
 
+/* Same size as .api-form-label. */
 .upload-config-field label {
     font-size: 12px;
 }
 
-.upload-config-field .form-control {
-    font-size: 14px;
-}
-
+/* Same size as .api-form-input and .workflow-input. */
+.upload-config-field .form-control,
 .upload-config-field .input-group-append .input-group-text {
-    font-size: 12px;
-}
-
-@media (max-width: 575.98px) {
-    .upload-config-card-header h2 {
-        font-size: 15px;
-    }
+    font-size: 13px;
 }
