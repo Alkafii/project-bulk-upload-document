@@ -162,7 +162,7 @@
                                         <% if (task.attachments && task.attachments.length) { %>
                                             <% task.attachments.forEach(file => { %>
                                                 <div class="task-attached-file">
-                                                    <span><%= file.original_filename %></span>
+                                                    <a href="/view_file?documentId=<%= file.id %>" target="_blank" rel="noopener noreferrer"><%= file.original_filename %></a>
                                                     <form action="/workflow/tasks/<%= task.id %>/detach" method="POST">
                                                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                                         <input type="hidden" name="documentId" value="<%= file.id %>">
