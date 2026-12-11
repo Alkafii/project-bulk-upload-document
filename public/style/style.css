@@ -6148,3 +6148,19 @@ textarea:focus-visible {
         padding: 5px 8px;
     }
 }
+
+/* =====================================================
+   UPLOAD CONFIG - CONSISTENT BORDER RADIUS
+===================================================== */
+
+/* Match the main card radius used by Add API and Upload. */
+.upload-config-page #uploadConfigForm > .card {
+    border-radius: 12px !important;
+}
+
+/* Match the smaller radius used by form controls and nested panels. */
+.upload-config-page #uploadConfigForm .form-control,
+.upload-config-page #uploadConfigForm .col-md-4.col-sm-6 > div,
+.upload-config-page #uploadConfigForm .alert {
+    border-radius: 8px;
+}
