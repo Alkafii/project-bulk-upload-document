@@ -452,7 +452,8 @@
 }
 
 
-/* Improve readability of the active extension label. */
+/* Match the visual prominence of .upload-document-counter. */
 .upload-config-count > span {
-    font-size: 12px;
+    font-size: 13px;
+    font-weight: 700;
 }
