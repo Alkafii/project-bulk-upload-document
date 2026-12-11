@@ -460,41 +460,61 @@
 }
 
 /* =====================================================
-   UPLOAD CONFIG — REDUCE PAGE HEIGHT
-   Keep the information panel and all typography unchanged.
+   UPLOAD CONFIG — REDUCE FORM HEIGHT
+   Page title and information panel remain untouched.
+   No font-size declarations are changed here.
 ===================================================== */
 
 @media (min-width: 992px) {
     .upload-config-main {
-        padding-top: 16px !important;
-        padding-bottom: 16px !important;
-    }
-
-    .upload-config-page .page-heading {
-        margin-bottom: 12px;
+        padding-top: 12px !important;
+        padding-bottom: 8px !important;
     }
 
     .upload-config-card {
-        margin-bottom: 10px;
+        margin-bottom: 8px;
     }
 
     .upload-config-card-header {
-        padding-top: 13px;
-        padding-bottom: 10px;
+        padding-top: 10px;
+        padding-bottom: 8px;
     }
 
     .upload-config-card-body {
-        padding-top: 14px;
-        padding-bottom: 14px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .upload-config-field label {
+        margin-bottom: 4px;
+    }
+
+    .upload-config-field .form-control,
+    .upload-config-field .input-group-text {
+        height: 34px;
+    }
+
+    .upload-config-field small {
+        margin-top: 2px;
     }
 
     .upload-config-note {
-        margin-top: 9px;
+        margin-top: 7px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .upload-config-extension-grid {
+        row-gap: 6px;
+    }
+
+    .upload-config-extension {
+        min-height: 52px;
         padding-top: 8px;
         padding-bottom: 8px;
     }
 
     .upload-config-footer {
-        padding-bottom: 4px;
+        padding-bottom: 0;
     }
 }
