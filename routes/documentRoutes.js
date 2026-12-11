@@ -430,6 +430,10 @@ router.get("/read_data", checkAuth, async (req, res) => {
         );
     }
 
+    if (integration.workflow_mode === "task") {
+        return res.redirect(`/workflow_board?id=${id}`);
+    }
+
     const workflowProgress =
         await getIntegrationWorkflowProgress(id);
 
