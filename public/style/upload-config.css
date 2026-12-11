@@ -450,3 +450,9 @@
 .upload-config-field .input-group-append .input-group-text {
     font-size: 13px;
 }
+
+
+/* Improve readability of the active extension label. */
+.upload-config-count > span {
+    font-size: 12px;
+}
