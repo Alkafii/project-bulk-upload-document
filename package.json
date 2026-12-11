@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
-    "start": "node index.js"
+    "start": "node index.js",
+    "db:clone:sqlite": "node database/migrate-postgres-to-sqlite.js"
   },
   "dependencies": {
     "archiver": "^8.0.0",
