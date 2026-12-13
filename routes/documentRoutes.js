@@ -406,6 +406,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
       `
       SELECT
         id,
+        workflow_stage_id,
         stage_name_snapshot AS name,
         stage_order_snapshot AS stage_order
       FROM integration_workflow_stages
@@ -475,6 +476,18 @@ router.get("/read_data", checkAuth, async (req, res) => {
       }
     }
 
+    const legacyDocumentsResult = stages.length === 0
+      ? await db.query(
+          `
+          SELECT id, document_name, original_filename, file_size
+          FROM uploaded_documents
+          WHERE upload_document_id = $1
+          ORDER BY id ASC
+          `,
+          [id]
+        )
+      : { rows: [] };
+
     const documentTypesResult = await db.query(
       `
       SELECT id, stage_id, document_name
@@ -511,6 +524,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
         Number(summaryResult.rows[0].total_file_size) / (1024 * 1024)
       ).toFixed(2),
       hasWorkflow: stages.length > 0,
+      legacyDocuments: legacyDocumentsResult.rows,
       successMessage: req.flash("success")[0] || "",
       errorMessage: req.flash("error")[0] || ""
     });
