@@ -550,3 +550,9 @@
     .read-progress-ring-inner strong { font-size: 21px; }
     .read-progress-chart { padding: 15px 13px; }
 }
+
+/* Match document workflow cards with the global card radius. */
+.read-kanban-column,
+.read-progress-panel {
+    border-radius: 12px !important;
+}
