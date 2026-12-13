@@ -1125,7 +1125,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
     let documentsHTML = "";
 
-    if (documents.length === 0) {
+    if (documents.length === 0 && !workflowProgress) {
 
         documentsHTML = `
             <div class="text-center text-muted py-5">
@@ -1297,7 +1297,14 @@ router.get("/update_data", checkAuth, async (req, res) => {
                 }
 
                 if (stageFileCount === 0) {
-                    continue;
+                    stageHTML = `
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-file-upload mb-2"></i>
+                            <p class="mb-0">
+                                No documents have been uploaded in this stage yet.
+                            </p>
+                        </div>
+                    `;
                 }
 
                 const lastStage = workflowProgress.stages[
