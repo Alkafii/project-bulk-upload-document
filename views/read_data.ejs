@@ -121,11 +121,26 @@
                                 <p>Integrasi ini menggunakan alur pengelolaan dokumen yang sudah ada.</p>
                             </div>
                         </div>
-                        <div class="read-kanban-no-documents">
-                            <i class="far fa-folder-open"></i>
-                            <strong>Workflow board belum tersedia</strong>
-                            <span>Dokumen integrasi lama tetap dapat dikelola melalui tombol Edit Integration.</span>
-                        </div>
+                        <% if (legacyDocuments.length > 0) { %>
+                            <div class="read-kanban-legacy-list">
+                                <% legacyDocuments.forEach(file => { %>
+                                    <div class="read-kanban-file">
+                                        <span class="read-kanban-file-icon"><i class="far fa-file-alt"></i></span>
+                                        <div class="read-kanban-file-detail">
+                                            <strong title="<%= file.original_filename %>"><%= file.document_name || file.original_filename %></strong>
+                                            <small><%= file.original_filename %> · <%= (Number(file.file_size) / (1024 * 1024)).toFixed(2) %> MB</small>
+                                        </div>
+                                        <a href="/view_file?documentId=<%= file.id %>" target="_blank" rel="noopener noreferrer" class="read-kanban-file-view">View</a>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        <% } else { %>
+                            <div class="read-kanban-no-documents">
+                                <i class="far fa-folder-open"></i>
+                                <strong>Belum ada dokumen</strong>
+                                <span>Dokumen integrasi lama tetap dapat ditambahkan melalui tombol Edit Integration.</span>
+                            </div>
+                        <% } %>
                     </section>
                 <% } %>
             </div>
