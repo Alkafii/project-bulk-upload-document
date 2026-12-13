@@ -354,7 +354,7 @@
 /* Integration progress overview */
 .read-progress-panel {
     margin: 0 0 32px;
-    padding: 25px 26px 18px;
+    padding: 24px;
     background: #fff;
     border: 1px solid #e6ebf1;
     border-radius: 12px;
