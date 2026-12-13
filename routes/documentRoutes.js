@@ -560,6 +560,10 @@ router.post(
         throw new Error("Data integrasi tidak ditemukan atau akses ditolak.");
       }
 
+      if (files.length !== 1) {
+        throw new Error("Pilih tepat satu file untuk setiap proses upload.");
+      }
+
       await validateUploadBatch(files, req.uploadConfig);
 
       if (!Number.isSafeInteger(stageSnapshotId) || stageSnapshotId <= 0) {
