@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const stageFilter = card.querySelector("#filterDocumentStage");
         const requirementFilter = card.querySelector("#filterDocumentRequirement");
         const statusFilter = card.querySelector("#filterDocumentStatus");
+        const resetFiltersButton = card.querySelector("#resetWorkflowDocumentFilters");
         const emptyRow = tableBody.querySelector(".workflow-filter-empty");
 
         let filteredRows = [...rows];
@@ -157,6 +158,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 clearButton.hidden = keyword.length === 0;
             }
 
+            if (resetFiltersButton) {
+                const hasActiveFilter = keyword.length > 0 || selectedStage ||
+                    selectedRequirement || selectedStatus;
+                resetFiltersButton.hidden = !hasActiveFilter;
+            }
+
             render();
         }
 
@@ -173,6 +180,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 searchInput.value = "";
                 applyFilter();
                 searchInput.focus();
+            });
+        }
+
+        if (resetFiltersButton) {
+            resetFiltersButton.addEventListener("click", function () {
+                if (searchInput) searchInput.value = "";
+                if (stageFilter) stageFilter.value = "";
+                if (requirementFilter) requirementFilter.value = "";
+                if (statusFilter) statusFilter.value = "";
+                applyFilter();
             });
         }
 
