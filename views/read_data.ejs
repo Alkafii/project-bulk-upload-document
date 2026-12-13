@@ -3,57 +3,29 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>Integration Workflow</title>
-
-    <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
-    >
+    <title>Integration Documents | Document Hub</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/style/style.css">
     <link rel="stylesheet" href="/style/read-data-kanban.css">
 </head>
-
 <body class="bg-light">
-
-    <div class="d-flex w-100 upload-page" style="min-height: 100vh;">
-
+    <div class="d-flex w-100 upload-page" style="min-height:100vh;">
         <%- include('./partials/sidebar.ejs') %>
-
         <main class="flex-fill p-5 overflow-auto">
             <div class="container-fluid px-0 upload-container">
-
                 <div class="page-heading read-kanban-heading">
                     <div>
                         <span class="page-eyebrow">DOCUMENT MANAGEMENT</span>
-                        <h1 class="page-title">Integration Workflow</h1>
-                        <p class="page-subtitle mb-0">
-                            Monitor the progress of each integration stage and its required documents.
-                        </p>
+                        <h1 class="page-title">Integration Documents</h1>
+                        <p class="page-subtitle mb-0">Kelola dokumen integrasi berdasarkan tahapan pekerjaan.</p>
                     </div>
-
                     <div class="page-heading-actions">
                         <% if (totalDocuments > 0) { %>
-                            <a
-                                href="/download_zip?id=<%= integration.id %>"
-                                class="btn btn-outline-primary"
-                            >
-                                <i class="fas fa-file-archive mr-1"></i>
-                                Download ZIP
+                            <a href="/download_zip?id=<%= integration.id %>" class="btn btn-outline-primary">
+                                <i class="fas fa-file-archive mr-1"></i> Download ZIP
                             </a>
-                        <% } else { %>
-                            <button type="button" class="btn btn-outline-secondary" disabled>
-                                <i class="fas fa-file-archive mr-1"></i>
-                                Download ZIP
-                            </button>
                         <% } %>
-
-                        <a
-                            class="btn btn-primary px-4"
-                            href="/update_data?id=<%= integration.id %>"
-                        >
-                            Edit Documents
-                        </a>
+                        <a href="/update_data?id=<%= integration.id %>" class="btn btn-outline-primary">Edit Integration</a>
                     </div>
                 </div>
 
@@ -78,219 +50,188 @@
                     </div>
                 </section>
 
-                <% if (workflowProgress) { %>
-
-                    <section class="read-kanban-summary">
-                        <div class="read-kanban-summary-main">
-                            <div>
-                                <span class="read-kanban-eyebrow">OVERALL PROGRESS</span>
-                                <div class="read-kanban-progress-number">
-                                    <%= workflowProgress.overallPercent %><small>%</small>
-                                </div>
-                                <p>
-                                    <%= workflowProgress.completedRequired %> of
-                                    <%= workflowProgress.totalRequired %>
-                                    required documents completed
-                                </p>
-                            </div>
-
-                            <div class="read-kanban-progress-area">
-                                <div class="read-kanban-progress-track">
-                                    <div
-                                        class="read-kanban-progress-fill"
-                                        data-progress-value="<%= workflowProgress.overallPercent %>"
-                                    ></div>
-                                </div>
-                                <div class="read-kanban-progress-caption">
-                                    <span>
-                                        <%= workflowProgress.isCompleted ? 'All stages completed' : 'Integration in progress' %>
-                                    </span>
-                                    <span>
-                                        <%= workflowProgress.totalRequired - workflowProgress.completedRequired %>
-                                        remaining
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div class="read-kanban-status <%= workflowProgress.isCompleted ? 'is-completed' : 'is-progress' %>">
-                                <span class="read-kanban-status-dot"></span>
-                                <%= workflowProgress.isCompleted ? 'Completed' : 'In Progress' %>
-                            </div>
-                        </div>
-
-                        <% if (workflowProgress.activeStage) { %>
-                            <div class="read-kanban-current">
-                                <span class="read-kanban-current-marker"></span>
-                                <div>
-                                    <span>CURRENT STAGE</span>
-                                    <strong><%= workflowProgress.activeStage.name %></strong>
-                                </div>
-                                <div class="read-kanban-current-count">
-                                    <strong><%= workflowProgress.activeStage.completedRequired %>/<%= workflowProgress.activeStage.totalRequired %></strong>
-                                    <span>required documents</span>
-                                </div>
-                            </div>
-                        <% } else { %>
-                            <div class="read-kanban-current is-completed">
-                                <span class="read-kanban-current-marker"></span>
-                                <div>
-                                    <span>INTEGRATION STATUS</span>
-                                    <strong>All workflow stages have been completed</strong>
-                                </div>
-                                <div class="read-kanban-current-count">
-                                    <strong>100%</strong>
-                                    <span>completed</span>
-                                </div>
-                            </div>
-                        <% } %>
-                    </section>
-
+                <% if (hasWorkflow) { %>
                     <section class="read-kanban-board-section">
                         <div class="read-kanban-section-heading">
                             <div>
-                                <h2>Workflow Board</h2>
-                                <p>Each column represents an integration stage. Documents are completed automatically when a file is uploaded.</p>
+                                <h2>Document Board</h2>
+                                <p>Setiap kolom mewakili tahapan integrasi. Tambahkan dokumen kapan pun diperlukan.</p>
                             </div>
-                            <span class="read-kanban-stage-total">
-                                <%= workflowProgress.stages.length %> stages
-                            </span>
+                            <span class="read-kanban-stage-total"><%= stages.length %> tahapan</span>
                         </div>
 
                         <div class="read-kanban-board">
-                            <% workflowProgress.stages.forEach((stage, index) => { %>
-                                <article class="read-kanban-column status-<%= stage.status.toLowerCase() %>">
+                            <% stages.forEach((stage, index) => { %>
+                                <article class="read-kanban-column">
                                     <header class="read-kanban-column-header">
                                         <div class="read-kanban-column-title">
-                                            <span class="read-kanban-stage-number">
-                                                <%= String(index + 1).padStart(2, '0') %>
-                                            </span>
+                                            <span class="read-kanban-stage-number"><%= String(index + 1).padStart(2, '0') %></span>
                                             <div>
                                                 <h3><%= stage.name %></h3>
-                                                <span>
-                                                    <%= stage.completedRequired %> of
-                                                    <%= stage.totalRequired %> required
-                                                </span>
+                                                <span><%= stage.documents.length %> jenis dokumen</span>
                                             </div>
                                         </div>
-
-                                        <span class="read-kanban-column-count">
-                                            <%= stage.documents.length %>
-                                        </span>
+                                        <span class="read-kanban-column-count"><%= stage.documents.reduce((n, doc) => n + doc.files.length, 0) %></span>
                                     </header>
 
                                     <div class="read-kanban-column-body">
                                         <% if (stage.documents.length === 0) { %>
-                                            <div class="read-kanban-empty">
-                                                No document types configured.
-                                            </div>
+                                            <div class="read-kanban-empty">Belum ada dokumen pada tahapan ini.</div>
                                         <% } %>
 
-                                        <% stage.documents.forEach((document) => { %>
-                                            <article class="read-kanban-document <%= document.isComplete ? 'is-complete' : 'is-incomplete' %>">
+                                        <% stage.documents.forEach(document => { %>
+                                            <article class="read-kanban-document">
                                                 <div class="read-kanban-document-top">
-                                                    <span class="read-kanban-document-type">
-                                                        <%= document.isRequired ? 'REQUIRED' : 'OPTIONAL' %>
-                                                    </span>
-                                                    <% if (document.isComplete) { %>
-                                                        <span class="read-kanban-document-state is-complete">
-                                                            <i class="fas fa-check"></i>
-                                                            Complete
-                                                        </span>
-                                                    <% } else { %>
-                                                        <span class="read-kanban-document-state is-incomplete">
-                                                            <i class="far fa-clock"></i>
-                                                            Pending
-                                                        </span>
-                                                    <% } %>
+                                                    <span class="read-kanban-document-type">DOKUMEN</span>
+                                                    <span class="read-kanban-document-state"><%= document.files.length %> file</span>
                                                 </div>
-
                                                 <h4><%= document.name %></h4>
-
-                                                <% if (document.files.length > 0) { %>
-                                                    <div class="read-kanban-files">
-                                                        <% document.files.forEach((file) => { %>
-                                                            <div class="read-kanban-file">
-                                                                <span class="read-kanban-file-icon">
-                                                                    <i class="far fa-file-alt"></i>
-                                                                </span>
-                                                                <div class="read-kanban-file-detail">
-                                                                    <strong title="<%= file.original_filename %>">
-                                                                        <%= file.original_filename %>
-                                                                    </strong>
-                                                                    <small>
-                                                                        <%= (Number(file.file_size) / (1024 * 1024)).toFixed(2) %> MB
-                                                                    </small>
-                                                                </div>
-                                                                <a
-                                                                    href="/view_file?documentId=<%= file.id %>"
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    class="read-kanban-file-view"
-                                                                    aria-label="View <%= file.original_filename %>"
-                                                                >
-                                                                    View
-                                                                </a>
+                                                <div class="read-kanban-files">
+                                                    <% document.files.forEach(file => { %>
+                                                        <div class="read-kanban-file">
+                                                            <span class="read-kanban-file-icon"><i class="far fa-file-alt"></i></span>
+                                                            <div class="read-kanban-file-detail">
+                                                                <strong title="<%= file.original_filename %>"><%= file.original_filename %></strong>
+                                                                <small><%= (Number(file.file_size) / (1024 * 1024)).toFixed(2) %> MB</small>
                                                             </div>
-                                                        <% }) %>
-                                                    </div>
-                                                <% } else { %>
-                                                    <p class="read-kanban-no-file">
-                                                        No file uploaded yet.
-                                                    </p>
-                                                <% } %>
+                                                            <a href="/view_file?documentId=<%= file.id %>" target="_blank" rel="noopener noreferrer" class="read-kanban-file-view">View</a>
+                                                        </div>
+                                                    <% }) %>
+                                                </div>
                                             </article>
                                         <% }) %>
                                     </div>
+
+                                    <footer class="read-kanban-column-footer">
+                                        <button type="button" class="btn btn-light btn-block read-kanban-add-button"
+                                            data-toggle="modal" data-target="#addDocumentModal"
+                                            data-stage-id="<%= stage.id %>">
+                                            <i class="fas fa-plus mr-1"></i> Tambah Dokumen
+                                        </button>
+                                    </footer>
                                 </article>
                             <% }) %>
                         </div>
                     </section>
-
-                    <% if (unassignedDocumentsHTML) { %>
-                        <section class="read-kanban-other-documents">
-                            <%- unassignedDocumentsHTML %>
-                        </section>
-                    <% } %>
-
                 <% } else { %>
-
                     <section class="read-kanban-legacy">
                         <div class="read-kanban-section-heading">
                             <div>
                                 <h2>Integration Documents</h2>
-                                <p>This integration uses the existing document management flow and does not have a workflow board.</p>
+                                <p>Integrasi ini menggunakan alur pengelolaan dokumen yang sudah ada.</p>
                             </div>
                         </div>
-
-                        <% if (unassignedDocumentsHTML) { %>
-                            <%- unassignedDocumentsHTML %>
-                        <% } else { %>
-                            <div class="read-kanban-no-documents">
-                                <i class="far fa-folder-open"></i>
-                                <strong>No documents uploaded</strong>
-                                <span>There are currently no documents stored in this integration.</span>
-                            </div>
-                        <% } %>
+                        <div class="read-kanban-no-documents">
+                            <i class="far fa-folder-open"></i>
+                            <strong>Workflow board belum tersedia</strong>
+                            <span>Dokumen integrasi lama tetap dapat dikelola melalui tombol Edit Integration.</span>
+                        </div>
                     </section>
-
                 <% } %>
-
             </div>
         </main>
     </div>
 
+    <% if (hasWorkflow) { %>
+        <div class="modal fade" id="addDocumentModal" tabindex="-1" role="dialog" aria-labelledby="addDocumentModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content read-kanban-modal">
+                    <form action="/read_data/upload" method="POST" enctype="multipart/form-data" id="addDocumentForm">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="integrationId" value="<%= integration.id %>">
+                        <div class="modal-header">
+                            <div>
+                                <h5 class="modal-title" id="addDocumentModalLabel">Tambah Dokumen</h5>
+                                <p class="mb-0">Pilih tahapan dan jenis dokumen yang akan ditambahkan.</p>
+                            </div>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label for="kanbanStageSelect">Tahapan Integrasi <span class="text-danger">*</span></label>
+                                <select class="form-control" id="kanbanStageSelect" name="stageId" required>
+                                    <% stages.forEach(stage => { %>
+                                        <option value="<%= stage.id %>" data-master-stage-id="<%= stage.workflow_stage_id %>"><%= stage.name %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="kanbanDocumentType">Jenis Dokumen <span class="text-danger">*</span></label>
+                                <select class="form-control" id="kanbanDocumentType" name="documentTypeId" required>
+                                    <option value="">Pilih jenis dokumen</option>
+                                    <% Object.values(documentTypesByStage).flat().forEach(type => { %>
+                                        <option value="<%= type.id %>" data-stage-id="<%= type.stage_id %>"><%= type.document_name %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="customDocumentName">Nama Tampilan (Opsional)</label>
+                                <input type="text" class="form-control" id="customDocumentName" name="customDocumentName" maxlength="255" placeholder="Kosongkan untuk menggunakan nama jenis dokumen">
+                                <small class="form-text text-muted">Nama ini hanya berlaku pada integrasi ini dan tidak mengubah katalog dokumen.</small>
+                            </div>
+                            <div class="form-group mb-0">
+                                <label for="kanbanDocumentFile">Pilih File <span class="text-danger">*</span></label>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="kanbanDocumentFile" name="documentFile" required>
+                                    <label class="custom-file-label" for="kanbanDocumentFile">Pilih file</label>
+                                </div>
+                                <small class="form-text text-muted">Batas ukuran dan format mengikuti konfigurasi upload administrator.</small>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary" id="submitKanbanUpload">Upload Dokumen</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <% if (hasWorkflow) { %>
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            document.querySelectorAll("[data-progress-value]").forEach(function (bar) {
-                const value = Number(bar.dataset.progressValue);
-                const progress = Number.isFinite(value)
-                    ? Math.min(100, Math.max(0, value))
-                    : 0;
+        (function () {
+            const stageSelect = document.getElementById("kanbanStageSelect");
+            const typeSelect = document.getElementById("kanbanDocumentType");
+            const fileInput = document.getElementById("kanbanDocumentFile");
+            const form = document.getElementById("addDocumentForm");
+            const submitButton = document.getElementById("submitKanbanUpload");
+            const originalOptions = Array.from(typeSelect.options).slice(1);
 
-                bar.style.width = progress + "%";
+            function filterDocumentTypes() {
+                const selectedStage = stageSelect.options[stageSelect.selectedIndex].dataset.masterStageId;
+                typeSelect.innerHTML = '<option value="">Pilih jenis dokumen</option>';
+                originalOptions.forEach(function (option) {
+                    if (option.dataset.stageId === selectedStage) {
+                        typeSelect.appendChild(option.cloneNode(true));
+                    }
+                });
+                typeSelect.value = "";
+            }
+
+            document.querySelectorAll(".read-kanban-add-button").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    stageSelect.value = button.dataset.stageId;
+                    filterDocumentTypes();
+                });
             });
-        });
-    </script>
 
+            stageSelect.addEventListener("change", filterDocumentTypes);
+            fileInput.addEventListener("change", function () {
+                const label = fileInput.nextElementSibling;
+                label.textContent = fileInput.files.length ? fileInput.files[0].name : "Pilih file";
+            });
+
+            form.addEventListener("submit", function () {
+                submitButton.disabled = true;
+                submitButton.textContent = "Mengunggah...";
+            });
+
+            filterDocumentTypes();
+        })();
+    </script>
+    <% } %>
 </body>
 </html>
