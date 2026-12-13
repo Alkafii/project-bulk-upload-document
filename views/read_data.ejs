@@ -87,7 +87,12 @@
                             </div>
 
                             <div class="read-progress-latest">
-                                <div class="read-progress-latest-icon"><i class="far fa-clock"></i></div>
+                                <div class="read-progress-latest-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.8"/>
+                                        <path d="M12 7.5V12L15.2 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
                                 <div class="read-progress-latest-content">
                                     <span class="read-progress-label">LATEST PROGRESS</span>
                                     <% if (progressSummary.latestProgress) { %>
