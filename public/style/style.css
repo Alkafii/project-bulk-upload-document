@@ -6407,3 +6407,84 @@ textarea:focus-visible {
         padding: 20px 20px 20px 20px !important;
     }
 }
+
+
+/* Compact Allowed File Extensions card on Upload Configuration */
+.upload-config-page .extensions-config-card > .card-body {
+    padding: 18px 20px !important;
+}
+
+.upload-config-page .extensions-config-header {
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.upload-config-page .extensions-compact-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.upload-config-page .extension-compact-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 38px;
+    margin: 0;
+    padding: 7px 10px;
+    border: 1px solid #e5eaf1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.upload-config-page .extension-compact-item:hover {
+    border-color: #b8d5f5;
+    background: #f8fbff;
+}
+
+.upload-config-page .extension-compact-item input {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    accent-color: #087bfa;
+}
+
+.upload-config-page .extensions-config-actions {
+    margin-top: 14px;
+}
+
+.upload-config-page .extensions-config-actions .btn {
+    min-height: 35px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+    .upload-config-page .extensions-compact-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .upload-config-page .extensions-config-card > .card-body {
+        padding: 16px !important;
+    }
+
+    .upload-config-page .extensions-compact-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .upload-config-page .extensions-compact-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
