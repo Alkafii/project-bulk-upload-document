@@ -54,6 +54,88 @@
                 </section>
 
                 <% if (showWorkflow) { %>
+                    <section class="read-progress-panel" aria-labelledby="readProgressTitle">
+                        <div class="read-progress-heading">
+                            <div>
+                                <span class="read-progress-eyebrow">INTEGRATION OVERVIEW</span>
+                                <h2 id="readProgressTitle">Progress Integrasi</h2>
+                                <p>Ringkasan perkembangan berdasarkan tahapan yang sudah memiliki dokumen.</p>
+                            </div>
+                            <span class="read-progress-updated">
+                                <i class="fas fa-chart-line mr-1"></i> Live dari dokumen terunggah
+                            </span>
+                        </div>
+
+                        <div class="read-progress-grid">
+                            <div class="read-progress-main">
+                                <div class="read-progress-ring" style="--progress-value: <%= progressSummary.progressPercent %>%;" role="img" aria-label="Progress tahapan terdokumentasi <%= progressSummary.progressPercent %> persen">
+                                    <div class="read-progress-ring-inner">
+                                        <strong><%= progressSummary.progressPercent %>%</strong>
+                                        <span>Progress</span>
+                                    </div>
+                                </div>
+                                <div class="read-progress-main-detail">
+                                    <strong><%= progressSummary.stagesWithDocuments %> dari <%= progressSummary.totalStages %> tahapan</strong>
+                                    <span>sudah memiliki dokumen</span>
+                                    <div class="read-progress-track" aria-hidden="true">
+                                        <span style="width: <%= progressSummary.progressPercent %>%"></span>
+                                    </div>
+                                    <small><%= progressSummary.totalFiles %> file tersimpan di seluruh tahapan</small>
+                                </div>
+                            </div>
+
+                            <div class="read-progress-latest">
+                                <div class="read-progress-latest-icon"><i class="far fa-clock"></i></div>
+                                <div class="read-progress-latest-content">
+                                    <span class="read-progress-label">LATEST PROGRESS</span>
+                                    <% if (progressSummary.latestProgress) { %>
+                                        <strong><%= progressSummary.latestProgress.stageName %></strong>
+                                        <span class="read-progress-latest-document"><%= progressSummary.latestProgress.documentName %></span>
+                                        <small title="<%= progressSummary.latestProgress.fileName %>"><i class="far fa-file-alt mr-1"></i><%= progressSummary.latestProgress.fileName %></small>
+                                        <small class="read-progress-date">
+                                            <i class="far fa-calendar-alt mr-1"></i>
+                                            <%= new Date(progressSummary.latestProgress.createdAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) %> WIB
+                                        </small>
+                                    <% } else { %>
+                                        <strong>Belum ada aktivitas</strong>
+                                        <span class="read-progress-latest-document">Dokumen pertama belum diunggah.</span>
+                                        <small>Progress akan diperbarui otomatis setelah upload.</small>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="read-progress-chart">
+                            <div class="read-progress-chart-heading">
+                                <div>
+                                    <h3>Distribusi Dokumen per Tahapan</h3>
+                                    <p>Perbandingan jumlah file yang sudah diunggah pada setiap tahapan.</p>
+                                </div>
+                                <span><%= progressSummary.totalFiles %> file</span>
+                            </div>
+                            <div class="read-progress-bars">
+                                <% stages.forEach((stage, index) => { %>
+                                    <% const stageShare = progressSummary.totalFiles > 0 ? Math.round((stage.fileCount / progressSummary.totalFiles) * 100) : 0; %>
+                                    <div class="read-progress-bar-row">
+                                        <div class="read-progress-bar-label">
+                                            <span class="read-progress-bar-stage"><%= String(index + 1).padStart(2, "0") %>. <%= stage.name %></span>
+                                            <strong><%= stage.fileCount %> <small>file</small></strong>
+                                        </div>
+                                        <div class="read-progress-bar-track" role="img" aria-label="<%= stage.name %>: <%= stage.fileCount %> file, <%= stageShare %> persen dari total">
+                                            <span class="<%= stage.hasProgress ? "is-active" : "" %>" style="width: <%= stageShare %>%"></span>
+                                        </div>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        </div>
+                        <p class="read-progress-footnote">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Persentase menunjukkan cakupan tahapan yang telah memiliki minimal satu dokumen, bukan penilaian kelengkapan atau persetujuan dokumen.
+                        </p>
+                    </section>
+                <% } %>
+
+                <% if (showWorkflow) { %>
                     <section class="read-kanban-board-section">
                         <div class="read-kanban-section-heading">
                             <div>
