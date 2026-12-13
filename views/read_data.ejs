@@ -59,7 +59,7 @@
                             <div>
                                 <span class="read-progress-eyebrow">INTEGRATION OVERVIEW</span>
                                 <h2 id="readProgressTitle">Progress Integrasi</h2>
-                                <p>Ringkasan perkembangan berdasarkan tahapan yang sudah memiliki dokumen.</p>
+                                <p>Ringkasan dokumen yang sudah diunggah dibandingkan total jenis dokumen pada workflow.</p>
                             </div>
                             <span class="read-progress-updated">
                                 <i class="fas fa-chart-line mr-1"></i> Live dari dokumen terunggah
@@ -75,12 +75,12 @@
                                     </div>
                                 </div>
                                 <div class="read-progress-main-detail">
-                                    <strong><%= progressSummary.stagesWithDocuments %> dari <%= progressSummary.totalStages %> tahapan</strong>
-                                    <span>sudah memiliki dokumen</span>
+                                    <strong><%= progressSummary.uploadedDocuments %> dari <%= progressSummary.totalDocuments %> jenis dokumen</strong>
+                                    <span>sudah memiliki file</span>
                                     <div class="read-progress-track" aria-hidden="true">
                                         <span style="width: <%= progressSummary.progressPercent %>%"></span>
                                     </div>
-                                    <small><%= progressSummary.totalFiles %> file tersimpan di seluruh tahapan</small>
+                                    <small><%= progressSummary.totalFiles %> file tersimpan · termasuk unggahan berulang</small>
                                 </div>
                             </div>
 
@@ -105,32 +105,9 @@
                             </div>
                         </div>
 
-                        <div class="read-progress-chart">
-                            <div class="read-progress-chart-heading">
-                                <div>
-                                    <h3>Distribusi Dokumen per Tahapan</h3>
-                                    <p>Perbandingan jumlah file yang sudah diunggah pada setiap tahapan.</p>
-                                </div>
-                                <span><%= progressSummary.totalFiles %> file</span>
-                            </div>
-                            <div class="read-progress-bars">
-                                <% stages.forEach((stage, index) => { %>
-                                    <% const stageShare = progressSummary.totalFiles > 0 ? Math.round((stage.fileCount / progressSummary.totalFiles) * 100) : 0; %>
-                                    <div class="read-progress-bar-row">
-                                        <div class="read-progress-bar-label">
-                                            <span class="read-progress-bar-stage"><%= String(index + 1).padStart(2, "0") %>. <%= stage.name %></span>
-                                            <strong><%= stage.fileCount %> <small>file</small></strong>
-                                        </div>
-                                        <div class="read-progress-bar-track" role="img" aria-label="<%= stage.name %>: <%= stage.fileCount %> file, <%= stageShare %> persen dari total">
-                                            <span class="<%= stage.hasProgress ? "is-active" : "" %>" style="width: <%= stageShare %>%"></span>
-                                        </div>
-                                    </div>
-                                <% }) %>
-                            </div>
-                        </div>
                         <p class="read-progress-footnote">
                             <i class="fas fa-info-circle mr-1"></i>
-                            Persentase menunjukkan cakupan tahapan yang telah memiliki minimal satu dokumen, bukan penilaian kelengkapan atau persetujuan dokumen.
+                            Satu jenis dokumen dihitung selesai setelah minimal satu file diunggah. Unggahan tambahan pada jenis dokumen yang sama tidak menaikkan persentase.
                         </p>
                     </section>
                 <% } %>
