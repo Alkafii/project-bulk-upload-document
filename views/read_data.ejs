@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +20,7 @@
                     <div>
                         <span class="page-eyebrow">DOCUMENT MANAGEMENT</span>
                         <h1 class="page-title">Integration Documents</h1>
-                        <p class="page-subtitle mb-0">Kelola dokumen integrasi berdasarkan tahapan pekerjaan.</p>
+                        <p class="page-subtitle mb-0">Manage integration documents by workflow stage.</p>
                     </div>
                     <div class="page-heading-actions">
                         <% if (totalDocuments > 0) { %>
@@ -58,25 +58,25 @@
                         <div class="read-progress-heading">
                             <div>
                                 <span class="read-progress-eyebrow">INTEGRATION OVERVIEW</span>
-                                <h2 id="readProgressTitle">Progress Integrasi</h2>
-                                <p>Ringkasan dokumen yang sudah diunggah dibandingkan total jenis dokumen pada workflow.</p>
+                                <h2 id="readProgressTitle">Integration Progress</h2>
+                                <p>An overview of uploaded documents compared with the total document types in the workflow.</p>
                             </div>
                             <span class="read-progress-updated">
-                                <i class="fas fa-chart-line mr-1"></i> Live dari dokumen terunggah
+                                <i class="fas fa-chart-line mr-1"></i> Live upload tracking
                             </span>
                         </div>
 
                         <div class="read-progress-grid">
                             <div class="read-progress-main">
-                                <div class="read-progress-ring" style="--progress-value: <%= progressSummary.progressPercent %>%;" role="img" aria-label="Progress tahapan terdokumentasi <%= progressSummary.progressPercent %> persen">
+                                <div class="read-progress-ring" style="--progress-value: <%= progressSummary.progressPercent %>%;" role="img" aria-label="Documented workflow progress <%= progressSummary.progressPercent %> persen">
                                     <div class="read-progress-ring-inner">
                                         <strong><%= progressSummary.progressPercent %>%</strong>
                                         <span>Progress</span>
                                     </div>
                                 </div>
                                 <div class="read-progress-main-detail">
-                                    <strong><%= progressSummary.uploadedDocuments %> dari <%= progressSummary.totalDocuments %> jenis dokumen</strong>
-                                    <span>sudah memiliki file</span>
+                                    <strong><%= progressSummary.uploadedDocuments %> dari <%= progressSummary.totalDocuments %> document types</strong>
+                                    <span>document types have files</span>
                                     <div class="read-progress-track" aria-hidden="true">
                                         <span style="width: <%= progressSummary.progressPercent %>%"></span>
                                     </div>
@@ -94,12 +94,12 @@
                                         <small title="<%= progressSummary.latestProgress.fileName %>"><i class="far fa-file-alt mr-1"></i><%= progressSummary.latestProgress.fileName %></small>
                                         <small class="read-progress-date">
                                             <i class="far fa-calendar-alt mr-1"></i>
-                                            <%= new Date(progressSummary.latestProgress.createdAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) %> WIB
+                                            <%= new Date(progressSummary.latestProgress.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) %> WIB
                                         </small>
                                     <% } else { %>
-                                        <strong>Belum ada aktivitas</strong>
-                                        <span class="read-progress-latest-document">Dokumen pertama belum diunggah.</span>
-                                        <small>Progress akan diperbarui otomatis setelah upload.</small>
+                                        <strong>No activity yet</strong>
+                                        <span class="read-progress-latest-document">No documents have been uploaded yet.</span>
+                                        <small>Progress will update automatically after an upload.</small>
                                     <% } %>
                                 </div>
                             </div>
@@ -107,7 +107,7 @@
 
                         <p class="read-progress-footnote">
                             <i class="fas fa-info-circle mr-1"></i>
-                            Satu jenis dokumen dihitung selesai setelah minimal satu file diunggah. Unggahan tambahan pada jenis dokumen yang sama tidak menaikkan persentase.
+                            A document type is marked complete once at least one file has been uploaded. Additional files uploaded to the same document type do not increase the percentage.
                         </p>
                     </section>
                 <% } %>
@@ -117,9 +117,9 @@
                         <div class="read-kanban-section-heading">
                             <div>
                                 <h2>Document Board</h2>
-                                <p>Setiap kolom mewakili tahapan integrasi. Tambahkan dokumen kapan pun diperlukan.</p>
+                                <p>Each column represents an integration stage. Add documents whenever needed.</p>
                             </div>
-                            <span class="read-kanban-stage-total"><%= stages.length %> tahapan</span>
+                            <span class="read-kanban-stage-total"><%= stages.length %> stages</span>
                         </div>
 
                         <div class="read-kanban-board">
@@ -130,7 +130,7 @@
                                             <span class="read-kanban-stage-number"><%= String(index + 1).padStart(2, '0') %></span>
                                             <div>
                                                 <h3><%= stage.name %></h3>
-                                                <span><%= stage.documents.length %> jenis dokumen</span>
+                                                <span><%= stage.documents.length %> document types</span>
                                             </div>
                                         </div>
                                         <span class="read-kanban-column-count"><%= stage.documents.reduce((n, doc) => n + doc.files.length, 0) %></span>
@@ -138,14 +138,14 @@
 
                                     <div class="read-kanban-column-body">
                                         <% if (stage.documents.length === 0) { %>
-                                            <div class="read-kanban-empty">Belum ada dokumen pada tahapan ini.</div>
+                                            <div class="read-kanban-empty">No documents yet pada stages ini.</div>
                                         <% } %>
 
                                         <% stage.documents.forEach(document => { %>
                                             <article class="read-kanban-document">
                                                 <div class="read-kanban-document-top">
                                                     <span class="read-kanban-document-type">DOKUMEN</span>
-                                                    <span class="read-kanban-document-state"><%= document.files.length %> file</span>
+                                                    <span class="read-kanban-document-state"><%= document.files.length %> files</span>
                                                 </div>
                                                 <h4><%= document.name %></h4>
                                                 <div class="read-kanban-files">
@@ -168,7 +168,7 @@
                                         <button type="button" class="btn btn-light btn-block read-kanban-add-button"
                                             data-toggle="modal" data-target="#addDocumentModal"
                                             data-stage-id="<%= stage.id %>">
-                                            <i class="fas fa-plus mr-1"></i> Tambah Dokumen
+                                            <i class="fas fa-plus mr-1"></i> Add Document
                                         </button>
                                     </footer>
                                 </article>
@@ -180,7 +180,7 @@
                         <div class="read-kanban-section-heading">
                             <div>
                                 <h2>Integration Documents</h2>
-                                <p>Integrasi ini menggunakan alur pengelolaan dokumen yang sudah ada.</p>
+                                <p>This integration uses the existing document management workflow.</p>
                             </div>
                         </div>
                         <% if (legacyDocuments.length > 0) { %>
@@ -199,8 +199,8 @@
                         <% } else { %>
                             <div class="read-kanban-no-documents">
                                 <i class="far fa-folder-open"></i>
-                                <strong>Belum ada dokumen</strong>
-                                <span>Dokumen integrasi lama tetap dapat ditambahkan melalui tombol Edit Integration.</span>
+                                <strong>No documents yet</strong>
+                                <span>Documents can still be added to existing integrations using the Edit Integration button.</span>
                             </div>
                         <% } %>
                     </section>
@@ -218,14 +218,14 @@
                         <input type="hidden" name="integrationId" value="<%= integration.id %>">
                         <div class="modal-header">
                             <div>
-                                <h5 class="modal-title" id="addDocumentModalLabel">Tambah Dokumen</h5>
-                                <p class="mb-0">Pilih tahapan dan jenis dokumen yang akan ditambahkan.</p>
+                                <h5 class="modal-title" id="addDocumentModalLabel">Add Document</h5>
+                                <p class="mb-0">Pilih stages dan document types yang akan ditambahkan.</p>
                             </div>
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                         </div>
                         <div class="modal-body">
                             <div class="form-group">
-                                <label for="kanbanStageSelect">Tahapan Integrasi <span class="text-danger">*</span></label>
+                                <label for="kanbanStageSelect">Integration Stage <span class="text-danger">*</span></label>
                                 <select class="form-control" id="kanbanStageSelect" name="stageId" required>
                                     <% stages.forEach(stage => { %>
                                         <option value="<%= stage.id %>" data-master-stage-id="<%= stage.workflow_stage_id %>"><%= stage.name %></option>
@@ -233,31 +233,31 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="kanbanDocumentType">Jenis Dokumen <span class="text-danger">*</span></label>
+                                <label for="kanbanDocumentType">Document Type <span class="text-danger">*</span></label>
                                 <select class="form-control" id="kanbanDocumentType" name="documentTypeId" required>
-                                    <option value="">Pilih jenis dokumen</option>
+                                    <option value="">Pilih document types</option>
                                     <% Object.values(documentTypesByStage).flat().forEach(type => { %>
                                         <option value="<%= type.id %>" data-stage-id="<%= type.stage_id %>"><%= type.document_name %></option>
                                     <% }) %>
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="customDocumentName">Nama Tampilan (Opsional)</label>
-                                <input type="text" class="form-control" id="customDocumentName" name="customDocumentName" maxlength="255" placeholder="Kosongkan untuk menggunakan nama jenis dokumen">
-                                <small class="form-text text-muted">Isi jika ingin mengganti nama tampilan atau memilih Dokumen Lainnya. Nama ini hanya berlaku pada integrasi ini.</small>
+                                <label for="customDocumentName">Display Name (Optional)</label>
+                                <input type="text" class="form-control" id="customDocumentName" name="customDocumentName" maxlength="255" placeholder="Kosongkan untuk menggunakan nama document types">
+                                <small class="form-text text-muted">Enter a name to customize the display name or choose Other Document. This name applies only to this integration.</small>
                             </div>
                             <div class="form-group mb-0">
-                                <label for="kanbanDocumentFile">Pilih File <span class="text-danger">*</span></label>
+                                <label for="kanbanDocumentFile">Choose File <span class="text-danger">*</span></label>
                                 <div class="custom-file">
                                     <input type="file" class="custom-file-input" id="kanbanDocumentFile" name="documentFile" required>
                                     <label class="custom-file-label" for="kanbanDocumentFile">Pilih file</label>
                                 </div>
-                                <small class="form-text text-muted">Batas ukuran dan format mengikuti konfigurasi upload administrator.</small>
+                                <small class="form-text text-muted">File size and format limits follow the administrator’s upload settings.</small>
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-light" data-dismiss="modal">Batal</button>
-                            <button type="submit" class="btn btn-primary" id="submitKanbanUpload">Upload Dokumen</button>
+                            <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary" id="submitKanbanUpload">Upload Document</button>
                         </div>
                     </form>
                 </div>
@@ -280,7 +280,7 @@
 
             function filterDocumentTypes() {
                 const selectedStage = stageSelect.options[stageSelect.selectedIndex].dataset.masterStageId;
-                typeSelect.innerHTML = '<option value="">Pilih jenis dokumen</option>';
+                typeSelect.innerHTML = '<option value="">Pilih document types</option>';
                 originalOptions.forEach(function (option) {
                     if (option.dataset.stageId === selectedStage) {
                         typeSelect.appendChild(option.cloneNode(true));
@@ -289,7 +289,7 @@
 
                 const customOption = document.createElement("option");
                 customOption.value = "custom";
-                customOption.textContent = "Dokumen Lainnya (nama khusus)";
+                customOption.textContent = "Other Document (custom name)";
                 typeSelect.appendChild(customOption);
                 typeSelect.value = "";
                 updateCustomNameRequirement();
@@ -306,8 +306,8 @@
                 const isCustom = typeSelect.value === "custom";
                 customNameInput.required = isCustom;
                 customNameInput.placeholder = isCustom
-                    ? "Masukkan nama dokumen"
-                    : "Kosongkan untuk menggunakan nama jenis dokumen";
+                    ? "Enter a document name"
+                    : "Kosongkan untuk menggunakan nama document types";
             }
 
             stageSelect.addEventListener("change", filterDocumentTypes);
@@ -319,7 +319,7 @@
 
             form.addEventListener("submit", function () {
                 submitButton.disabled = true;
-                submitButton.textContent = "Mengunggah...";
+                submitButton.textContent = "Uploading...";
             });
 
             filterDocumentTypes();
