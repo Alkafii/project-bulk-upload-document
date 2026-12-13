@@ -6346,9 +6346,10 @@ textarea:focus-visible {
 }
 
 
-/* Keep the upload form at the same distance from its page heading
-   as the first content card on the dashboard and other main pages. */
-.upload-container > #flashContainer.page-first-content {
+/* All main pages use the same 24px heading-to-first-content gap.
+   The first card sits inside this wrapper, matching the index layout. */
+.page-heading + .page-first-content,
+.upload-page-header + .page-first-content {
     margin-top: 24px !important;
 }
 
