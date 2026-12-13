@@ -571,3 +571,28 @@ body.bg-light .upload-page .read-kanban-heading {
     padding: 0 !important;
     margin: 0 !important;
 }
+
+/* Explicitly match the 32px content inset used by the other pages. */
+.read-data-main {
+    padding: 32px !important;
+}
+
+.read-data-main > .upload-container {
+    width: 100%;
+    max-width: 100%;
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+}
+
+.read-data-main .read-kanban-heading {
+    width: 100%;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+}
+
+@media (max-width: 767.98px) {
+    .read-data-main {
+        padding: 20px !important;
+    }
+}
