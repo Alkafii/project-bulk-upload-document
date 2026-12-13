@@ -173,6 +173,14 @@ app.use((err, req, res, next) => {
         });
     }
 
+    // Jangan mengalihkan error saat membuka halaman detail ke halaman upload.
+    // Error tetap dicatat di terminal agar penyebab aslinya bisa diperiksa.
+    if (req.path === "/read_data") {
+        return res.status(statusCode).send(
+            "Gagal membuka halaman detail integrasi. Periksa pesan error di terminal server."
+        );
+    }
+
     if (req.flash) {
         req.flash("error", message);
     }
