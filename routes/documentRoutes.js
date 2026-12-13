@@ -476,6 +476,52 @@ router.get("/read_data", checkAuth, async (req, res) => {
       }
     }
 
+    // Progress Kanban dihitung dari cakupan tahapan yang sudah memiliki
+    // minimal satu file, bukan dari dokumen wajib atau approval.
+    let totalWorkflowFiles = 0;
+    let stagesWithDocuments = 0;
+    let latestProgress = null;
+
+    for (const stage of stages) {
+      stage.fileCount = stage.documents.reduce(
+        (total, document) => total + document.files.length,
+        0
+      );
+      stage.documentCount = stage.documents.filter(
+        document => document.files.length > 0
+      ).length;
+      stage.hasProgress = stage.fileCount > 0;
+
+      totalWorkflowFiles += stage.fileCount;
+
+      if (stage.hasProgress) {
+        stagesWithDocuments++;
+      }
+
+      for (const document of stage.documents) {
+        for (const file of document.files) {
+          const timestamp = new Date(file.created_at).getTime();
+
+          if (
+            !latestProgress ||
+            (Number.isFinite(timestamp) && timestamp > latestProgress.timestamp)
+          ) {
+            latestProgress = {
+              stageName: stage.name,
+              documentName: document.name,
+              fileName: file.original_filename,
+              createdAt: file.created_at,
+              timestamp: Number.isFinite(timestamp) ? timestamp : 0
+            };
+          }
+        }
+      }
+    }
+
+    const progressPercent = stages.length > 0
+      ? Math.round((stagesWithDocuments / stages.length) * 100)
+      : 0;
+
     const legacyDocumentsResult = stages.length === 0
       ? await db.query(
           `
@@ -524,6 +570,13 @@ router.get("/read_data", checkAuth, async (req, res) => {
         Number(summaryResult.rows[0].total_file_size) / (1024 * 1024)
       ).toFixed(2),
       hasWorkflow: stages.length > 0,
+      progressSummary: {
+        totalStages: stages.length,
+        stagesWithDocuments,
+        totalFiles: totalWorkflowFiles,
+        progressPercent,
+        latestProgress
+      },
       legacyDocuments: legacyDocumentsResult.rows,
       successMessage: req.flash("success")[0] || "",
       errorMessage: req.flash("error")[0] || ""
