@@ -169,6 +169,12 @@ async function validateUploadBatch(files, config) {
 
     for (const file of files) {
 
+        if (file.size === 0) {
+            throw new Error(
+                getUploadMessage("emptyFile")
+            );
+        }
+
         if (file.size > config.maxFileSize) {
             throw new Error(
                 getUploadMessage("fileTooLarge", {
