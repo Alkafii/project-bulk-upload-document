@@ -70,7 +70,7 @@
 
                         <div class="read-progress-grid">
                             <div class="read-progress-main">
-                                <div class="read-progress-ring" style="--progress-value: <%= progressSummary.progressPercent %>%;" role="img" aria-label="Documented workflow progress <%= progressSummary.progressPercent %> persen">
+                                <div class="read-progress-ring" data-progress-percent="<%= progressSummary.progressPercent %>" role="img" aria-label="Documented workflow progress <%= progressSummary.progressPercent %> persen">
                                     <div class="read-progress-ring-inner">
                                         <strong><%= progressSummary.progressPercent %>%</strong>
                                         <span>Progress</span>
@@ -80,7 +80,7 @@
                                     <strong><%= progressSummary.uploadedDocuments %> of <%= progressSummary.totalDocuments %> document types</strong>
                                     <span>document types have files</span>
                                     <div class="read-progress-track" aria-hidden="true">
-                                        <span style="width: <%= progressSummary.progressPercent %>%"></span>
+                                        <span data-progress-bar-percent="<%= progressSummary.progressPercent %>"></span>
                                     </div>
                                     <small><%= progressSummary.totalFiles %> file tersimpan · termasuk unggahan berulang</small>
                                 </div>
@@ -270,6 +270,17 @@
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
     <% if (showWorkflow) { %>
+    <script>
+        document.querySelectorAll("[data-progress-percent]").forEach(function (element) {
+            const value = Math.max(0, Math.min(100, Number(element.dataset.progressPercent) || 0));
+            element.style.setProperty("--progress-value", value + "%");
+        });
+
+        document.querySelectorAll("[data-progress-bar-percent]").forEach(function (element) {
+            const value = Math.max(0, Math.min(100, Number(element.dataset.progressBarPercent) || 0));
+            element.style.width = value + "%";
+        });
+    </script>
     <script>
         (function () {
             const stageSelect = document.getElementById("kanbanStageSelect");
