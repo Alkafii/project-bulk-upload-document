@@ -6201,3 +6201,14 @@ textarea:focus-visible {
         flex: 1 1 100%;
     }
 }
+
+
+/* =====================================================
+   CONSISTENT PAGE HEADING TO FIRST CONTENT SPACING
+   Keep the first content block aligned across all pages.
+===================================================== */
+.page-heading,
+.upload-page-header,
+.page-heading.read-kanban-heading {
+    margin-bottom: 24px !important;
+}
