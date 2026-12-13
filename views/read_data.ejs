@@ -86,28 +86,26 @@
                                 </div>
                             </div>
 
-                            <div class="read-progress-latest">
+                            <div class="read-progress-latest read-progress-current-stage">
                                 <div class="read-progress-latest-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.8"/>
-                                        <path d="M12 7.5V12L15.2 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 3.5L14.1 8.1L19.1 8.7L15.4 12.1L16.4 17.1L12 14.7L7.6 17.1L8.6 12.1L4.9 8.7L9.9 8.1L12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <circle cx="12" cy="10.5" r="2" stroke="currentColor" stroke-width="1.5"/>
                                     </svg>
                                 </div>
                                 <div class="read-progress-latest-content">
-                                    <span class="read-progress-label">LATEST PROGRESS</span>
-                                    <% if (progressSummary.latestProgress) { %>
-                                        <strong><%= progressSummary.latestProgress.stageName %></strong>
-                                        <span class="read-progress-latest-document"><%= progressSummary.latestProgress.documentName %></span>
-                                        <small title="<%= progressSummary.latestProgress.fileName %>"><i class="far fa-file-alt mr-1"></i><%= progressSummary.latestProgress.fileName %></small>
-                                        <small class="read-progress-date">
-                                            <i class="far fa-calendar-alt mr-1"></i>
-                                            <%= new Date(progressSummary.latestProgress.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) %> WIB
-                                        </small>
-                                    <% } else { %>
-                                        <strong>No activity yet</strong>
-                                        <span class="read-progress-latest-document">No documents have been uploaded yet.</span>
-                                        <small>Progress will update automatically after an upload.</small>
-                                    <% } %>
+                                    <span class="read-progress-label">CURRENT STAGE</span>
+                                    <strong><%= progressSummary.currentStage.name %></strong>
+                                    <span class="read-progress-latest-document"><%= progressSummary.currentStage.statusLabel %></span>
+                                    <small>
+                                        <% if (progressSummary.currentStage.status === "IN_PROGRESS") { %>
+                                            <i class="fas fa-circle-notch mr-1"></i> Currently in progress
+                                        <% } else if (progressSummary.currentStage.status === "COMPLETED") { %>
+                                            <i class="fas fa-check-circle mr-1"></i> All workflow stages are complete
+                                        <% } else { %>
+                                            <i class="far fa-clock mr-1"></i> Workflow has not started
+                                        <% } %>
+                                    </small>
                                 </div>
                             </div>
                         </div>
