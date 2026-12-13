@@ -6212,3 +6212,20 @@ textarea:focus-visible {
 .page-heading.read-kanban-heading {
     margin-bottom: 24px !important;
 }
+
+
+/* =====================================================
+   PAGE HEADER TO FIRST CARD — SHARED SPACING
+   Apply one identical vertical rhythm to the main pages.
+===================================================== */
+.page-heading,
+.upload-page-header {
+    margin-bottom: 24px !important;
+}
+
+.integration-toolbar,
+.upload-form-card,
+.read-kanban-info,
+#editForm > .ud-panel:first-of-type {
+    margin-top: 0 !important;
+}
