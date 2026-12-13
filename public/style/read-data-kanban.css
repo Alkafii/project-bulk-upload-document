@@ -422,7 +422,7 @@
     width: 116px;
     height: 116px;
     border-radius: 50%;
-    background: conic-gradient(#3478bd var(--progress-value), #e5ebf2 0);
+    background: conic-gradient(#3478bd var(--progress-value, 0%), #e5ebf2 0);
     position: relative;
 }
 .read-progress-ring::before {
