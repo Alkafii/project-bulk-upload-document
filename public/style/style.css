@@ -6346,15 +6346,10 @@ textarea:focus-visible {
 }
 
 
-/* Align the upload form card with the dashboard's first card.
-   The upload header reserves extra vertical space in its layout. */
-.upload-container > .page-first-content {
-    margin-top: 4px !important;
-}
-
-/* Move the first upload card up to match the dashboard card position. */
+/* Keep the upload form at the same distance from its page heading
+   as the first content card on the dashboard and other main pages. */
 .upload-container > #flashContainer.page-first-content {
-    margin-top: -12px !important;
+    margin-top: 24px !important;
 }
 
 /* Match Upload Config card padding with the Add API card. */
