@@ -36,8 +36,8 @@ body {
 
 .login-card {
     width: 100%;
-    max-width: 370px;
-    padding: 27px 32px 22px;
+    max-width: 390px;
+    padding: 31px 34px 25px;
     border: 1px solid #e5eaf1;
     border-radius: 12px;
     background: #ffffff;
@@ -48,18 +48,18 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    margin: 0 auto 16px;
+    width: 43px;
+    height: 43px;
+    margin: 0 auto 19px;
     border: 1px solid #dceaff;
     border-radius: 11px;
     background: #f0f6ff;
     color: #087bfa;
-    font-size: 17px;
+    font-size: 18px;
 }
 
 .login-heading {
-    margin-bottom: 21px;
+    margin-bottom: 24px;
     text-align: center;
 }
 
@@ -75,7 +75,7 @@ body {
 .login-heading h1 {
     margin: 0;
     color: #1e293b;
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 700;
     letter-spacing: -0.4px;
 }
@@ -83,7 +83,7 @@ body {
 .login-heading p {
     margin: 6px 0 0;
     color: #8491a3;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.5;
 }
 
@@ -135,8 +135,8 @@ body {
 .login-input {
     display: block;
     width: 100%;
-    height: 40px;
-    padding: 9px 12px 9px 36px;
+    height: 42px;
+    padding: 10px 13px 10px 37px;
     border: 1px solid #dce4ee;
     border-radius: 7px;
     outline: none;
@@ -163,7 +163,7 @@ body {
     justify-content: center;
     gap: 8px;
     width: 100%;
-    min-height: 40px;
+    min-height: 42px;
     margin-top: 5px;
     border: 1px solid #087bfa;
     border-radius: 7px;
@@ -194,7 +194,7 @@ body {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    margin-top: 16px;
+    margin-top: 18px;
     color: #94a0af;
     font-size: 9px;
 }
@@ -205,7 +205,7 @@ body {
 }
 
 .login-footer {
-    margin-top: 15px;
+    margin-top: 17px;
     color: #a0aaba;
     font-size: 9px;
     text-align: center;
