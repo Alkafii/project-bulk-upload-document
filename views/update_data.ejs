@@ -783,20 +783,56 @@
             });
 
             function renderMainPagePagination() {
-                const totalMainItems = $docItems.length, totalPages = Math.ceil(totalMainItems / mainItemsPerPage), $controls = $('#mainPaginationControls').empty();
-                if (totalMainItems === 0) return;
+                const totalMainItems = $docItems.length;
+                const totalPages = Math.ceil(totalMainItems / mainItemsPerPage);
+                const $controls = $("#mainPaginationControls").empty();
+                const $paginationNav = $controls.closest("nav");
 
-                $docItems.hide().slice((currentMainPage - 1) * mainItemsPerPage, currentMainPage * mainItemsPerPage).show();
+                // Selalu tampilkan dokumen; navigasi hanya diperlukan jika lebih dari 10.
+                $docItems.hide()
+                    .slice(
+                        (currentMainPage - 1) * mainItemsPerPage,
+                        currentMainPage * mainItemsPerPage
+                    )
+                    .show();
 
-                if (totalPages > 1) {
-                    const createPageBtn = (label, targetPage, disabled, active) => {
-                        return $(`<li class="page-item ${disabled ? 'disabled' : ''} ${active ? 'active' : ''}"><a class="page-link" href="#">${label}</a></li>`)
-                            .on('click', e => { e.preventDefault(); if (!disabled) { currentMainPage = targetPage; renderMainPagePagination(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
-                    };
-                    $controls.append(createPageBtn('&laquo;', currentMainPage - 1, currentMainPage === 1));
-                    for (let i = 1; i <= totalPages; i++) $controls.append(createPageBtn(i, i, false, currentMainPage === i));
-                    $controls.append(createPageBtn('&raquo;', currentMainPage + 1, currentMainPage === totalPages));
+                if (totalPages <= 1) {
+                    currentMainPage = 1;
+                    $paginationNav.hide();
+                    return;
                 }
+
+                $paginationNav.show();
+
+                const createPageBtn = (label, targetPage, disabled, active) => {
+                    return $(
+                        `<li class="page-item ${disabled ? "disabled" : ""} ${active ? "active" : ""}">
+                            <a class="page-link" href="#">${label}</a>
+                        </li>`
+                    ).on("click", function(event) {
+                        event.preventDefault();
+
+                        if (!disabled) {
+                            currentMainPage = targetPage;
+                            renderMainPagePagination();
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                        }
+                    });
+                };
+
+                $controls.append(
+                    createPageBtn("&laquo;", currentMainPage - 1, currentMainPage === 1)
+                );
+
+                for (let page = 1; page <= totalPages; page++) {
+                    $controls.append(
+                        createPageBtn(page, page, false, currentMainPage === page)
+                    );
+                }
+
+                $controls.append(
+                    createPageBtn("&raquo;", currentMainPage + 1, currentMainPage === totalPages)
+                );
             }
 
             renderMainPagePagination();
