@@ -9,7 +9,14 @@
         ? `/workflow_stages/${item.id}/update`
         : `/workflow_document_types/${item.id}/update`;
 
-    const itemIsActive = item.is_active === true;
+    // PostgreSQL returns boolean, while SQLite may return 1/0.
+    const itemIsActive = (
+        item.is_active === true ||
+        item.is_active === 1 ||
+        item.is_active === "1" ||
+        item.is_active === "true" ||
+        item.is_active === "t"
+    );
 %>
 
 <div
