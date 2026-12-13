@@ -19,6 +19,9 @@ document.addEventListener("DOMContentLoaded", function () {
         );
         const searchInput = card.querySelector("#workflowDocumentTypeSearch");
         const clearButton = card.querySelector("#clearWorkflowDocumentTypeSearch");
+        const stageFilter = card.querySelector("#filterDocumentStage");
+        const requirementFilter = card.querySelector("#filterDocumentRequirement");
+        const statusFilter = card.querySelector("#filterDocumentStatus");
         const emptyRow = tableBody.querySelector(".workflow-filter-empty");
 
         let filteredRows = [...rows];
@@ -132,9 +135,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
         function applyFilter() {
             const keyword = (searchInput?.value || "").trim().toLocaleLowerCase();
+            const selectedStage = stageFilter?.value || "";
+            const selectedRequirement = requirementFilter?.value || "";
+            const selectedStatus = statusFilter?.value || "";
 
             filteredRows = rows.filter(function (row) {
-                return row.textContent.toLocaleLowerCase().includes(keyword);
+                const matchesSearch = row.textContent.toLocaleLowerCase().includes(keyword);
+                const matchesStage = !selectedStage || row.dataset.stageId === selectedStage;
+                const matchesRequirement = !selectedRequirement ||
+                    row.dataset.requirement === selectedRequirement;
+                const matchesStatus = !selectedStatus ||
+                    row.dataset.status === selectedStatus;
+
+                return matchesSearch && matchesStage &&
+                    matchesRequirement && matchesStatus;
             });
 
             currentPage = 1;
@@ -149,6 +163,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (searchInput) {
             searchInput.addEventListener("input", applyFilter);
         }
+
+        [stageFilter, requirementFilter, statusFilter].forEach(function (filter) {
+            filter?.addEventListener("change", applyFilter);
+        });
 
         if (clearButton && searchInput) {
             clearButton.addEventListener("click", function () {
