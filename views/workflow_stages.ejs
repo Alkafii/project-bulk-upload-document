@@ -129,8 +129,10 @@
                         </div>
                     </div>
 
-                    <span class="workflow-count">
-                        <%= stages.length %> stages
+                    <span class="workflow-count" aria-label="<%= stages.length %> workflow stages">
+                        <i class="fas fa-layer-group" aria-hidden="true"></i>
+                        <strong><%= stages.length %></strong>
+                        <span><%= stages.length === 1 ? "stage" : "stages" %></span>
                     </span>
                 </div>
 
