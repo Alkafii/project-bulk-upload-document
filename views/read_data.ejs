@@ -182,7 +182,7 @@
                             <div class="form-group">
                                 <label for="customDocumentName">Nama Tampilan (Opsional)</label>
                                 <input type="text" class="form-control" id="customDocumentName" name="customDocumentName" maxlength="255" placeholder="Kosongkan untuk menggunakan nama jenis dokumen">
-                                <small class="form-text text-muted">Nama ini hanya berlaku pada integrasi ini dan tidak mengubah katalog dokumen.</small>
+                                <small class="form-text text-muted">Isi jika ingin mengganti nama tampilan atau memilih Dokumen Lainnya. Nama ini hanya berlaku pada integrasi ini.</small>
                             </div>
                             <div class="form-group mb-0">
                                 <label for="kanbanDocumentFile">Pilih File <span class="text-danger">*</span></label>
@@ -213,6 +213,7 @@
             const fileInput = document.getElementById("kanbanDocumentFile");
             const form = document.getElementById("addDocumentForm");
             const submitButton = document.getElementById("submitKanbanUpload");
+            const customNameInput = document.getElementById("customDocumentName");
             const originalOptions = Array.from(typeSelect.options).slice(1);
 
             function filterDocumentTypes() {
@@ -223,7 +224,13 @@
                         typeSelect.appendChild(option.cloneNode(true));
                     }
                 });
+
+                const customOption = document.createElement("option");
+                customOption.value = "custom";
+                customOption.textContent = "Dokumen Lainnya (nama khusus)";
+                typeSelect.appendChild(customOption);
                 typeSelect.value = "";
+                updateCustomNameRequirement();
             }
 
             document.querySelectorAll(".read-kanban-add-button").forEach(function (button) {
@@ -233,7 +240,16 @@
                 });
             });
 
+            function updateCustomNameRequirement() {
+                const isCustom = typeSelect.value === "custom";
+                customNameInput.required = isCustom;
+                customNameInput.placeholder = isCustom
+                    ? "Masukkan nama dokumen"
+                    : "Kosongkan untuk menggunakan nama jenis dokumen";
+            }
+
             stageSelect.addEventListener("change", filterDocumentTypes);
+            typeSelect.addEventListener("change", updateCustomNameRequirement);
             fileInput.addEventListener("change", function () {
                 const label = fileInput.nextElementSibling;
                 label.textContent = fileInput.files.length ? fileInput.files[0].name : "Pilih file";
