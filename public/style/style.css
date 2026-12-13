@@ -6229,3 +6229,19 @@ textarea:focus-visible {
 #editForm > .ud-panel:first-of-type {
     margin-top: 0 !important;
 }
+
+
+/* =====================================================
+   IDENTICAL PAGE TITLE TO FIRST CARD SPACING
+   The first content card on each main page starts 24px
+   below the page heading (or below an alert, if present).
+===================================================== */
+.page-heading,
+.upload-page-header,
+.page-heading.read-kanban-heading {
+    margin-bottom: 0 !important;
+}
+
+.page-first-card {
+    margin-top: 24px !important;
+}
