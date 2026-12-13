@@ -6064,26 +6064,31 @@ textarea:focus-visible {
 .workflow-count {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     flex: 0 0 auto;
-    padding: 7px 12px;
+    padding: 6px 10px;
     color: #536b85;
     background: #f1f5f9;
     border: 1px solid #e2eaf2;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.1;
     white-space: nowrap;
 }
 
 .workflow-count i {
     color: #3478bd;
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .workflow-count strong {
     color: #263b53;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
+}
+
+/* Keep count indicators consistent on the upload configuration page. */
+.upload-config-page .workflow-count {
+    font-size: 11px;
 }
