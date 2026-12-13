@@ -43,7 +43,7 @@
                     action="/upload"
                     method="POST"
                     enctype="multipart/form-data"
-                    class="upload-form-card"
+                    class="upload-form-card page-first-card"
                     data-allowed-extensions='<%= JSON.stringify(allowedExtensions.map(ext => ext.slice(1))) %>'
                     data-max-file-size="<%= maxMB * 1024 * 1024 %>"
                     data-max-total-size="<%= maxTotalMB * 1024 * 1024 %>"
