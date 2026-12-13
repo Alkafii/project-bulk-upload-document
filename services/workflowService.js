@@ -13,24 +13,36 @@ export async function getIntegrationWorkflowProgress(integrationId) {
         `
         SELECT
             iws.id AS stage_id,
-            iws.stage_name_snapshot AS stage_name,
-            iws.stage_order_snapshot AS stage_order,
+            ws.name AS stage_name,
+            ws.stage_order AS stage_order,
 
             iwd.id AS workflow_document_id,
-            iwd.document_name_snapshot AS document_name,
-            iwd.is_required_snapshot AS is_required,
+            COALESCE(wdt.document_name, iwd.document_name_snapshot) AS document_name,
+            COALESCE(wdt.is_required, iwd.is_required_snapshot) AS is_required,
 
             COUNT(ud.id)::int AS uploaded_file_count
 
         FROM integration_workflow_stages iws
 
+        INNER JOIN workflow_stages ws
+            ON ws.id = iws.workflow_stage_id
+           AND ws.is_active = TRUE
+
         LEFT JOIN integration_workflow_documents iwd
             ON iwd.integration_workflow_stage_id = iws.id
+
+        LEFT JOIN workflow_document_types wdt
+            ON wdt.id = iwd.workflow_document_type_id
 
         LEFT JOIN uploaded_documents ud
             ON ud.workflow_document_id = iwd.id
 
         WHERE iws.upload_document_id = $1
+          AND (
+              iwd.id IS NULL
+              OR iwd.workflow_document_type_id IS NULL
+              OR wdt.is_active = TRUE
+          )
 
         GROUP BY
             iws.id,
