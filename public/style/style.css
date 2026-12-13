@@ -6114,3 +6114,90 @@ textarea:focus-visible {
 .delete-document-panel {
     border-radius: 12px !important;
 }
+
+/* =====================================================
+   DOCUMENT TYPE FILTER BAR
+===================================================== */
+.workflow-document-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 20px;
+    border-bottom: 1px solid #edf1f6;
+    background: #ffffff;
+}
+
+.workflow-document-search {
+    flex: 1 1 280px;
+    min-width: 210px;
+}
+
+.workflow-document-filters .dashboard-search,
+.workflow-document-filters .dashboard-search-input-wrap {
+    width: 100%;
+}
+
+.workflow-document-filter {
+    flex: 0 1 190px;
+    width: auto;
+    min-width: 145px;
+    height: 38px;
+    padding: 7px 32px 7px 11px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    background-color: #ffffff;
+    color: #475569;
+    font-size: 12px;
+    box-shadow: none;
+}
+
+.workflow-document-filter:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.08);
+}
+
+.workflow-document-filter-reset {
+    flex: 0 0 auto;
+    padding: 7px 4px;
+    border: 0;
+    background: transparent;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.workflow-document-filter-reset:hover {
+    color: #087bfa;
+}
+
+.workflow-document-filter-reset[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 900px) {
+    .workflow-document-filters {
+        flex-wrap: wrap;
+    }
+
+    .workflow-document-search {
+        flex: 1 1 100%;
+    }
+
+    .workflow-document-filter {
+        flex: 1 1 0;
+        min-width: 135px;
+    }
+}
+
+@media (max-width: 576px) {
+    .workflow-document-filters {
+        gap: 8px;
+        padding: 13px 15px;
+    }
+
+    .workflow-document-filter {
+        flex: 1 1 100%;
+    }
+}
