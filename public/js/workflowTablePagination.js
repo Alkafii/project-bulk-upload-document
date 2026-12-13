@@ -14,51 +14,49 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const rows = Array.from(tableBody.querySelectorAll("tr"));
-        const totalItems = rows.length;
-
-        if (totalItems <= PAGE_SIZE) {
-            return;
-        }
-
-        const totalPages = Math.ceil(totalItems / PAGE_SIZE);
-        let currentPage = 1;
-
-        // Container pagination.
-        const paginationContainer = document.createElement("div");
-        paginationContainer.className = "workflow-pagination";
-
-        const information = document.createElement("div");
-        information.className = "workflow-pagination-info";
-
-        const navigation = document.createElement("nav");
-        navigation.setAttribute("aria-label", "Table pagination");
-
-        const paginationList = document.createElement("ul");
-        paginationList.className =
-            "pagination workflow-pagination-list";
-
-        navigation.appendChild(paginationList);
-
-        paginationContainer.appendChild(information);
-        paginationContainer.appendChild(navigation);
-
-        tableWrapper.insertAdjacentElement(
-            "afterend",
-            paginationContainer
+        const rows = Array.from(
+            tableBody.querySelectorAll("tr:not(.workflow-filter-empty)")
         );
+        const searchInput = card.querySelector("#workflowDocumentTypeSearch");
+        const clearButton = card.querySelector("#clearWorkflowDocumentTypeSearch");
+        const emptyRow = tableBody.querySelector(".workflow-filter-empty");
+
+        let filteredRows = [...rows];
+        let currentPage = 1;
+        let paginationContainer = null;
+        let information = null;
+        let paginationList = null;
+
+        if (rows.length > PAGE_SIZE) {
+            paginationContainer = document.createElement("div");
+            paginationContainer.className = "workflow-pagination";
+
+            information = document.createElement("div");
+            information.className = "workflow-pagination-info";
+
+            const navigation = document.createElement("nav");
+            navigation.setAttribute("aria-label", "Table pagination");
+
+            paginationList = document.createElement("ul");
+            paginationList.className =
+                "pagination workflow-pagination-list";
+
+            navigation.appendChild(paginationList);
+            paginationContainer.appendChild(information);
+            paginationContainer.appendChild(navigation);
+
+            tableWrapper.insertAdjacentElement(
+                "afterend",
+                paginationContainer
+            );
+        }
 
         function createPageButton(label, page, disabled, active) {
             const item = document.createElement("li");
             item.className = "page-item";
 
-            if (disabled) {
-                item.classList.add("disabled");
-            }
-
-            if (active) {
-                item.classList.add("active");
-            }
+            if (disabled) item.classList.add("disabled");
+            if (active) item.classList.add("active");
 
             const button = document.createElement("button");
             button.type = "button";
@@ -67,83 +65,99 @@ document.addEventListener("DOMContentLoaded", function () {
             button.disabled = disabled;
 
             button.addEventListener("click", function () {
-                if (disabled || page === currentPage) {
-                    return;
-                }
-
+                if (disabled || page === currentPage) return;
                 currentPage = page;
-                renderPagination();
+                render();
             });
 
             item.appendChild(button);
-
             return item;
         }
 
-        function renderPagination() {
-            const startIndex = (currentPage - 1) * PAGE_SIZE;
-            const endIndex = Math.min(
-                startIndex + PAGE_SIZE,
-                totalItems
-            );
+        function renderPagination(startIndex, endIndex, totalPages) {
+            if (!paginationContainer || !paginationList || !information) {
+                return;
+            }
 
-            // Tampilkan hanya 10 baris pada halaman aktif.
-            rows.forEach(function (row, index) {
-                row.style.display = (
-                    index >= startIndex &&
-                    index < endIndex
-                ) ? "" : "none";
-            });
+            information.textContent = filteredRows.length
+                ? "Showing " + (startIndex + 1) + " to " + endIndex +
+                  " of " + filteredRows.length + " entries"
+                : "No entries found";
 
-            // Informasi jumlah data.
-            information.replaceChildren();
-
-            const infoText = document.createElement("span");
-            infoText.append(
-                "Showing ",
-                String(startIndex + 1),
-                " to ",
-                String(endIndex),
-                " of ",
-                String(totalItems),
-                " entries"
-            );
-
-            information.appendChild(infoText);
-
-            // Render tombol pagination.
             paginationList.replaceChildren();
 
+            if (totalPages <= 1) {
+                paginationContainer.hidden = true;
+                return;
+            }
+
+            paginationContainer.hidden = false;
             paginationList.appendChild(
-                createPageButton(
-                    "Previous",
-                    currentPage - 1,
-                    currentPage === 1,
-                    false
-                )
+                createPageButton("Previous", currentPage - 1, currentPage === 1, false)
             );
 
             for (let page = 1; page <= totalPages; page++) {
                 paginationList.appendChild(
-                    createPageButton(
-                        String(page),
-                        page,
-                        false,
-                        currentPage === page
-                    )
+                    createPageButton(String(page), page, false, currentPage === page)
                 );
             }
 
             paginationList.appendChild(
-                createPageButton(
-                    "Next",
-                    currentPage + 1,
-                    currentPage === totalPages,
-                    false
-                )
+                createPageButton("Next", currentPage + 1, currentPage === totalPages, false)
             );
         }
 
-        renderPagination();
+        function render() {
+            const totalItems = filteredRows.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+
+            currentPage = Math.min(currentPage, totalPages);
+
+            const startIndex = (currentPage - 1) * PAGE_SIZE;
+            const endIndex = Math.min(startIndex + PAGE_SIZE, totalItems);
+            const visibleRows = new Set(
+                filteredRows.slice(startIndex, endIndex)
+            );
+
+            rows.forEach(function (row) {
+                row.hidden = !visibleRows.has(row);
+            });
+
+            if (emptyRow) {
+                emptyRow.hidden = totalItems !== 0;
+            }
+
+            renderPagination(startIndex, endIndex, totalPages);
+        }
+
+        function applyFilter() {
+            const keyword = (searchInput?.value || "").trim().toLocaleLowerCase();
+
+            filteredRows = rows.filter(function (row) {
+                return row.textContent.toLocaleLowerCase().includes(keyword);
+            });
+
+            currentPage = 1;
+
+            if (clearButton) {
+                clearButton.hidden = keyword.length === 0;
+            }
+
+            render();
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener("input", applyFilter);
+        }
+
+        if (clearButton && searchInput) {
+            clearButton.addEventListener("click", function () {
+                searchInput.value = "";
+                applyFilter();
+                searchInput.focus();
+            });
+        }
+
+        render();
     });
 });
