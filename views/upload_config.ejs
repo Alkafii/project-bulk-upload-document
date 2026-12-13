@@ -117,7 +117,7 @@
                                     </small>
                                 </div>
                             </div>
-                            <div class="alert alert-info mb-0">
+                            <div class="alert alert-info mb-0 mt-2">
                                 <strong>Upload limit information</strong>
                                 <div class="small mt-1">
                                     Each document must not exceed the per-file limit.
@@ -139,6 +139,8 @@
                                     <%= allowedExtensions.filter(item => item.is_active).length %> active formats
                                 </small>
                             </div>
+
+                            <hr class="mb-3">
 
                             <% if (allowedExtensions.length === 0) { %>
                                 <div class="text-center text-muted py-3">No file extensions configured.</div>
