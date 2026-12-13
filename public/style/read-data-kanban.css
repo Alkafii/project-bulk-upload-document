@@ -578,3 +578,46 @@
     color: #7b9abd;
     font-size: 12px;
 }
+
+
+/* Document Board container and kanban stage surfaces */
+.read-kanban-board-card {
+    margin-top: 8px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e6ebf1;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(35, 54, 78, .035);
+}
+
+.read-kanban-board-card .read-kanban-section-heading {
+    margin-bottom: 20px;
+}
+
+.read-kanban-board-card .read-kanban-board {
+    padding: 0 0 4px;
+}
+
+.read-kanban-board-card .read-kanban-column {
+    background: #f7f9fc;
+    border-color: #e9eef4;
+}
+
+.read-kanban-board-card .read-kanban-column-header {
+    background: transparent;
+    border-bottom-color: #e9eef4;
+}
+
+.read-kanban-board-card .read-kanban-document {
+    background: #fff;
+}
+
+@media (max-width: 575.98px) {
+    .read-kanban-board-card {
+        padding: 16px 13px;
+    }
+
+    .read-kanban-board-card .read-kanban-section-heading {
+        align-items: flex-start;
+    }
+}
