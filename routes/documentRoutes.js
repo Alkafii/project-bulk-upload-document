@@ -3,7 +3,7 @@ import db from "../config/database.js";
 import path from "node:path";
 import fs from "node:fs/promises";
 import * as archiver from "archiver";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 
 import upload from "../middleware/upload.js";
 import { getWIBTimestamp } from "../utils/dateTime.js";
@@ -535,10 +535,39 @@ router.get("/read_data", checkAuth, async (req, res) => {
 });
 
 
+function verifyReadDataUploadCsrf(req, res, next) {
+    const submittedToken = req.body?._csrf;
+    const sessionToken = req.session?.csrfToken;
+
+    if (
+        typeof submittedToken !== "string" ||
+        typeof sessionToken !== "string"
+    ) {
+        return res.status(403).send(
+            "Permintaan tidak valid. Silakan muat ulang halaman."
+        );
+    }
+
+    const submittedBuffer = Buffer.from(submittedToken);
+    const sessionBuffer = Buffer.from(sessionToken);
+
+    if (
+        submittedBuffer.length !== sessionBuffer.length ||
+        !timingSafeEqual(submittedBuffer, sessionBuffer)
+    ) {
+        return res.status(403).send(
+            "Token keamanan tidak valid. Silakan muat ulang halaman."
+        );
+    }
+
+    return next();
+}
+
 router.post(
   "/read_data/upload",
   checkAuth,
   upload.array("documentFile", 1),
+  verifyReadDataUploadCsrf,
   async (req, res) => {
     const files = req.files || [];
     let client;
