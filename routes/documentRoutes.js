@@ -548,7 +548,10 @@ router.post(
     try {
       const integrationId = Number(req.body.integrationId);
       const stageSnapshotId = Number(req.body.stageId);
-      const documentTypeId = Number(req.body.documentTypeId);
+      const rawDocumentTypeId = String(req.body.documentTypeId || "");
+      const documentTypeId = rawDocumentTypeId === "custom"
+        ? null
+        : Number(rawDocumentTypeId);
       const customDocumentName = text(req.body.customDocumentName, 255);
 
       if (!Number.isSafeInteger(integrationId) || integrationId <= 0) {
@@ -570,8 +573,15 @@ router.post(
         throw new Error("Tahapan integrasi tidak valid.");
       }
 
-      if (!Number.isSafeInteger(documentTypeId) || documentTypeId <= 0) {
+      if (
+        rawDocumentTypeId !== "custom" &&
+        (!Number.isSafeInteger(documentTypeId) || documentTypeId <= 0)
+      ) {
         throw new Error("Jenis dokumen wajib dipilih.");
+      }
+
+      if (rawDocumentTypeId === "custom" && !customDocumentName) {
+        throw new Error("Nama dokumen wajib diisi untuk dokumen lainnya.");
       }
 
       const stageResult = await db.query(
@@ -586,23 +596,29 @@ router.post(
       const stage = stageResult.rows[0];
       if (!stage) throw new Error("Tahapan tidak ditemukan pada integrasi ini.");
 
-      const typeResult = await db.query(
-        `
-        SELECT id, document_name
-        FROM workflow_document_types
-        WHERE id = $1
-          AND stage_id = $2
-          AND is_active = TRUE
-        `,
-        [documentTypeId, stage.workflow_stage_id]
-      );
+      let selectedType = null;
 
-      const selectedType = typeResult.rows[0];
-      if (!selectedType) {
-        throw new Error("Jenis dokumen tidak sesuai dengan tahapan yang dipilih.");
+      if (rawDocumentTypeId !== "custom") {
+        const typeResult = await db.query(
+          `
+          SELECT id, document_name
+          FROM workflow_document_types
+          WHERE id = $1
+            AND stage_id = $2
+            AND is_active = TRUE
+          `,
+          [documentTypeId, stage.workflow_stage_id]
+        );
+
+        selectedType = typeResult.rows[0];
+        if (!selectedType) {
+          throw new Error("Jenis dokumen tidak sesuai dengan tahapan yang dipilih.");
+        }
       }
 
-      const displayName = customDocumentName || selectedType.document_name;
+      const displayName = customDocumentName ||
+        selectedType?.document_name ||
+        "";
       const folderPath = getSafeStoragePath(integration.folder_name);
       await fs.mkdir(folderPath, { recursive: true });
 
