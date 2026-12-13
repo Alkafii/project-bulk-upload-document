@@ -152,7 +152,7 @@ router.get("/", checkAuth, async (req, res) => {
                 let workflowStatus = "LEGACY";
                 let workflowStatusLabel = "No Workflow";
                 let workflowPercent = 0;
-                let workflowProgressText = "Belum tersedia";
+                let workflowProgressText = "Not available";
 
                 if (workflowProgress) {
                     workflowPercent = Math.min(
@@ -350,9 +350,9 @@ router.get("/", checkAuth, async (req, res) => {
 
                                             <small class="dashboard-workflow-count">
                                                 ${workflowProgress.completedRequired}
-                                                dari
+                                                of
                                                 ${workflowProgress.totalRequired}
-                                                dokumen wajib
+                                                required documents
                                             </small>
                                         </div>
                                     `
