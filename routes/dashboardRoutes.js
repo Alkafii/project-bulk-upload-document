@@ -174,10 +174,10 @@ router.get("/", checkAuth, async (req, res) => {
                     }
 
                     workflowProgressText = `
-                        ${workflowProgress.completedRequired}
+                        ${workflowProgress.uploadedDocuments}
                         /
-                        ${workflowProgress.totalRequired}
-                        required documents
+                        ${workflowProgress.totalDocuments}
+                        documents uploaded
                     `;
                 }
 
