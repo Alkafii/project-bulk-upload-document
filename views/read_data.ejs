@@ -32,9 +32,10 @@
                     </div>
                 </div>
 
-                <%- include('./partials/alerts.ejs') %>
+                <div class="page-first-content">
+                    <%- include('./partials/alerts.ejs') %>
 
-                <section class="read-kanban-info page-first-card">
+                    <section class="read-kanban-info page-first-card">
                     <div class="read-kanban-info-item">
                         <span>Partner</span>
                         <strong><%= integration.name %></strong>
@@ -51,7 +52,8 @@
                         <span>Total Size</span>
                         <strong><%= totalSize %> MB</strong>
                     </div>
-                </section>
+                    </section>
+                </div>
 
                 <% if (showWorkflow) { %>
                     <section class="read-progress-panel" aria-labelledby="readProgressTitle">
