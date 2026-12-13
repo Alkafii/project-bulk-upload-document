@@ -1831,7 +1831,7 @@ router.post("/update_data",checkAuth,upload.fields([
                     DELETE FROM uploaded_documents
                     WHERE upload_document_id = $1
                       AND id = ANY($2::int[])
-                    RETURNING stored_filename
+                    RETURNING stored_filename, workflow_document_id
                     `,
                     [
                         id,
@@ -1852,6 +1852,33 @@ router.post("/update_data",checkAuth,upload.fields([
                         row => row.stored_filename
                     )
                 );
+
+                // Hapus entri dokumen custom dari Document Board jika
+                // file terakhirnya sudah dihapus. Dokumen standar tetap aman.
+                const customWorkflowDocumentIds = [
+                    ...new Set(
+                        deleted.rows
+                            .map(row => row.workflow_document_id)
+                            .filter(Boolean)
+                            .map(String)
+                    )
+                ];
+
+                if (customWorkflowDocumentIds.length > 0) {
+                    await client.query(
+                        `
+                        DELETE FROM integration_workflow_documents iwd
+                        WHERE iwd.id = ANY($1::bigint[])
+                          AND iwd.workflow_document_type_id IS NULL
+                          AND NOT EXISTS (
+                              SELECT 1
+                              FROM uploaded_documents ud
+                              WHERE ud.workflow_document_id = iwd.id
+                          )
+                        `,
+                        [customWorkflowDocumentIds]
+                    );
+                }
             }
 
             for (let i = 0; i < replacementFiles.length; i++) {
