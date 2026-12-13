@@ -6320,3 +6320,27 @@ textarea:focus-visible {
         margin: 0 !important;
     }
 }
+
+
+/* Shared wrapper sets the exact gap after each page heading. */
+.page-heading,
+.upload-page-header,
+.page-heading.read-kanban-heading {
+    margin: 0 !important;
+}
+.page-first-content {
+    display: flow-root;
+    width: 100%;
+    margin-top: 24px !important;
+}
+.page-first-card {
+    margin-top: 0 !important;
+}
+
+@media (max-width: 900px) {
+    .page-heading,
+    .upload-page-header,
+    .page-heading.read-kanban-heading {
+        margin-bottom: 0 !important;
+    }
+}
