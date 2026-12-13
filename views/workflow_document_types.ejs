@@ -164,13 +164,43 @@
 
                 <% } else { %>
 
-                    <div class="api-management-search workflow-document-search">
-                        <%- include('./partials/search.ejs', {
-                            searchInputId: 'workflowDocumentTypeSearch',
-                            clearButtonId: 'clearWorkflowDocumentTypeSearch',
-                            searchPlaceholder: 'Search document types...',
-                            searchAriaLabel: 'Search document types'
-                        }) %>
+                    <div class="workflow-document-filters">
+                        <div class="workflow-document-search">
+                            <%- include('./partials/search.ejs', {
+                                searchInputId: 'workflowDocumentTypeSearch',
+                                clearButtonId: 'clearWorkflowDocumentTypeSearch',
+                                searchPlaceholder: 'Search document types...',
+                                searchAriaLabel: 'Search document types'
+                            }) %>
+                        </div>
+
+                        <div class="workflow-document-filter">
+                            <label for="filterDocumentStage">Workflow Stage</label>
+                            <select id="filterDocumentStage" class="form-control workflow-input">
+                                <option value="">All Stages</option>
+                                <% stages.forEach(stage => { %>
+                                    <option value="<%= stage.id %>"><%= stage.stage_order %>. <%= stage.name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="workflow-document-filter">
+                            <label for="filterDocumentRequirement">Requirement</label>
+                            <select id="filterDocumentRequirement" class="form-control workflow-input">
+                                <option value="">All Requirements</option>
+                                <option value="required">Required</option>
+                                <option value="optional">Optional</option>
+                            </select>
+                        </div>
+
+                        <div class="workflow-document-filter">
+                            <label for="filterDocumentStatus">Status</label>
+                            <select id="filterDocumentStatus" class="form-control workflow-input">
+                                <option value="">All Statuses</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="table-responsive integration-table-scroll">
@@ -196,7 +226,11 @@
                                     </td>
                                 </tr>
                                 <% documents.forEach((document, index) => { %>
-                                    <tr>
+                                    <tr
+                                        data-stage-id="<%= document.stage_id %>"
+                                        data-requirement="<%= document.is_required ? 'required' : 'optional' %>"
+                                        data-status="<%= document.is_active ? 'active' : 'inactive' %>"
+                                    >
 
                                         <td class="text-center">
                                             <span class="workflow-position">
