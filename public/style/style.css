@@ -6374,3 +6374,40 @@ textarea:focus-visible {
         padding: 18px !important;
     }
 }
+
+
+/* =====================================================
+   UPLOAD PAGE HEADING — MATCH THE OTHER PAGE CONTENT INSETS
+   The upload page had a separate desktop padding override.
+   Normalize all four sides to the same values as the dashboard.
+===================================================== */
+.upload-page > main.flex-fill.p-5.overflow-auto {
+    box-sizing: border-box;
+    padding: 32px 32px 32px 32px !important;
+}
+
+.upload-page > main.flex-fill.p-5.overflow-auto > .upload-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 !important;
+}
+
+.upload-page > main.flex-fill.p-5.overflow-auto .upload-page-header {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.upload-page > main.flex-fill.p-5.overflow-auto .upload-page-header > div:first-child {
+    margin: 0;
+    padding: 0;
+}
+
+@media (max-width: 767.98px) {
+    .upload-page > main.flex-fill.p-5.overflow-auto {
+        padding: 20px 20px 20px 20px !important;
+    }
+}
