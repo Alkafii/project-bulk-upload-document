@@ -75,7 +75,7 @@
                                     </div>
                                 </div>
                                 <div class="read-progress-main-detail">
-                                    <strong><%= progressSummary.uploadedDocuments %> dari <%= progressSummary.totalDocuments %> document types</strong>
+                                    <strong><%= progressSummary.uploadedDocuments %> of <%= progressSummary.totalDocuments %> document types</strong>
                                     <span>document types have files</span>
                                     <div class="read-progress-track" aria-hidden="true">
                                         <span style="width: <%= progressSummary.progressPercent %>%"></span>
@@ -144,7 +144,7 @@
                                         <% stage.documents.forEach(document => { %>
                                             <article class="read-kanban-document">
                                                 <div class="read-kanban-document-top">
-                                                    <span class="read-kanban-document-type">DOKUMEN</span>
+                                                    <span class="read-kanban-document-type">DOCUMENT</span>
                                                     <span class="read-kanban-document-state"><%= document.files.length %> files</span>
                                                 </div>
                                                 <h4><%= document.name %></h4>
@@ -219,7 +219,7 @@
                         <div class="modal-header">
                             <div>
                                 <h5 class="modal-title" id="addDocumentModalLabel">Add Document</h5>
-                                <p class="mb-0">Pilih stages dan document types yang akan ditambahkan.</p>
+                                <p class="mb-0">Select the stage and document type you want to add.</p>
                             </div>
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                         </div>
@@ -235,7 +235,7 @@
                             <div class="form-group">
                                 <label for="kanbanDocumentType">Document Type <span class="text-danger">*</span></label>
                                 <select class="form-control" id="kanbanDocumentType" name="documentTypeId" required>
-                                    <option value="">Pilih document types</option>
+                                    <option value="">Select a document type</option>
                                     <% Object.values(documentTypesByStage).flat().forEach(type => { %>
                                         <option value="<%= type.id %>" data-stage-id="<%= type.stage_id %>"><%= type.document_name %></option>
                                     <% }) %>
@@ -243,14 +243,14 @@
                             </div>
                             <div class="form-group">
                                 <label for="customDocumentName">Display Name (Optional)</label>
-                                <input type="text" class="form-control" id="customDocumentName" name="customDocumentName" maxlength="255" placeholder="Kosongkan untuk menggunakan nama document types">
+                                <input type="text" class="form-control" id="customDocumentName" name="customDocumentName" maxlength="255" placeholder="Leave blank to use the document type name">
                                 <small class="form-text text-muted">Enter a name to customize the display name or choose Other Document. This name applies only to this integration.</small>
                             </div>
                             <div class="form-group mb-0">
                                 <label for="kanbanDocumentFile">Choose File <span class="text-danger">*</span></label>
                                 <div class="custom-file">
                                     <input type="file" class="custom-file-input" id="kanbanDocumentFile" name="documentFile" required>
-                                    <label class="custom-file-label" for="kanbanDocumentFile">Pilih file</label>
+                                    <label class="custom-file-label" for="kanbanDocumentFile">Choose a file</label>
                                 </div>
                                 <small class="form-text text-muted">File size and format limits follow the administrator’s upload settings.</small>
                             </div>
@@ -280,7 +280,7 @@
 
             function filterDocumentTypes() {
                 const selectedStage = stageSelect.options[stageSelect.selectedIndex].dataset.masterStageId;
-                typeSelect.innerHTML = '<option value="">Pilih document types</option>';
+                typeSelect.innerHTML = '<option value="">Select a document type</option>';
                 originalOptions.forEach(function (option) {
                     if (option.dataset.stageId === selectedStage) {
                         typeSelect.appendChild(option.cloneNode(true));
@@ -307,14 +307,14 @@
                 customNameInput.required = isCustom;
                 customNameInput.placeholder = isCustom
                     ? "Enter a document name"
-                    : "Kosongkan untuk menggunakan nama document types";
+                    : "Leave blank to use the document type name";
             }
 
             stageSelect.addEventListener("change", filterDocumentTypes);
             typeSelect.addEventListener("change", updateCustomNameRequirement);
             fileInput.addEventListener("change", function () {
                 const label = fileInput.nextElementSibling;
-                label.textContent = fileInput.files.length ? fileInput.files[0].name : "Pilih file";
+                label.textContent = fileInput.files.length ? fileInput.files[0].name : "Choose a file";
             });
 
             form.addEventListener("submit", function () {
