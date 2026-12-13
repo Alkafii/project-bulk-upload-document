@@ -408,13 +408,16 @@ router.get("/read_data", checkAuth, async (req, res) => {
     const stageResult = await db.query(
       `
       SELECT
-        id,
-        workflow_stage_id,
-        stage_name_snapshot AS name,
-        stage_order_snapshot AS stage_order
-      FROM integration_workflow_stages
-      WHERE upload_document_id = $1
-      ORDER BY stage_order_snapshot ASC
+        iws.id,
+        iws.workflow_stage_id,
+        ws.name,
+        ws.stage_order
+      FROM integration_workflow_stages iws
+      INNER JOIN workflow_stages ws
+        ON ws.id = iws.workflow_stage_id
+       AND ws.is_active = TRUE
+      WHERE iws.upload_document_id = $1
+      ORDER BY ws.stage_order ASC
       `,
       [id]
     );
@@ -434,7 +437,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
         SELECT
           iwd.id AS workflow_document_id,
           iwd.integration_workflow_stage_id,
-          iwd.document_name_snapshot AS document_name,
+          COALESCE(wdt.document_name, iwd.document_name_snapshot) AS document_name,
           ud.id AS file_id,
           ud.original_filename,
           ud.file_size,
@@ -442,10 +445,19 @@ router.get("/read_data", checkAuth, async (req, res) => {
         FROM integration_workflow_documents iwd
         JOIN integration_workflow_stages iws
           ON iws.id = iwd.integration_workflow_stage_id
+        JOIN workflow_stages ws
+          ON ws.id = iws.workflow_stage_id
+         AND ws.is_active = TRUE
+        LEFT JOIN workflow_document_types wdt
+          ON wdt.id = iwd.workflow_document_type_id
         LEFT JOIN uploaded_documents ud
           ON ud.workflow_document_id = iwd.id
         WHERE iws.upload_document_id = $1
-        ORDER BY iws.stage_order_snapshot ASC, iwd.id ASC, ud.id ASC
+          AND (
+            iwd.workflow_document_type_id IS NULL
+            OR wdt.is_active = TRUE
+          )
+        ORDER BY ws.stage_order ASC, iwd.id ASC, ud.id ASC
         `,
         [id]
       );
