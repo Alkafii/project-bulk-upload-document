@@ -476,10 +476,10 @@ router.get("/read_data", checkAuth, async (req, res) => {
       }
     }
 
-    // Progress Kanban dihitung dari cakupan tahapan yang sudah memiliki
-    // minimal satu file, bukan dari dokumen wajib atau approval.
+    // Gunakan satu sumber perhitungan progress yang sama dengan halaman index.
+    const workflowProgress = await getIntegrationWorkflowProgress(id);
+
     let totalWorkflowFiles = 0;
-    let stagesWithDocuments = 0;
     let latestProgress = null;
 
     for (const stage of stages) {
@@ -493,10 +493,6 @@ router.get("/read_data", checkAuth, async (req, res) => {
       stage.hasProgress = stage.fileCount > 0;
 
       totalWorkflowFiles += stage.fileCount;
-
-      if (stage.hasProgress) {
-        stagesWithDocuments++;
-      }
 
       for (const document of stage.documents) {
         for (const file of document.files) {
@@ -518,9 +514,9 @@ router.get("/read_data", checkAuth, async (req, res) => {
       }
     }
 
-    const progressPercent = stages.length > 0
-      ? Math.round((stagesWithDocuments / stages.length) * 100)
-      : 0;
+    const progressPercent = workflowProgress?.overallPercent ?? 0;
+    const totalWorkflowDocuments = workflowProgress?.totalDocuments ?? 0;
+    const uploadedWorkflowDocuments = workflowProgress?.uploadedDocuments ?? 0;
 
     const legacyDocumentsResult = stages.length === 0
       ? await db.query(
@@ -572,7 +568,8 @@ router.get("/read_data", checkAuth, async (req, res) => {
       hasWorkflow: stages.length > 0,
       progressSummary: {
         totalStages: stages.length,
-        stagesWithDocuments,
+        totalDocuments: totalWorkflowDocuments,
+        uploadedDocuments: uploadedWorkflowDocuments,
         totalFiles: totalWorkflowFiles,
         progressPercent,
         latestProgress
