@@ -543,8 +543,12 @@ function verifyReadDataUploadCsrf(req, res, next) {
         typeof submittedToken !== "string" ||
         typeof sessionToken !== "string"
     ) {
-        return res.status(403).send(
-            "Permintaan tidak valid. Silakan muat ulang halaman."
+        req.flash("error", "Permintaan tidak valid. Silakan muat ulang halaman.");
+        const integrationId = Number(req.body?.integrationId);
+        return res.redirect(
+            Number.isSafeInteger(integrationId) && integrationId > 0
+                ? `/read_data?id=${integrationId}`
+                : "/"
         );
     }
 
@@ -555,8 +559,12 @@ function verifyReadDataUploadCsrf(req, res, next) {
         submittedBuffer.length !== sessionBuffer.length ||
         !timingSafeEqual(submittedBuffer, sessionBuffer)
     ) {
-        return res.status(403).send(
-            "Token keamanan tidak valid. Silakan muat ulang halaman."
+        req.flash("error", "Token keamanan tidak valid. Silakan muat ulang halaman.");
+        const integrationId = Number(req.body?.integrationId);
+        return res.redirect(
+            Number.isSafeInteger(integrationId) && integrationId > 0
+                ? `/read_data?id=${integrationId}`
+                : "/"
         );
     }
 
@@ -590,6 +598,10 @@ router.post(
       const integration = await getIntegration(integrationId, req);
       if (!integration) {
         throw new Error("Data integrasi tidak ditemukan atau akses ditolak.");
+      }
+
+      if (files.length === 0) {
+        throw new Error(getUploadMessage("noFileSelected"));
       }
 
       if (files.length !== 1) {
