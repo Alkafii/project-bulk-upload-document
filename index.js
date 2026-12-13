@@ -149,6 +149,12 @@ app.use((err, req, res, next) => {
                 });
                 break;
 
+            case "LIMIT_FILE_SIZE":
+                message = getUploadMessage("fileTooLarge", {
+                    maxMB: req.uploadConfig?.maxMB ?? "sesuai konfigurasi"
+                });
+                break;
+
             case "LIMIT_UNEXPECTED_FILE":
                 message =
                     `Field upload tidak sesuai: ${err.field || "tidak diketahui"}.`;
@@ -172,6 +178,22 @@ app.use((err, req, res, next) => {
 
     if (res.headersSent) {
         return next(err);
+    }
+
+    // Error pada upload Kanban harus kembali ke detail integrasi agar
+    // pesan tampil melalui partial alerts.ejs.
+    if (req.path === "/read_data/upload") {
+        const integrationId = Number(req.body?.integrationId);
+
+        if (req.flash) {
+            req.flash("error", message);
+        }
+
+        return res.redirect(
+            Number.isSafeInteger(integrationId) && integrationId > 0
+                ? `/read_data?id=${integrationId}`
+                : "/"
+        );
     }
 
     if (req.get("X-Requested-With") === "XMLHttpRequest") {
