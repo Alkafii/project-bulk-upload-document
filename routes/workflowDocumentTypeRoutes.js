@@ -1,6 +1,7 @@
 import express from "express";
 import db from "../config/database.js";
 import { getWIBTimestamp } from "../utils/dateTime.js";
+import { syncWorkflowConfigToIntegrations } from "../services/workflowSyncService.js";
 
 import {
     checkAdmin,
@@ -176,11 +177,12 @@ router.post(PAGE_URL, checkAdmin, async (req, res) => {
             ]
         );
 
+        await syncWorkflowConfigToIntegrations(client);
         await client.query("COMMIT");
 
         req.flash(
             "success",
-            "Jenis dokumen berhasil ditambahkan."
+            "Jenis dokumen berhasil ditambahkan pada seluruh integrasi."
         );
 
         return res.redirect(PAGE_URL);
@@ -340,11 +342,12 @@ router.post(
                 ]
             );
 
+            await syncWorkflowConfigToIntegrations(client);
             await client.query("COMMIT");
 
             req.flash(
                 "success",
-                "Jenis dokumen berhasil diperbarui."
+                "Perubahan jenis dokumen berhasil diterapkan pada seluruh integrasi."
             );
 
             return res.redirect(PAGE_URL);
@@ -442,13 +445,14 @@ router.post(
                 ]
             );
 
+            await syncWorkflowConfigToIntegrations(client);
             await client.query("COMMIT");
 
             req.flash(
                 "success",
                 newStatus
-                    ? "Jenis dokumen berhasil diaktifkan."
-                    : "Jenis dokumen berhasil dinonaktifkan."
+                    ? "Jenis dokumen berhasil diaktifkan pada seluruh integrasi."
+                    : "Jenis dokumen berhasil dinonaktifkan pada seluruh integrasi."
             );
 
             return res.redirect(PAGE_URL);
