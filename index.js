@@ -132,7 +132,15 @@ app.use(flashMiddleware);
 app.use(documentRoutes);
 
 app.use((err, req, res, next) => {
-    console.error("Application error:", err);
+    // Validasi upload yang ditolak (mis. ekstensi/ukuran file) adalah
+    // kesalahan input pengguna, bukan application error yang perlu dicetak.
+    const isExpectedUploadError =
+        req.path === "/read_data/upload" &&
+        (err instanceof multer.MulterError || err.status === 400);
+
+    if (!isExpectedUploadError) {
+        console.error("Application error:", err);
+    }
 
     let message =
         err.message || "Terjadi kesalahan pada server.";
