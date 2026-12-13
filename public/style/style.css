@@ -1784,7 +1784,7 @@ input[type="search"]::-webkit-search-results-decoration {
     }
 
     .upload-config-page #uploadConfigForm > .card .card-body {
-        padding: 15px 18px !important;
+        padding: 24px !important;
     }
 
     /* Card headings */
@@ -6355,4 +6355,11 @@ textarea:focus-visible {
 /* Move the first upload card up to match the dashboard card position. */
 .upload-container > #flashContainer.page-first-content {
     margin-top: -12px !important;
+}
+
+/* Match Upload Config card padding with the Add API card. */
+@media (max-width: 768px) {
+    .upload-config-page #uploadConfigForm > .card .card-body {
+        padding: 18px !important;
+    }
 }
