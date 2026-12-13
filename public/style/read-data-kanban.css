@@ -596,3 +596,31 @@ body.bg-light .upload-page .read-kanban-heading {
         padding: 20px !important;
     }
 }
+
+
+/* Keep the Integration Documents heading aligned with every other page heading. */
+.read-data-main {
+    box-sizing: border-box;
+    padding: 32px 32px 32px 32px !important;
+}
+
+.read-data-main > .upload-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 !important;
+}
+
+.read-data-main .page-heading.read-kanban-heading {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+@media (max-width: 767.98px) {
+    .read-data-main {
+        padding: 20px 20px 20px 20px !important;
+    }
+}
