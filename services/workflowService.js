@@ -46,10 +46,12 @@ export async function getIntegrationWorkflowProgress(integrationId) {
 
         GROUP BY
             iws.id,
-            iws.stage_name_snapshot,
-            iws.stage_order_snapshot,
+            ws.name,
+            ws.stage_order,
             iwd.id,
+            wdt.document_name,
             iwd.document_name_snapshot,
+            wdt.is_required,
             iwd.is_required_snapshot
 
         ORDER BY
