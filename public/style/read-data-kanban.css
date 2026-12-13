@@ -556,3 +556,18 @@
 .read-progress-panel {
     border-radius: 12px !important;
 }
+
+/* Match the page-heading content area spacing used by other pages. */
+body.bg-light .upload-page > main.flex-fill.p-5.overflow-auto {
+    padding: 32px !important;
+}
+
+body.bg-light .upload-page > main.flex-fill.p-5.overflow-auto > .upload-container {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+}
+
+body.bg-light .upload-page .read-kanban-heading {
+    padding: 0 !important;
+    margin: 0 !important;
+}
