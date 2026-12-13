@@ -626,35 +626,30 @@ router.post(
       await client.query("BEGIN");
       transactionStarted = true;
 
-      let workflowDocumentResult = await client.query(
+      const workflowDocumentResult = await client.query(
         `
-        SELECT id
-        FROM integration_workflow_documents
-        WHERE integration_workflow_stage_id = $1
-          AND document_name_snapshot = $2
-        LIMIT 1
+        INSERT INTO integration_workflow_documents (
+          integration_workflow_stage_id,
+          workflow_document_type_id,
+          document_name_snapshot,
+          is_required_snapshot
+        )
+        VALUES ($1, $2, $3, FALSE)
+        ON CONFLICT (
+          integration_workflow_stage_id,
+          document_name_snapshot
+        )
+        DO UPDATE SET
+          workflow_document_type_id = COALESCE(
+            integration_workflow_documents.workflow_document_type_id,
+            EXCLUDED.workflow_document_type_id
+          )
+        RETURNING id
         `,
-        [stageSnapshotId, displayName]
+        [stageSnapshotId, documentTypeId, displayName]
       );
 
-      let workflowDocumentId = workflowDocumentResult.rows[0]?.id;
-
-      if (!workflowDocumentId) {
-        const insertWorkflowDocument = await client.query(
-          `
-          INSERT INTO integration_workflow_documents (
-            integration_workflow_stage_id,
-            workflow_document_type_id,
-            document_name_snapshot,
-            is_required_snapshot
-          )
-          VALUES ($1, $2, $3, FALSE)
-          RETURNING id
-          `,
-          [stageSnapshotId, documentTypeId, displayName]
-        );
-        workflowDocumentId = insertWorkflowDocument.rows[0].id;
-      }
+      const workflowDocumentId = workflowDocumentResult.rows[0].id;
 
       const metadata = await writeUploadedFile(files[0], folderPath);
       storedPath = path.join(folderPath, metadata.stored_filename);
