@@ -91,6 +91,14 @@ app.use((req, res, next) => {
         return next();
     }
 
+    // Multipart form /read_data/upload divalidasi setelah Multer membaca _csrf.
+    if (
+        req.method === "POST" &&
+        req.path === "/read_data/upload"
+    ) {
+        return next();
+    }
+
     const submittedToken =
         req.get("X-CSRF-Token") ||
         req.body?._csrf;
