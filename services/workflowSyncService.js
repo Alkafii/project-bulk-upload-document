@@ -18,9 +18,14 @@ export async function syncWorkflowConfigToIntegrations(client) {
     `);
 
     const integrationsResult = await client.query(`
-        SELECT id
-        FROM upload_document
-        ORDER BY id ASC
+        SELECT ud.id
+        FROM upload_document ud
+        WHERE EXISTS (
+            SELECT 1
+            FROM integration_workflow_stages iws
+            WHERE iws.upload_document_id = ud.id
+        )
+        ORDER BY ud.id ASC
     `);
 
     const stages = stagesResult.rows;
