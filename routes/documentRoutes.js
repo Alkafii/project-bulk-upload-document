@@ -518,6 +518,24 @@ router.get("/read_data", checkAuth, async (req, res) => {
     const totalWorkflowDocuments = workflowProgress?.totalDocuments ?? 0;
     const uploadedWorkflowDocuments = workflowProgress?.uploadedDocuments ?? 0;
 
+    const currentStage = workflowProgress?.activeStage
+      ? {
+          name: workflowProgress.activeStage.name,
+          status: "IN_PROGRESS",
+          statusLabel: "In Progress"
+        }
+      : workflowProgress?.isCompleted
+        ? {
+            name: "All Stages Completed",
+            status: "COMPLETED",
+            statusLabel: "Completed"
+          }
+        : {
+            name: "Not Started",
+            status: "PENDING",
+            statusLabel: "Pending"
+          };
+
     const legacyDocumentsResult = stages.length === 0
       ? await db.query(
           `
@@ -572,7 +590,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
         uploadedDocuments: uploadedWorkflowDocuments,
         totalFiles: totalWorkflowFiles,
         progressPercent,
-        latestProgress
+        currentStage
       },
       legacyDocuments: legacyDocumentsResult.rows,
       successMessage: req.flash("success")[0] || "",
