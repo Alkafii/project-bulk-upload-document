@@ -6092,3 +6092,25 @@ textarea:focus-visible {
 .upload-config-page .workflow-count {
     font-size: 11px;
 }
+
+/* =====================================================
+   GLOBAL CARD BORDER RADIUS
+   Keep card surfaces consistent across all pages.
+===================================================== */
+.card,
+.integration-table-card,
+.upload-form-card,
+.upload-section,
+.api-create-card,
+.workflow-info-card,
+.workflow-unassigned-section,
+.workflow-current-card,
+.iw-card,
+.iw-stage-section,
+.ud-panel,
+.ud-upload-panel,
+.workflow-edit-option-card,
+.workflow-edit-status-card,
+.delete-document-panel {
+    border-radius: 12px !important;
+}
