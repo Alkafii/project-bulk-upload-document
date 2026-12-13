@@ -6351,3 +6351,8 @@ textarea:focus-visible {
 .upload-container > .page-first-content {
     margin-top: 4px !important;
 }
+
+/* Move the first upload card up to match the dashboard card position. */
+.upload-container > #flashContainer.page-first-content {
+    margin-top: -12px !important;
+}
