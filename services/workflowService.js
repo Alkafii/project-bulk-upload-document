@@ -47,7 +47,9 @@ export async function getIntegrationWorkflowProgress(integrationId) {
         [integrationId]
     );
 
-    // 2. Susun data tahapan dan jenis dokumen.
+    // 2. Susun tahapan dan hitung progres berdasarkan jenis dokumen.
+    // Satu jenis dokumen dihitung selesai jika minimal satu file sudah diunggah.
+    // Upload file berulang pada jenis yang sama tidak menambah persentase.
     const stagesMap = new Map();
 
     for (const row of documentResult.rows) {
@@ -57,19 +59,17 @@ export async function getIntegrationWorkflowProgress(integrationId) {
                 name: row.stage_name,
                 order: Number(row.stage_order),
                 documents: [],
-                totalRequired: 0,
-                completedRequired: 0,
+                totalDocuments: 0,
+                uploadedDocuments: 0,
                 status: "PENDING"
             });
         }
 
-        // Stage tetap dibuat meskipun belum memiliki jenis dokumen.
         if (row.workflow_document_id === null) {
             continue;
         }
 
         const stage = stagesMap.get(row.stage_id);
-
         const document = {
             id: row.workflow_document_id,
             name: row.document_name,
@@ -80,13 +80,10 @@ export async function getIntegrationWorkflowProgress(integrationId) {
         };
 
         stage.documents.push(document);
+        stage.totalDocuments++;
 
-        if (document.isRequired) {
-            stage.totalRequired++;
-
-            if (document.isComplete) {
-                stage.completedRequired++;
-            }
+        if (document.isComplete) {
+            stage.uploadedDocuments++;
         }
     }
 
@@ -112,11 +109,8 @@ export async function getIntegrationWorkflowProgress(integrationId) {
                 mime_type,
                 file_size,
                 created_at
-
             FROM uploaded_documents
-
             WHERE workflow_document_id = ANY($1::bigint[])
-
             ORDER BY id ASC
             `,
             [workflowDocumentIds]
@@ -126,10 +120,7 @@ export async function getIntegrationWorkflowProgress(integrationId) {
 
         for (const stage of stages) {
             for (const document of stage.documents) {
-                documentsMap.set(
-                    String(document.id),
-                    document
-                );
+                documentsMap.set(String(document.id), document);
             }
         }
 
@@ -144,22 +135,22 @@ export async function getIntegrationWorkflowProgress(integrationId) {
         }
     }
 
-    // 4. Tentukan tahapan aktif berdasarkan kelengkapan dokumen.
+    // 4. Tentukan tahapan aktif berdasarkan jumlah jenis dokumen yang terisi.
     let activeStageIndex = -1;
 
     for (let i = 0; i < stages.length; i++) {
         const stage = stages[i];
 
-        const isStageComplete =
-            stage.completedRequired === stage.totalRequired;
-
-        if (!isStageComplete) {
+        if (
+            stage.totalDocuments > 0 &&
+            stage.uploadedDocuments < stage.totalDocuments
+        ) {
             activeStageIndex = i;
             break;
         }
     }
 
-    // 5. Tentukan status masing-masing tahapan.
+    // 5. Status tahapan mengikuti urutan workflow.
     for (let i = 0; i < stages.length; i++) {
         if (activeStageIndex === -1 || i < activeStageIndex) {
             stages[i].status = "COMPLETED";
@@ -170,41 +161,35 @@ export async function getIntegrationWorkflowProgress(integrationId) {
         }
     }
 
-    // 6. Hitung progres keseluruhan.
-    const totalRequired = stages.reduce(
-        (total, stage) => total + stage.totalRequired,
+    // 6. Persentase konsisten: jenis dokumen yang sudah memiliki file / total jenis dokumen.
+    const totalDocuments = stages.reduce(
+        (total, stage) => total + stage.totalDocuments,
         0
     );
 
-    const completedRequired = stages.reduce(
-        (total, stage) => total + stage.completedRequired,
+    const uploadedDocuments = stages.reduce(
+        (total, stage) => total + stage.uploadedDocuments,
         0
     );
 
-    const overallPercent = totalRequired === 0
-        ? 100
-        : Math.round(
-            (completedRequired / totalRequired) * 100
-        );
+    const overallPercent = totalDocuments === 0
+        ? 0
+        : Math.round((uploadedDocuments / totalDocuments) * 100);
 
-    const isCompleted = activeStageIndex === -1;
+    const isCompleted =
+        totalDocuments > 0 && uploadedDocuments === totalDocuments;
 
     return {
         stages,
-
-        activeStage: isCompleted
+        activeStage: isCompleted || activeStageIndex === -1
             ? null
             : stages[activeStageIndex],
-
-        overallStatus: isCompleted
-            ? "COMPLETED"
-            : "IN_PROGRESS",
-
+        overallStatus: isCompleted ? "COMPLETED" : "IN_PROGRESS",
         overallPercent,
-
-        totalRequired,
-        completedRequired,
-
+        totalDocuments,
+        uploadedDocuments,
+        totalRequired: totalDocuments,
+        completedRequired: uploadedDocuments,
         isCompleted
     };
 }
