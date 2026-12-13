@@ -1,6 +1,7 @@
 import express from "express";
 import db from "../config/database.js";
 import { getWIBTimestamp } from "../utils/dateTime.js";
+import { syncWorkflowConfigToIntegrations } from "../services/workflowSyncService.js";
 
 import {
     checkAdmin,
@@ -217,6 +218,7 @@ router.post(PAGE_URL, checkAdmin, async (req, res) => {
         );
 
         await reorderStages(client, currentIds);
+        await syncWorkflowConfigToIntegrations(client);
 
         await client.query("COMMIT");
 
@@ -369,6 +371,8 @@ router.post(`${PAGE_URL}/:id/update`, checkAdmin, async (req, res) => {
                 reorderedIds
             );
 
+            await syncWorkflowConfigToIntegrations(client);
+
             await client.query("COMMIT");
 
             req.flash(
@@ -406,89 +410,80 @@ router.post(
     `${PAGE_URL}/:id/toggle`,
     checkAdmin,
     async (req, res) => {
+        let client;
+
         try {
             const id = Number(req.params.id);
 
-            if (
-                !Number.isSafeInteger(id) ||
-                id <= 0
-            ) {
-                return flashError(
-                    req,
-                    res,
-                    "ID tahapan tidak valid.",
-                    PAGE_URL
-                );
+            if (!Number.isSafeInteger(id) || id <= 0) {
+                return flashError(req, res, "ID tahapan tidak valid.", PAGE_URL);
             }
 
-            const result = await db.query(
-                `SELECT id, name, is_active
-                 FROM workflow_stages
-                 WHERE id = $1`,
-                [id]
-            );
+            client = await db.connect();
+            await client.query("BEGIN");
+
+            const result = await client.query(`
+                SELECT id, name, is_active
+                FROM workflow_stages
+                WHERE id = $1
+                FOR UPDATE
+            `, [id]);
 
             const stage = result.rows[0];
 
             if (!stage) {
-                return flashError(
-                    req,
-                    res,
-                    "Tahapan workflow tidak ditemukan.",
-                    PAGE_URL
-                );
+                throw new Error("Tahapan workflow tidak ditemukan.");
             }
 
             if (stage.is_active) {
-                const activeResult = await db.query(
-                    `SELECT COUNT(*)::int AS total
-                     FROM workflow_stages
-                     WHERE is_active = TRUE`
-                );
+                const activeResult = await client.query(`
+                    SELECT COUNT(*)::int AS total
+                    FROM workflow_stages
+                    WHERE is_active = TRUE
+                `);
 
                 if (activeResult.rows[0].total <= 1) {
-                    return flashError(
-                        req,
-                        res,
-                        "Minimal harus ada satu tahapan workflow yang aktif.",
-                        PAGE_URL
+                    throw new Error(
+                        "Minimal harus ada satu tahapan workflow yang aktif."
                     );
                 }
             }
 
-            await db.query(
-                `UPDATE workflow_stages
-                 SET is_active = $1,
-                     updated_at = $2
-                 WHERE id = $3`,
-                [
-                    !stage.is_active,
-                    getWIBTimestamp(),
-                    id
-                ]
-            );
+            await client.query(`
+                UPDATE workflow_stages
+                SET is_active = $1,
+                    updated_at = $2
+                WHERE id = $3
+            `, [!stage.is_active, getWIBTimestamp(), id]);
+
+            await syncWorkflowConfigToIntegrations(client);
+            await client.query("COMMIT");
 
             req.flash(
                 "success",
                 stage.is_active
-                    ? "Tahapan berhasil dinonaktifkan."
-                    : "Tahapan berhasil diaktifkan."
+                    ? "Tahapan berhasil dinonaktifkan pada seluruh integrasi."
+                    : "Tahapan berhasil diaktifkan pada seluruh integrasi."
             );
 
             return res.redirect(PAGE_URL);
 
         } catch (err) {
-            console.error(
-                "POST /workflow_stages/:id/toggle error:",
-                err
-            );
+            if (client) {
+                await client.query("ROLLBACK").catch(() => {});
+            }
+
+            console.error("POST /workflow_stages/:id/toggle error:", err);
 
             return flashError(
                 req,
                 res,
-                "Gagal mengubah status tahapan workflow.",
+                err.message || "Gagal mengubah status tahapan workflow.",
                 PAGE_URL
             );
+
+        } finally {
+            client?.release();
         }
     }
 );
