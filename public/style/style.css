@@ -6349,5 +6349,5 @@ textarea:focus-visible {
 /* Align the upload form card with the dashboard's first card.
    The upload header reserves extra vertical space in its layout. */
 .upload-container > .page-first-content {
-    margin-top: 8px !important;
+    margin-top: 4px !important;
 }
