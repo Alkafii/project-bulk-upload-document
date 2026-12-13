@@ -254,8 +254,11 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
               wdt.document_name,
               wdt.is_required
           FROM integration_workflow_stages iws
+          JOIN workflow_stages ws
+              ON ws.id = iws.workflow_stage_id
+             AND ws.is_active = TRUE
           JOIN workflow_document_types wdt
-              ON wdt.stage_id = iws.workflow_stage_id
+              ON wdt.stage_id = ws.id
           WHERE iws.upload_document_id = $1
             AND wdt.is_active = TRUE
           `,
