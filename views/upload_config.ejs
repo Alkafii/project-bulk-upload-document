@@ -128,72 +128,42 @@
                         </div>
                     </div>
 
-                    <div class="card shadow-sm border-0 rounded-lg mb-4 upload-config-card">
-                        <div class="card-body p-4">
-                            <div class="d-flex justify-content-between align-items-start flex-wrap mb-3">
+                    <div class="card shadow-sm border-0 rounded-lg mb-4 upload-config-card extensions-config-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap extensions-config-header">
                                 <div>
-                                    <h6 class="font-weight-bold mb-1">
-                                        Allowed File Extensions
-                                    </h6>
-                                    <small class="text-muted">
-                                        Select the document formats accepted by the application.
-                                    </small>
+                                    <h6 class="font-weight-bold mb-1">Allowed File Extensions</h6>
+                                    <small class="text-muted">Choose which file formats users can upload.</small>
                                 </div>
                                 <small class="workflow-count">
-                                    <%= allowedExtensions.filter(item => item.is_active).length %>
-                                    active formats
+                                    <%= allowedExtensions.filter(item => item.is_active).length %> / <%= allowedExtensions.length %> active
                                 </small>
                             </div>
-                            <hr>
 
                             <% if (allowedExtensions.length === 0) { %>
-
-                                <div class="text-center text-muted py-4">
-                                    No file extensions configured.
-                                </div>
-
+                                <div class="text-center text-muted py-3">No file extensions configured.</div>
                             <% } else { %>
-
-                                <div class="form-row">
-
+                                <div class="extensions-compact-grid">
                                     <% allowedExtensions.forEach(item => { %>
-
-                                        <div class="col-md-4 col-sm-6 mb-3">
-                                            <div class="border rounded p-3 h-100">
-                                                <div class="custom-control custom-checkbox">
-                                                    <input
-                                                        type="checkbox"
-                                                        class="custom-control-input extension-checkbox"
-                                                        id="extension_<%= item.id %>"
-                                                        name="allowedExtensions"
-                                                        value="<%= item.id %>"
-                                                        data-extension="<%= item.extension.toUpperCase() %>"
-                                                        data-current-active="<%= item.is_active ? 'true' : 'false' %>"
-                                                        <%= item.is_active ? "checked" : "" %>
-                                                    >
-
-                                                    <label
-                                                        class="custom-control-label font-weight-bold"
-                                                        for="extension_<%= item.id %>"
-                                                    >
-                                                        <%= item.extension.toUpperCase() %>
-                                                    </label>
-                                                </div>
-                                                <small class="text-muted d-block mt-2">
-                                                    <%= item.mime_types.join(", ") %>
-                                                </small>
-                                            </div>
-                                        </div>
-
+                                        <label class="extension-compact-item" for="extension_<%= item.id %>">
+                                            <input
+                                                type="checkbox"
+                                                class="extension-checkbox"
+                                                id="extension_<%= item.id %>"
+                                                name="allowedExtensions"
+                                                value="<%= item.id %>"
+                                                data-extension="<%= item.extension.toUpperCase() %>"
+                                                data-current-active="<%= item.is_active ? 'true' : 'false' %>"
+                                                <%= item.is_active ? "checked" : "" %>
+                                            >
+                                            <span><%= item.extension.toUpperCase() %></span>
+                                        </label>
                                     <% }) %>
-
                                 </div>
-                                <div class="d-flex justify-content-end mb-3 mt-3">
-                                    <button type="submit" class="btn btn-primary px-4" id="saveUploadConfig" > Save </button>
+                                <div class="d-flex justify-content-end extensions-config-actions">
+                                    <button type="submit" class="btn btn-primary px-4" id="saveUploadConfig">Save</button>
                                 </div>
-
                             <% } %>
-
                         </div>
                     </div>
                     
