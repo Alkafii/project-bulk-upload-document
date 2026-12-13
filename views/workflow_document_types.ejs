@@ -164,6 +164,15 @@
 
                 <% } else { %>
 
+                    <div class="api-management-search workflow-document-search">
+                        <%- include('./partials/search.ejs', {
+                            searchInputId: 'workflowDocumentTypeSearch',
+                            clearButtonId: 'clearWorkflowDocumentTypeSearch',
+                            searchPlaceholder: 'Search document types...',
+                            searchAriaLabel: 'Search document types'
+                        }) %>
+                    </div>
+
                     <div class="table-responsive integration-table-scroll">
                         <table class="table integration-table api-management-table mb-0">
                             <thead>
@@ -178,6 +187,14 @@
                             </thead>
 
                             <tbody>
+                                <tr class="workflow-filter-empty" hidden>
+                                    <td colspan="6">
+                                        <div class="table-empty-state">
+                                            <div class="empty-state-title">No matching document types found</div>
+                                            <p>Try another document name or clear your search.</p>
+                                        </div>
+                                    </td>
+                                </tr>
                                 <% documents.forEach((document, index) => { %>
                                     <tr>
 
