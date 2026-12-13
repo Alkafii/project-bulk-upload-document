@@ -392,127 +392,127 @@ router.get("/read_data", checkAuth, async (req, res) => {
   try {
     const id = Number(req.query.id);
 
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!Number.isSafeInteger(id) || id <= 0) {
       return res.status(400).send("ID integrasi tidak valid.");
     }
 
     const integration = await getIntegration(id, req);
 
     if (!integration) {
-        return res.status(404).send(
-            "Data integrasi tidak ditemukan."
-        );
+      return res.status(404).send("Data integrasi tidak ditemukan.");
     }
 
-    const workflowProgress =
-        await getIntegrationWorkflowProgress(id);
-
-    const summaryResult = await db.query(`
-        SELECT
-            COUNT(*)::int AS total_documents,
-            COALESCE(SUM(file_size), 0)::bigint AS total_file_size
-        FROM uploaded_documents
-        WHERE upload_document_id = $1
-        `, [id]);
-
-    const totalDocuments = Number(
-        summaryResult.rows[0].total_documents
+    const stageResult = await db.query(
+      `
+      SELECT
+        id,
+        stage_name_snapshot AS name,
+        stage_order_snapshot AS stage_order
+      FROM integration_workflow_stages
+      WHERE upload_document_id = $1
+      ORDER BY stage_order_snapshot ASC
+      `,
+      [id]
     );
 
-    const totalSize = (
-        Number(summaryResult.rows[0].total_file_size) /
-        (1024 * 1024)
-    ).toFixed(2);
+    const stages = stageResult.rows.map(stage => ({
+      ...stage,
+      documents: []
+    }));
 
-    const unassignedResult = await db.query(`
-        SELECT
-            id,
-            document_name,
-            original_filename,
-            file_size
-        FROM uploaded_documents
-        WHERE upload_document_id = $1
-        AND (
-            $2::boolean = FALSE
-            OR workflow_document_id IS NULL
-        )
-        ORDER BY id ASC`,
-        [
-            id,
-            Boolean(workflowProgress)
-        ]
+    const stageMap = new Map(
+      stages.map(stage => [String(stage.id), stage])
     );
 
-    let unassignedDocumentsHTML = "";
+    if (stages.length > 0) {
+      const documentResult = await db.query(
+        `
+        SELECT
+          iwd.id AS workflow_document_id,
+          iwd.integration_workflow_stage_id,
+          iwd.document_name_snapshot AS document_name,
+          ud.id AS file_id,
+          ud.original_filename,
+          ud.file_size,
+          ud.created_at
+        FROM integration_workflow_documents iwd
+        JOIN integration_workflow_stages iws
+          ON iws.id = iwd.integration_workflow_stage_id
+        LEFT JOIN uploaded_documents ud
+          ON ud.workflow_document_id = iwd.id
+        WHERE iws.upload_document_id = $1
+        ORDER BY iws.stage_order_snapshot ASC, iwd.id ASC, ud.id ASC
+        `,
+        [id]
+      );
 
-    if (unassignedResult.rows.length > 0) {
-        unassignedDocumentsHTML = `
-            <div class="workflow-unassigned-section">
-                <div class="workflow-unassigned-heading">
-                    <div>
-                        <strong>
-                            ${workflowProgress ? "Other Documents" : "Document List"}
-                        </strong>
-                        <p>
-                            ${workflowProgress
-                                ? "Documents not yet linked to any workflow document type."
-                                : "List of all documents stored in this integration."}
-                        </p>
-                    </div>
+      const documentMap = new Map();
 
-                    <span>
-                        ${unassignedResult.rows.length} file
-                    </span>
-                </div>
-        `;
+      for (const row of documentResult.rows) {
+        const stage = stageMap.get(String(row.integration_workflow_stage_id));
+        if (!stage) continue;
 
-        for (const doc of unassignedResult.rows) {
-            const fileSize = (
-                Number(doc.file_size) /
-                (1024 * 1024)
-            ).toFixed(2);
+        let document = documentMap.get(String(row.workflow_document_id));
 
-            unassignedDocumentsHTML += `
-                <div class="workflow-file-item">
-                    <div class="workflow-file-icon">
-                        <i class="fas fa-file-alt"></i>
-                    </div>
-
-                    <div class="workflow-file-information">
-                        <strong>
-                            ${escapeHTML(doc.document_name)}
-                        </strong>
-
-                        <small>
-                            ${escapeHTML(doc.original_filename)}
-                            · ${fileSize} MB
-                        </small>
-
-                        <a
-                            href="/view_file?documentId=${encodeURIComponent(doc.id)}"
-                            target="_blank"
-                            class="workflow-file-view"
-                        >
-                            View
-                        </a>
-                        
-                    </div>
-                </div>
-            `;
+        if (!document) {
+          document = {
+            id: row.workflow_document_id,
+            name: row.document_name,
+            files: []
+          };
+          documentMap.set(String(row.workflow_document_id), document);
+          stage.documents.push(document);
         }
 
-        unassignedDocumentsHTML += `</div>`;
+        if (row.file_id) {
+          document.files.push({
+            id: row.file_id,
+            original_filename: row.original_filename,
+            file_size: Number(row.file_size),
+            created_at: row.created_at
+          });
+        }
+      }
     }
 
-    return res.render("read_data.ejs", {
-        integration,
-        workflowProgress,
-        totalDocuments,
-        totalSize,
-        unassignedDocumentsHTML,
+    const documentTypesResult = await db.query(
+      `
+      SELECT id, stage_id, document_name
+      FROM workflow_document_types
+      WHERE is_active = TRUE
+      ORDER BY id ASC
+      `
+    );
 
-        successMessage: req.flash("success")[0] || "",
-        errorMessage: req.flash("error")[0] || ""
+    const documentTypesByStage = {};
+    for (const item of documentTypesResult.rows) {
+      const key = String(item.stage_id);
+      if (!documentTypesByStage[key]) documentTypesByStage[key] = [];
+      documentTypesByStage[key].push(item);
+    }
+
+    const summaryResult = await db.query(
+      `
+      SELECT
+        COUNT(*)::int AS total_documents,
+        COALESCE(SUM(file_size), 0)::bigint AS total_file_size
+      FROM uploaded_documents
+      WHERE upload_document_id = $1
+      `,
+      [id]
+    );
+
+    return res.render("read_data.ejs", {
+      integration,
+      stages,
+      documentTypesByStage,
+      totalDocuments: Number(summaryResult.rows[0].total_documents),
+      totalSize: (
+        Number(summaryResult.rows[0].total_file_size) / (1024 * 1024)
+      ).toFixed(2),
+      hasWorkflow: stages.length > 0,
+      successMessage: req.flash("success")[0] || "",
+      errorMessage: req.flash("error")[0] || ""
     });
   } catch (err) {
     console.error("GET /read_data error:", err);
@@ -520,6 +520,161 @@ router.get("/read_data", checkAuth, async (req, res) => {
   }
 });
 
+
+router.post(
+  "/read_data/upload",
+  checkAuth,
+  upload.array("documentFile", 1),
+  async (req, res) => {
+    const files = req.files || [];
+    let client;
+    let transactionStarted = false;
+    let storedPath = null;
+
+    try {
+      const integrationId = Number(req.body.integrationId);
+      const stageSnapshotId = Number(req.body.stageId);
+      const documentTypeId = Number(req.body.documentTypeId);
+      const customDocumentName = text(req.body.customDocumentName, 255);
+
+      if (!Number.isSafeInteger(integrationId) || integrationId <= 0) {
+        throw new Error("ID integrasi tidak valid.");
+      }
+
+      const integration = await getIntegration(integrationId, req);
+      if (!integration) {
+        throw new Error("Data integrasi tidak ditemukan atau akses ditolak.");
+      }
+
+      await validateUploadBatch(files, req.uploadConfig);
+
+      if (!Number.isSafeInteger(stageSnapshotId) || stageSnapshotId <= 0) {
+        throw new Error("Tahapan integrasi tidak valid.");
+      }
+
+      if (!Number.isSafeInteger(documentTypeId) || documentTypeId <= 0) {
+        throw new Error("Jenis dokumen wajib dipilih.");
+      }
+
+      const stageResult = await db.query(
+        `
+        SELECT id, workflow_stage_id
+        FROM integration_workflow_stages
+        WHERE id = $1 AND upload_document_id = $2
+        `,
+        [stageSnapshotId, integrationId]
+      );
+
+      const stage = stageResult.rows[0];
+      if (!stage) throw new Error("Tahapan tidak ditemukan pada integrasi ini.");
+
+      const typeResult = await db.query(
+        `
+        SELECT id, document_name
+        FROM workflow_document_types
+        WHERE id = $1
+          AND stage_id = $2
+          AND is_active = TRUE
+        `,
+        [documentTypeId, stage.workflow_stage_id]
+      );
+
+      const selectedType = typeResult.rows[0];
+      if (!selectedType) {
+        throw new Error("Jenis dokumen tidak sesuai dengan tahapan yang dipilih.");
+      }
+
+      const displayName = customDocumentName || selectedType.document_name;
+      const folderPath = getSafeStoragePath(integration.folder_name);
+      await fs.mkdir(folderPath, { recursive: true });
+
+      client = await db.connect();
+      await client.query("BEGIN");
+      transactionStarted = true;
+
+      let workflowDocumentResult = await client.query(
+        `
+        SELECT id
+        FROM integration_workflow_documents
+        WHERE integration_workflow_stage_id = $1
+          AND document_name_snapshot = $2
+        LIMIT 1
+        `,
+        [stageSnapshotId, displayName]
+      );
+
+      let workflowDocumentId = workflowDocumentResult.rows[0]?.id;
+
+      if (!workflowDocumentId) {
+        const insertWorkflowDocument = await client.query(
+          `
+          INSERT INTO integration_workflow_documents (
+            integration_workflow_stage_id,
+            workflow_document_type_id,
+            document_name_snapshot,
+            is_required_snapshot
+          )
+          VALUES ($1, $2, $3, FALSE)
+          RETURNING id
+          `,
+          [stageSnapshotId, documentTypeId, displayName]
+        );
+        workflowDocumentId = insertWorkflowDocument.rows[0].id;
+      }
+
+      const metadata = await writeUploadedFile(files[0], folderPath);
+      storedPath = path.join(folderPath, metadata.stored_filename);
+
+      await insertDocument(
+        client,
+        integrationId,
+        metadata,
+        displayName,
+        workflowDocumentId
+      );
+
+      await client.query(
+        `
+        UPDATE upload_document
+        SET updated_at = $1
+        WHERE id = $2
+        `,
+        [getWIBTimestamp(), integrationId]
+      );
+
+      await client.query("COMMIT");
+      transactionStarted = false;
+
+      req.flash("success", `Dokumen "${displayName}" berhasil ditambahkan.`);
+      return res.redirect(`/read_data?id=${integrationId}`);
+    } catch (err) {
+      if (client && transactionStarted) {
+        await client.query("ROLLBACK").catch(rollbackError => {
+          console.error("Gagal melakukan rollback:", rollbackError);
+        });
+        transactionStarted = false;
+      }
+
+      if (storedPath) {
+        await removeStoragePath(storedPath).catch(cleanupError => {
+          console.error("Gagal membersihkan file upload:", cleanupError);
+        });
+      }
+
+      console.error("POST /read_data/upload error:", err);
+      req.flash("error", err.message || "Gagal mengunggah dokumen.");
+      const fallbackId = Number(req.body.integrationId);
+      return res.redirect(
+        Number.isSafeInteger(fallbackId) && fallbackId > 0
+          ? `/read_data?id=${fallbackId}`
+          : "/"
+      );
+    } finally {
+      await cleanupTemporaryFiles(files);
+      client?.release();
+    }
+  }
+);
 
 router.get("/view_file", checkAuth, async (req, res) => {
   try {
