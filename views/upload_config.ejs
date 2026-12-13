@@ -133,30 +133,36 @@
                             <div class="d-flex align-items-center justify-content-between flex-wrap extensions-config-header">
                                 <div>
                                     <h6 class="font-weight-bold mb-1">Allowed File Extensions</h6>
-                                    <small class="text-muted">Choose which file formats users can upload.</small>
+                                    <small class="text-muted">Select the file formats accepted by the application.</small>
                                 </div>
                                 <small class="workflow-count">
-                                    <%= allowedExtensions.filter(item => item.is_active).length %> / <%= allowedExtensions.length %> active
+                                    <%= allowedExtensions.filter(item => item.is_active).length %> active formats
                                 </small>
                             </div>
 
                             <% if (allowedExtensions.length === 0) { %>
                                 <div class="text-center text-muted py-3">No file extensions configured.</div>
                             <% } else { %>
-                                <div class="extensions-compact-grid">
+                                <div class="extensions-detail-grid">
                                     <% allowedExtensions.forEach(item => { %>
-                                        <label class="extension-compact-item" for="extension_<%= item.id %>">
-                                            <input
-                                                type="checkbox"
-                                                class="extension-checkbox"
-                                                id="extension_<%= item.id %>"
-                                                name="allowedExtensions"
-                                                value="<%= item.id %>"
-                                                data-extension="<%= item.extension.toUpperCase() %>"
-                                                data-current-active="<%= item.is_active ? 'true' : 'false' %>"
-                                                <%= item.is_active ? "checked" : "" %>
-                                            >
-                                            <span><%= item.extension.toUpperCase() %></span>
+                                        <label class="extension-detail-item <%= item.is_active ? 'is-active' : '' %>" for="extension_<%= item.id %>">
+                                            <span class="extension-detail-check">
+                                                <input
+                                                    type="checkbox"
+                                                    class="extension-checkbox"
+                                                    id="extension_<%= item.id %>"
+                                                    name="allowedExtensions"
+                                                    value="<%= item.id %>"
+                                                    data-extension="<%= item.extension.toUpperCase() %>"
+                                                    data-current-active="<%= item.is_active ? 'true' : 'false' %>"
+                                                    <%= item.is_active ? "checked" : "" %>
+                                                >
+                                            </span>
+                                            <span class="extension-detail-content">
+                                                <strong><%= item.extension.toUpperCase() %></strong>
+                                                <small title="<%= item.mime_types.join(', ') %>"><%= item.mime_types.join(", ") %></small>
+                                            </span>
+                                            <span class="extension-detail-status"><%= item.is_active ? 'Enabled' : 'Disabled' %></span>
                                         </label>
                                     <% }) %>
                                 </div>
