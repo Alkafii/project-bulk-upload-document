@@ -6245,3 +6245,78 @@ textarea:focus-visible {
 .page-first-card {
     margin-top: 24px !important;
 }
+
+
+/* =====================================================
+   FINAL PAGE HEADING / FIRST CARD ALIGNMENT
+   Keep action buttons out of the heading's height
+   calculation so the subtitle is the spacing reference.
+===================================================== */
+.page-heading,
+.upload-page-header,
+.page-heading.read-kanban-heading {
+    position: relative !important;
+    display: block !important;
+    margin: 0 0 24px !important;
+    min-height: 0 !important;
+}
+
+.page-heading > div:first-child,
+.upload-page-header > div:first-child {
+    display: block;
+    width: calc(100% - 280px);
+    max-width: none;
+    margin: 0;
+}
+
+.page-heading .page-subtitle,
+.upload-page-header .page-subtitle {
+    margin-bottom: 0 !important;
+}
+
+.page-heading > .page-heading-actions,
+.upload-page-header > .upload-back-link {
+    position: absolute !important;
+    top: 0;
+    right: 0;
+    margin: 0 !important;
+}
+
+.page-first-card {
+    margin-top: 0 !important;
+}
+
+/* Alerts, when visible, sit between the heading and first card. */
+.page-heading + .page-first-card,
+.upload-page-header + #flashContainer + .page-first-card,
+.page-heading + #flashContainer + .page-first-card {
+    margin-top: 24px !important;
+}
+
+/* Keep the same spacing when the alert partial is present but hidden. */
+.page-heading + div:has(> #alertMessage.d-none) + .page-first-card,
+.upload-page-header + #flashContainer:has(#alertMessage.d-none) + .page-first-card {
+    margin-top: 24px !important;
+}
+
+@media (max-width: 900px) {
+    .page-heading,
+    .upload-page-header,
+    .page-heading.read-kanban-heading {
+        display: flex !important;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .page-heading > div:first-child,
+    .upload-page-header > div:first-child {
+        width: 100%;
+    }
+
+    .page-heading > .page-heading-actions,
+    .upload-page-header > .upload-back-link {
+        position: static !important;
+        margin: 0 !important;
+    }
+}
