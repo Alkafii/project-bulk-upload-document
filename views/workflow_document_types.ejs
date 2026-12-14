@@ -41,10 +41,12 @@
             <div class="workflow-info-card mb-4">
                 <div class="workflow-info-icon">i</div>
                 <div>
-                    <strong>Document configuration information</strong>
+                    <strong>How document requirement changes work</strong>
                     <p class="mb-0">
-                        Changes to document types only apply to newly created integrations.
-                        Existing integrations retain their original document configuration.
+                        Changes are applied to all integrations that use the workflow, including integrations
+                        that are in progress or already complete. Uploaded files are retained. Active required
+                        document types are included in workflow progress; optional document types do not affect it.
+                        Integrations that do not use the workflow are not affected.
                     </p>
                 </div>
             </div>
