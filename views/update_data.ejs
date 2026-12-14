@@ -225,14 +225,7 @@
 
                             <% } else { %>
 
-                                <% if (workflowProgress && activeStage) { %>
-
-                                    <div class="ud-upload-instruction">
-                                        <strong>Documents for <%= activeStage.name %></strong>
-                                        <p>Select the documents you want to upload.</p>
-                                    </div>
-
-                                <% } else { %>
+                                <% if (!(workflowProgress && activeStage)) { %>
 
                                     <div class="ud-upload-instruction">
 
