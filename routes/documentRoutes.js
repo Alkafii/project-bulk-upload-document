@@ -426,7 +426,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
       ...stage,
       documents: []
     }));
-
+    
     const stageMap = new Map(
       stages.map(stage => [String(stage.id), stage])
     );
@@ -463,7 +463,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
       );
 
       const documentMap = new Map();
-
+      
       for (const row of documentResult.rows) {
         const stage = stageMap.get(String(row.integration_workflow_stage_id));
         if (!stage) continue;
@@ -492,7 +492,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
     }
 
     const workflowProgress = await getIntegrationWorkflowProgress(id);
-
+    
     let totalWorkflowFiles = 0;
     let latestProgress = null;
 
@@ -531,7 +531,7 @@ router.get("/read_data", checkAuth, async (req, res) => {
     const progressPercent = workflowProgress?.overallPercent ?? 0;
     const totalWorkflowDocuments = workflowProgress?.totalDocuments ?? 0;
     const uploadedWorkflowDocuments = workflowProgress?.uploadedDocuments ?? 0;
-
+    
     const currentStage = workflowProgress?.activeStage
       ? {
           name: workflowProgress.activeStage.name,
