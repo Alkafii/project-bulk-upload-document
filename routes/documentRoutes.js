@@ -1133,7 +1133,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
             const currentApiName = dataDb[i].api_name;
             const isSelected = integration.api_name === currentApiName ? 'selected' : '';
 
-            rowsData += `<option value="${currentApiName}" ${isSelected}>${currentApiName}</option>`;
+            rowsData += `<option value="${escapeHTML(currentApiName)}" ${isSelected}>${escapeHTML(currentApiName)}</option>`;
         }
     }
 
@@ -1375,8 +1375,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
                                 <small>
                                     ${stageFileCount} files saved
-                                    · ${stage.completedRequired}/${stage.totalRequired}
-                                    required documents
+                                    · ${stage.uploadedDocuments} of ${stage.totalDocuments} document types complete
                                 </small>
 
                             </div>
