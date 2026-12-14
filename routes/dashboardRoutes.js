@@ -49,7 +49,6 @@ router.get("/", checkAuth, async (req, res) => {
 
         const isAdmin = req.session.role === "admin";
 
-        // Ambil data integrasi dan jumlah dokumen.
         const result = await db.query(
             `
             SELECT
@@ -69,10 +68,6 @@ router.get("/", checkAuth, async (req, res) => {
 
         const integrations = result.rows;
 
-        /*
-         * Ambil workflow progress berdasarkan snapshot masing-masing
-         * integrasi. Integrasi tanpa snapshot akan berstatus LEGACY.
-         */
         const workflowResults = await Promise.all(
             integrations.map(async (item) => {
                 const progress = await getIntegrationWorkflowProgress(
@@ -147,7 +142,6 @@ router.get("/", checkAuth, async (req, res) => {
                 const [updatedDate, updatedTime] =
                     updatedAt.split(", ");
 
-                // Tentukan tahapan dan status workflow.
                 let currentStage = "Legacy";
                 let workflowStatus = "LEGACY";
                 let workflowStatusLabel = "No Workflow";

@@ -1,9 +1,5 @@
 import { getWIBTimestamp } from "../utils/dateTime.js";
 
-/**
- * Menyamakan snapshot workflow seluruh integrasi dengan konfigurasi master.
- * ID snapshot dipertahankan agar file yang sudah diunggah tetap terhubung.
- */
 export async function syncWorkflowConfigToIntegrations(client) {
     const stagesResult = await client.query(`
         SELECT id, name, stage_order, is_active
@@ -49,7 +45,6 @@ export async function syncWorkflowConfigToIntegrations(client) {
             ])
         );
 
-        // Geser urutan sementara untuk menghindari benturan UNIQUE saat reorder.
         const offset = stages.length + 1000;
 
         if (existingStagesResult.rows.length > 0) {
@@ -99,7 +94,6 @@ export async function syncWorkflowConfigToIntegrations(client) {
             }
         }
 
-        // Ambil ulang ID stage snapshot setelah sinkronisasi.
         const refreshedStagesResult = await client.query(`
             SELECT id, workflow_stage_id
             FROM integration_workflow_stages

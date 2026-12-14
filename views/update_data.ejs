@@ -788,7 +788,6 @@
                 const $controls = $("#mainPaginationControls").empty();
                 const $paginationNav = $controls.closest("nav");
 
-                // Paginasi berdasarkan jumlah step/workflow stage, bukan jumlah file.
                 $stageItems.hide()
                     .slice(
                         (currentMainPage - 1) * stagesPerPage,
@@ -1095,7 +1094,6 @@
 
             closeAlert.addEventListener("click", hideAlertMessage);
 
-            // Menampilkan pesan dari server jika tersedia.
             const initialMessage = alertMessage.dataset.message;
             const initialType = alertMessage.dataset.type;
 

@@ -327,7 +327,6 @@ router.post(`${PAGE_URL}/:id/update`, checkAdmin, async (req, res) => {
                 );
             }
 
-            // Minimal harus ada satu stage yang aktif.
             if (currentStage.is_active && !isActive) {
                 const activeCountResult = await client.query(
                     `SELECT COUNT(*)::int AS total

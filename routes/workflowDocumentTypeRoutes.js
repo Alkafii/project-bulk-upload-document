@@ -117,8 +117,6 @@ router.post(PAGE_URL, checkAdmin, async (req, res) => {
 
         await client.query("BEGIN");
 
-        // Lock tahapan untuk menghindari penambahan
-        // jenis dokumen secara bersamaan pada tahapan yang sama.
         const stageResult = await client.query(
             `
             SELECT id
@@ -135,7 +133,6 @@ router.post(PAGE_URL, checkAdmin, async (req, res) => {
             );
         }
 
-        // Cek nama dokumen duplikat pada tahapan yang sama.
         const duplicateResult = await client.query(
             `
             SELECT id
@@ -232,7 +229,6 @@ router.post(
             const isActive =
                 req.body.isActive === "true";
 
-            // Validasi ID dan nama dokumen.
             if (
                 !Number.isSafeInteger(id) ||
                 id <= 0 ||
@@ -246,7 +242,6 @@ router.post(
                 );
             }
 
-            // Validasi tahapan workflow.
             if (
                 !Number.isSafeInteger(stageId) ||
                 stageId <= 0
@@ -263,7 +258,6 @@ router.post(
 
             await client.query("BEGIN");
 
-            // Pastikan jenis dokumen tersedia.
             const documentResult = await client.query(
                 `
                 SELECT id
@@ -280,7 +274,6 @@ router.post(
                 );
             }
 
-            // Pastikan tahapan tujuan tersedia.
             const stageResult = await client.query(
                 `
                 SELECT id
@@ -297,8 +290,6 @@ router.post(
                 );
             }
 
-            // Cegah nama dokumen duplikat
-            // pada tahapan yang sama.
             const duplicateResult = await client.query(
                 `
                 SELECT id
@@ -320,7 +311,6 @@ router.post(
                 );
             }
 
-            // Simpan seluruh perubahan.
             await client.query(
                 `
                 UPDATE workflow_document_types

@@ -8,7 +8,6 @@ export async function getIntegrationWorkflowProgress(integrationId) {
         throw new Error("ID integrasi tidak valid.");
     }
 
-    // 1. Ambil seluruh tahapan dan jenis dokumen dari snapshot.
     const documentResult = await db.query(
         `
         SELECT
@@ -61,9 +60,6 @@ export async function getIntegrationWorkflowProgress(integrationId) {
         [integrationId]
     );
 
-    // 2. Susun tahapan dan hitung progres berdasarkan jenis dokumen.
-    // Satu jenis dokumen dihitung selesai jika minimal satu file sudah diunggah.
-    // Upload file berulang pada jenis yang sama tidak menambah persentase.
     const stagesMap = new Map();
 
     for (const row of documentResult.rows) {
@@ -107,7 +103,6 @@ export async function getIntegrationWorkflowProgress(integrationId) {
         return null;
     }
 
-    // 3. Ambil detail file untuk setiap jenis dokumen.
     const workflowDocumentIds = stages.flatMap(stage =>
         stage.documents.map(document => document.id)
     );
@@ -149,7 +144,6 @@ export async function getIntegrationWorkflowProgress(integrationId) {
         }
     }
 
-    // 4. Tentukan tahapan aktif berdasarkan jumlah jenis dokumen yang terisi.
     let activeStageIndex = -1;
 
     for (let i = 0; i < stages.length; i++) {
@@ -164,7 +158,6 @@ export async function getIntegrationWorkflowProgress(integrationId) {
         }
     }
 
-    // 5. Status tahapan mengikuti urutan workflow.
     for (let i = 0; i < stages.length; i++) {
         if (activeStageIndex === -1 || i < activeStageIndex) {
             stages[i].status = "COMPLETED";
@@ -175,7 +168,6 @@ export async function getIntegrationWorkflowProgress(integrationId) {
         }
     }
 
-    // 6. Persentase konsisten: jenis dokumen yang sudah memiliki file / total jenis dokumen.
     const totalDocuments = stages.reduce(
         (total, stage) => total + stage.totalDocuments,
         0

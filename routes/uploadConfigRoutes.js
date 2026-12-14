@@ -38,8 +38,6 @@ router.get("/upload_config", checkAdmin, async (req, res) => {
             ORDER BY extension ASC`
         );
 
-        // Normalisasi mime_types agar selalu berbentuk array.
-        // PostgreSQL mengembalikan array, sedangkan SQLite menyimpan JSON string.
         const allowedExtensions = extensionsResult.rows.map(item => {
             const mimeTypes = typeof item.mime_types === "string"
                 ? JSON.parse(item.mime_types)

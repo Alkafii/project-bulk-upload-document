@@ -491,7 +491,6 @@ router.get("/read_data", checkAuth, async (req, res) => {
       }
     }
 
-    // Gunakan satu sumber perhitungan progress yang sama dengan halaman index.
     const workflowProgress = await getIntegrationWorkflowProgress(id);
 
     let totalWorkflowFiles = 0;
@@ -1893,8 +1892,6 @@ router.post("/update_data",checkAuth,upload.fields([
                     )
                 );
 
-                // Hapus entri dokumen custom dari Document Board jika
-                // file terakhirnya sudah dihapus. Dokumen standar tetap aman.
                 const customWorkflowDocumentIds = [
                     ...new Set(
                         deleted.rows

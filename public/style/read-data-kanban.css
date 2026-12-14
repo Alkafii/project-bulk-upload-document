@@ -1,4 +1,3 @@
-/* Integration document Kanban */
 .read-kanban-heading {
     display: flex;
     align-items: flex-start;
@@ -351,7 +350,6 @@
     .read-kanban-column { flex-basis: 285px; }
 }
 
-/* Integration progress overview */
 .read-progress-panel {
     margin: 0 0 32px;
     padding: 24px;
@@ -551,7 +549,6 @@
     .read-progress-chart { padding: 15px 13px; }
 }
 
-/* Match document workflow cards with the global card radius. */
 .read-kanban-column,
 .read-progress-panel {
     border-radius: 12px !important;
@@ -579,8 +576,6 @@
     font-size: 12px;
 }
 
-
-/* Document Board container and kanban stage surfaces */
 .read-kanban-board-card {
     margin-top: 8px;
     padding: 22px;

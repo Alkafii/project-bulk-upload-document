@@ -17,7 +17,6 @@ function formatWIBDateTime(value) {
     } else {
         const timestamp = String(value);
 
-        // Timestamp tanpa zona waktu dianggap sebagai WIB.
         const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp);
 
         date = new Date(
