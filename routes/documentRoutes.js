@@ -1167,11 +1167,20 @@ router.get("/update_data", checkAuth, async (req, res) => {
 
                     const files = workflowDocument.files || [];
 
-                    if (files.length === 0) {
-                        continue;
-                    }
-
                     let documentHTML = "";
+
+                    if (files.length === 0) {
+                        documentHTML = `
+                            <div class="workflow-current-document-empty">
+                                <span class="workflow-current-document-empty-status">
+                                    Not uploaded
+                                </span>
+                                <small>
+                                    This document is still required for this stage.
+                                </small>
+                            </div>
+                        `;
+                    }
 
                     for (const file of files) {
 
@@ -1310,12 +1319,12 @@ router.get("/update_data", checkAuth, async (req, res) => {
                     `;
                 }
 
-                if (stageFileCount === 0) {
+                if (stage.documents.length === 0) {
                     stageHTML = `
                         <div class="text-center text-muted py-4">
-                            <i class="fas fa-file-upload mb-2"></i>
+                            <i class="fas fa-folder-open mb-2"></i>
                             <p class="mb-0">
-                                No documents have been uploaded in this stage yet.
+                                No document types are configured for this stage.
                             </p>
                         </div>
                     `;
