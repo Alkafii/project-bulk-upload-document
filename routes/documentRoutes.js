@@ -162,7 +162,7 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
       );
 
       const institution = text(req.body.institutionName, 256);
-      const apiName = text(req.body.integrationType, 128);
+      const apiName = text(req.body.integrationType, 150);
 
       const documentTypeIds = ensureArray(
           req.body.documentTypeIds
@@ -194,6 +194,20 @@ router.post("/upload", checkAuth, upload.array("documents"), async (req, res) =>
 
       await client.query("BEGIN");
       transactionStarted = true;
+
+      const apiNameResult = await client.query(
+          `SELECT id
+           FROM api_name
+           WHERE api_name = $1
+           LIMIT 1`,
+          [apiName]
+      );
+
+      if (apiNameResult.rows.length === 0) {
+          throw new Error(
+              "API Name tidak terdaftar. Silakan pilih API Name yang tersedia."
+          );
+      }
 
       const timestamp = getWIBTimestamp();
 
@@ -1703,12 +1717,26 @@ router.post("/update_data",checkAuth,upload.fields([
 
             const apiName = text(
                 req.body.integrationType,
-                128
+                150
             );
 
             if (!institution || !apiName) {
                 throw new Error(
                     "Nama mitra dan API Name wajib diisi."
+                );
+            }
+
+            const apiNameResult = await db.query(
+                `SELECT id
+                 FROM api_name
+                 WHERE api_name = $1
+                 LIMIT 1`,
+                [apiName]
+            );
+
+            if (apiNameResult.rows.length === 0) {
+                throw new Error(
+                    "API Name tidak terdaftar. Silakan pilih API Name yang tersedia."
                 );
             }
 
