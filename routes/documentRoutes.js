@@ -1907,13 +1907,13 @@ router.post("/update_data",checkAuth,upload.fields([
                 if (customWorkflowDocumentIds.length > 0) {
                     await client.query(
                         `
-                        DELETE FROM integration_workflow_documents iwd
-                        WHERE iwd.id = ANY($1::bigint[])
-                          AND iwd.workflow_document_type_id IS NULL
+                        DELETE FROM integration_workflow_documents
+                        WHERE id = ANY($1::bigint[])
+                          AND workflow_document_type_id IS NULL
                           AND NOT EXISTS (
                               SELECT 1
                               FROM uploaded_documents ud
-                              WHERE ud.workflow_document_id = iwd.id
+                              WHERE ud.workflow_document_id = integration_workflow_documents.id
                           )
                         `,
                         [customWorkflowDocumentIds]
