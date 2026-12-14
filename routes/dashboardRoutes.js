@@ -343,10 +343,10 @@ router.get("/", checkAuth, async (req, res) => {
                                             </div>
 
                                             <small class="dashboard-workflow-count">
-                                                ${workflowProgress.completedRequired}
+                                                ${workflowProgress.uploadedDocuments}
                                                 of
-                                                ${workflowProgress.totalRequired}
-                                                required documents
+                                                ${workflowProgress.totalDocuments}
+                                                document types complete
                                             </small>
                                         </div>
                                     `
