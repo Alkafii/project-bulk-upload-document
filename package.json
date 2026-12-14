@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
-    "start": "node index.js"
+    "start": "node index.js",
+    "sea:build": "bash sea/build-rhel8.sh"
   },
   "dependencies": {
     "archiver": "^8.0.0",
