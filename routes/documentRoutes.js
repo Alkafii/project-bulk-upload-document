@@ -1242,7 +1242,7 @@ router.get("/update_data", checkAuth, async (req, res) => {
                                                 class="workflow-current-view"
                                             >
                                                 <i class="fas fa-eye mr-1"></i>
-                                                View Document
+                                                View
                                             </a>
 
                                         </div>
