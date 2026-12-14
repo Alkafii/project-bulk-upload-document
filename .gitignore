@@ -13,6 +13,3 @@ data/*.db-wal
 
 # SQLite database files and WAL sidecars with alternate extensions
 data/*.dber*
-
-# SEA build artifacts
-/dist/
