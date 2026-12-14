@@ -1172,12 +1172,8 @@ router.get("/update_data", checkAuth, async (req, res) => {
                     if (files.length === 0) {
                         documentHTML = `
                             <div class="workflow-current-document-empty">
-                                <span class="workflow-current-document-empty-status">
-                                    Not uploaded
-                                </span>
-                                <small>
-                                    This document is still required for this stage.
-                                </small>
+                                <i class="far fa-file"></i>
+                                <span>No file uploaded yet</span>
                             </div>
                         `;
                     }
