@@ -1160,6 +1160,9 @@ router.get("/update_data", checkAuth, async (req, res) => {
         if (workflowProgress) {
             for (const stage of workflowProgress.stages) {
 
+                // Reset document numbering for each workflow stage.
+                documentNumber = 0;
+
                 let stageHTML = "";
                 let stageFileCount = 0;
 
