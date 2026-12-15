@@ -27,7 +27,8 @@ router.get("/login", isAlreadyLoggedIn, (req, res) => {
         : "";
 
     res.render("login.ejs", {
-        errorMessage: req.flash("error")[0] || expiredMessage
+        errorMessage: req.flash("error")[0] || expiredMessage,
+        year: new Date().getFullYear()
     });
 });
 
