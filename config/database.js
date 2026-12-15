@@ -1,4 +1,5 @@
 import "dotenv/config";
+import fs from "node:fs";
 
 const databaseClient = (
     process.env.DB_CLIENT || "postgres"
@@ -29,12 +30,37 @@ if (databaseClient === "sqlite") {
 
     const { default: pg } = await import("pg");
 
+    // Managed PostgreSQL hosting may require TLS/SSL.
+    // Keep certificate verification enabled by default.
+    const sslEnabled = process.env.DB_SSL === "true";
+    let ssl;
+
+    if (sslEnabled) {
+        const sslOptions = {
+            rejectUnauthorized:
+                process.env.DB_SSL_REJECT_UNAUTHORIZED !== "false"
+        };
+
+        // Some providers (including managed PostgreSQL services)
+        // supply a CA certificate that should be used for verification.
+        if (process.env.DB_SSL_CA_PATH) {
+            sslOptions.ca = fs.readFileSync(
+                process.env.DB_SSL_CA_PATH,
+                "utf8"
+            );
+        }
+
+        ssl = sslOptions;
+    }
+
     db = new pg.Pool({
         host: process.env.DB_HOST,
         port: Number(process.env.DB_PORT) || 5432,
         database: process.env.DB_DATABASE,
         user: process.env.DB_USER,
         password: process.env.DB_PASSWORD,
+
+        ...(sslEnabled ? { ssl } : {}),
 
         options: "-c timezone=Asia/Jakarta",
 
