@@ -4946,8 +4946,6 @@ textarea:focus-visible {
     }
 }
 
-
-/* Subtle divider used inside configuration cards */
 .section-divider {
     width: 100%;
     height: 1px;

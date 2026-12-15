@@ -612,7 +612,6 @@
     }
 }
 
-/* ===== Dropzone pada modal Add Document ===== */
 .kanban-dropzone {
     position: relative;
     display: flex;
@@ -645,7 +644,6 @@
     background: #fff8f8;
 }
 
-/* Input asli tetap ada agar validasi "required" dan pengiriman form berjalan. */
 .kanban-dropzone-input {
     position: absolute;
     top: 0;
