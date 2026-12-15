@@ -22,6 +22,20 @@ if (!fs.existsSync(schemaPath)) {
     throw new Error("Schema SQLite tidak ditemukan.");
 }
 
+const workflowSchemaPath = path.resolve(
+    process.cwd(),
+    "database/schema.workflow.sqlite.sql"
+);
+
+if (!fs.existsSync(workflowSchemaPath)) {
+    throw new Error("Schema workflow SQLite tidak ditemukan.");
+}
+
+// Kolom "timestamp without time zone" berisi waktu WIB. Simpan teks aslinya
+// agar hasilnya sama dengan data yang ditulis aplikasi (getWIBTimestamp), bukan
+// hasil konversi zona waktu proses Node.
+pg.types.setTypeParser(1114, (value) => value);
+
 const pgPool = new Pool({
     host: process.env.PG_SOURCE_HOST || process.env.DB_HOST,
     port: Number(
@@ -47,14 +61,29 @@ sqlite.pragma("foreign_keys = ON");
 sqlite.pragma("busy_timeout = 10000");
 sqlite.pragma("journal_mode = WAL");
 
-const tableNames = [
+// Urutan mengikuti ketergantungan foreign key. Tabel workflow bersifat
+// opsional karena baru ada setelah migrasi PostgreSQL 002 dan 003 dijalankan.
+const optionalWorkflowTables = new Set([
+    "workflow_stages",
+    "workflow_document_types",
+    "integration_workflow_stages",
+    "integration_workflow_documents"
+]);
+
+const orderedTableNames = [
     "users",
     "api_name",
     "upload_config",
     "upload_allowed_extensions",
+    "workflow_stages",
+    "workflow_document_types",
     "upload_document",
+    "integration_workflow_stages",
+    "integration_workflow_documents",
     "uploaded_documents"
 ];
+
+let tableNames = orderedTableNames;
 
 function convertRow(table, row) {
     const converted = {};
@@ -132,6 +161,47 @@ async function migrate() {
         sqlite.exec(
             fs.readFileSync(schemaPath, "utf8")
         );
+
+        sqlite.exec(
+            fs.readFileSync(workflowSchemaPath, "utf8")
+        );
+
+        const uploadedDocumentColumns = sqlite
+            .pragma("table_info(uploaded_documents)")
+            .map(column => column.name);
+
+        if (!uploadedDocumentColumns.includes("workflow_document_id")) {
+            sqlite.exec(`
+                ALTER TABLE uploaded_documents
+                ADD COLUMN workflow_document_id INTEGER
+                    REFERENCES integration_workflow_documents(id)
+                    ON DELETE SET NULL
+            `);
+        }
+
+        const availableTables = [];
+
+        for (const table of orderedTableNames) {
+            if (!optionalWorkflowTables.has(table)) {
+                availableTables.push(table);
+                continue;
+            }
+
+            const exists = await pgPool.query(
+                "SELECT to_regclass($1) AS name",
+                [`public.${table}`]
+            );
+
+            if (exists.rows[0].name) {
+                availableTables.push(table);
+            } else {
+                console.log(
+                    `Tabel ${table} tidak ada di PostgreSQL, dilewati.`
+                );
+            }
+        }
+
+        tableNames = availableTables;
 
         for (const table of tableNames) {
             const result = sqlite.prepare(

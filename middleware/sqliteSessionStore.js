@@ -52,6 +52,33 @@ class SQLiteSessionStore extends session.Store {
             DELETE FROM user_sessions
             WHERE sid = ?
         `);
+
+        this.pruneExpiredSessions();
+
+        this.pruneTimer = setInterval(
+            () => this.pruneExpiredSessions(),
+            60 * 60 * 1000
+        );
+
+        // Jangan menahan proses Node agar tetap hidup hanya karena timer ini.
+        this.pruneTimer.unref();
+    }
+
+    pruneExpiredSessions() {
+        try {
+            if (!this.db?.open) return;
+
+            this.db.prepare(`
+                DELETE FROM user_sessions
+                WHERE julianday(expire) <= julianday('now')
+            `).run();
+
+        } catch (error) {
+            console.error(
+                "Gagal membersihkan session kedaluwarsa:",
+                error
+            );
+        }
     }
 
     getExpiry(sessionData) {
@@ -183,6 +210,8 @@ class SQLiteSessionStore extends session.Store {
     }
 
     close() {
+        clearInterval(this.pruneTimer);
+
         if (this.db?.open) {
             this.db.close();
         }

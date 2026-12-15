@@ -30,6 +30,13 @@ if (databaseClient === "sqlite") {
 
     const { default: pg } = await import("pg");
 
+    // Kolom "timestamp without time zone" berisi waktu WIB (lihat
+    // getWIBTimestamp dan opsi timezone di bawah). Tanpa parser ini, driver
+    // menganggapnya waktu lokal proses Node, sehingga jam di tampilan bergeser
+    // bila server tidak berzona Asia/Jakarta. Kembalikan teks apa adanya agar
+    // sama dengan mode SQLite; formatWIBDateTime membacanya sebagai WIB.
+    pg.types.setTypeParser(1114, (value) => value);
+
     // Managed PostgreSQL hosting may require TLS/SSL.
     // Keep certificate verification enabled by default.
     const sslEnabled = process.env.DB_SSL === "true";

@@ -358,8 +358,7 @@
     border-radius: 12px;
     box-shadow: 0 3px 12px rgba(35, 54, 78, .035);
 }
-.read-progress-heading,
-.read-progress-chart-heading {
+.read-progress-heading {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -379,8 +378,7 @@
     font-size: 19px;
     font-weight: 650;
 }
-.read-progress-heading p,
-.read-progress-chart-heading p {
+.read-progress-heading p {
     margin: 0;
     color: #7d8998;
     font-size: 12px;
@@ -467,8 +465,7 @@
     color: #7c8999;
     font-size: 11px;
 }
-.read-progress-track,
-.read-progress-bar-track {
+.read-progress-track {
     display: block;
     width: 100%;
     height: 7px;
@@ -479,8 +476,7 @@
 .read-progress-track {
     margin: 13px 0 8px;
 }
-.read-progress-track span,
-.read-progress-bar-track span {
+.read-progress-track span {
     display: block;
     height: 100%;
     border-radius: inherit;
@@ -546,7 +542,6 @@
     .read-progress-ring { flex-basis: 92px; width: 92px; height: 92px; }
     .read-progress-ring::before { width: 72px; height: 72px; }
     .read-progress-ring-inner strong { font-size: 21px; }
-    .read-progress-chart { padding: 15px 13px; }
 }
 
 .read-kanban-column,
@@ -615,4 +610,159 @@
     .read-kanban-board-card .read-kanban-section-heading {
         align-items: flex-start;
     }
+}
+
+/* ===== Dropzone pada modal Add Document ===== */
+.kanban-dropzone {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 132px;
+    padding: 18px 16px;
+    border: 1.5px dashed #b8cce5;
+    border-radius: 10px;
+    background: #f8faff;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.kanban-dropzone:hover,
+.kanban-dropzone.is-dragover {
+    border-color: var(--primary, #087bfa);
+    background: #f0f6ff;
+}
+.kanban-dropzone.is-dragover {
+    box-shadow: 0 0 0 3px rgba(8, 123, 250, .12);
+}
+.kanban-dropzone.has-file {
+    border-style: solid;
+    border-color: #cfe0f5;
+    background: #fff;
+}
+.kanban-dropzone.has-error {
+    border-color: #e5484d;
+    background: #fff8f8;
+}
+
+/* Input asli tetap ada agar validasi "required" dan pengiriman form berjalan. */
+.kanban-dropzone-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.kanban-dropzone-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #334155;
+    font: inherit;
+    cursor: pointer;
+}
+.kanban-dropzone-empty[hidden],
+.kanban-dropzone-selected[hidden],
+.kanban-dropzone-error[hidden] {
+    display: none;
+}
+.kanban-dropzone-empty:focus {
+    outline: 0;
+}
+.kanban-dropzone-empty:focus-visible {
+    outline: 2px solid var(--primary, #087bfa);
+    outline-offset: 6px;
+    border-radius: 8px;
+}
+.kanban-dropzone-empty strong {
+    font-size: 13px;
+    font-weight: 700;
+}
+.kanban-dropzone-sub {
+    margin-top: 2px;
+    color: #8290a3;
+    font-size: 11px;
+}
+.kanban-dropzone-icon,
+.kanban-dropzone-file-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    background: #eaf3ff;
+    color: var(--primary, #087bfa);
+}
+.kanban-dropzone-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 9px;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.kanban-dropzone-selected {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+}
+.kanban-dropzone-file-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 18px;
+}
+.kanban-dropzone-file-info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.kanban-dropzone-file-info strong {
+    display: block;
+    overflow: hidden;
+    color: #29394d;
+    font-size: 13px;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.kanban-dropzone-file-info small {
+    color: #8490a0;
+    font-size: 11px;
+}
+.kanban-dropzone-remove {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #8490a0;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+.kanban-dropzone-remove:hover {
+    background: #fdecec;
+    color: #d93c3c;
+}
+.kanban-dropzone-remove:focus-visible {
+    outline: 2px solid var(--primary, #087bfa);
+    outline-offset: 2px;
+}
+.kanban-dropzone-error {
+    margin-top: 8px;
+    color: #d93c3c;
+    font-size: 12px;
+    line-height: 1.5;
 }

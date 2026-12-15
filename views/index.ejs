@@ -553,7 +553,7 @@
                     .forEach((row, currentIdx) => {
                         row.hidden = false;
 
-                        const indexSpan = row.cells[0].querySelector(".text-muted");
+                        const indexSpan = row.cells[0].querySelector(".row-index");
 
                         if (indexSpan) {
                             indexSpan.textContent = startIndex + currentIdx + 1;

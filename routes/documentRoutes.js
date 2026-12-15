@@ -617,8 +617,31 @@ router.get("/read_data", checkAuth, async (req, res) => {
       [id]
     );
 
+    // Batas upload hanya dipakai untuk petunjuk dan pemeriksaan awal di
+    // dropzone. Validasi sebenarnya tetap dilakukan server saat upload,
+    // sehingga kegagalan membaca konfigurasi tidak boleh menggagalkan halaman.
+    let uploadLimits = null;
+
+    try {
+      const uploadConfig = await getUploadConfig();
+
+      uploadLimits = {
+        allowedExtensions: uploadConfig.allowedExtensions,
+        allowedAccept: uploadConfig.allowedAccept,
+        allowedFormatLabel: uploadConfig.allowedFormatLabel,
+        maxMB: uploadConfig.maxMB,
+        maxFileSize: uploadConfig.maxFileSize
+      };
+    } catch (configError) {
+      console.error(
+        "GET /read_data: gagal membaca konfigurasi upload:",
+        configError
+      );
+    }
+
     return res.render("read_data.ejs", {
       integration,
+      uploadLimits,
       stages,
       documentTypesByStage,
       totalDocuments: Number(summaryResult.rows[0].total_documents),
@@ -645,40 +668,43 @@ router.get("/read_data", checkAuth, async (req, res) => {
 });
 
 
-function verifyReadDataUploadCsrf(req, res, next) {
+async function verifyReadDataUploadCsrf(req, res, next) {
     const submittedToken = req.body?._csrf;
     const sessionToken = req.session?.csrfToken;
 
-    if (
-        typeof submittedToken !== "string" ||
-        typeof sessionToken !== "string"
-    ) {
-        req.flash("error", "Permintaan tidak valid. Silakan muat ulang halaman.");
-        const integrationId = Number(req.body?.integrationId);
-        return res.redirect(
-            Number.isSafeInteger(integrationId) && integrationId > 0
-                ? `/read_data?id=${integrationId}`
-                : "/"
-        );
-    }
+    const integrationId = Number(req.body?.integrationId);
+    const redirectUrl =
+        Number.isSafeInteger(integrationId) && integrationId > 0
+            ? `/read_data?id=${integrationId}`
+            : "/";
 
-    const submittedBuffer = Buffer.from(submittedToken);
-    const sessionBuffer = Buffer.from(sessionToken);
+    let valid = false;
 
     if (
-        submittedBuffer.length !== sessionBuffer.length ||
-        !timingSafeEqual(submittedBuffer, sessionBuffer)
+        typeof submittedToken === "string" &&
+        typeof sessionToken === "string"
     ) {
-        req.flash("error", "Token keamanan tidak valid. Silakan muat ulang halaman.");
-        const integrationId = Number(req.body?.integrationId);
-        return res.redirect(
-            Number.isSafeInteger(integrationId) && integrationId > 0
-                ? `/read_data?id=${integrationId}`
-                : "/"
-        );
+        const submittedBuffer = Buffer.from(submittedToken);
+        const sessionBuffer = Buffer.from(sessionToken);
+
+        valid =
+            submittedBuffer.length === sessionBuffer.length &&
+            timingSafeEqual(submittedBuffer, sessionBuffer);
     }
 
-    return next();
+    if (valid) {
+        return next();
+    }
+
+    // Multer sudah menulis file ke folder sementara sebelum token diperiksa.
+    await cleanupTemporaryFiles(req.files || []);
+
+    req.flash(
+        "error",
+        "Token keamanan tidak valid. Silakan muat ulang halaman."
+    );
+
+    return res.redirect(redirectUrl);
 }
 
 router.post(
@@ -777,30 +803,56 @@ router.post(
       await client.query("BEGIN");
       transactionStarted = true;
 
-      const workflowDocumentResult = await client.query(
-        `
-        INSERT INTO integration_workflow_documents (
-          integration_workflow_stage_id,
-          workflow_document_type_id,
-          document_name_snapshot,
-          is_required_snapshot
-        )
-        VALUES ($1, $2, $3, FALSE)
-        ON CONFLICT (
-          integration_workflow_stage_id,
-          document_name_snapshot
-        )
-        DO UPDATE SET
-          workflow_document_type_id = COALESCE(
-            integration_workflow_documents.workflow_document_type_id,
-            EXCLUDED.workflow_document_type_id
-          )
-        RETURNING id
-        `,
-        [stageSnapshotId, documentTypeId, displayName]
-      );
+      let workflowDocumentId = null;
 
-      const workflowDocumentId = workflowDocumentResult.rows[0].id;
+      // Jika jenis dokumen master dipilih, pakai baris workflow yang sudah
+      // ada. Nama tampilan kustom hanya disimpan pada baris file, supaya
+      // tidak terbentuk baris workflow ganda untuk jenis yang sama.
+      if (documentTypeId !== null) {
+        const existingWorkflowDocument = await client.query(
+          `
+          SELECT id
+          FROM integration_workflow_documents
+          WHERE integration_workflow_stage_id = $1
+            AND workflow_document_type_id = $2
+          ORDER BY id ASC
+          LIMIT 1
+          `,
+          [stageSnapshotId, documentTypeId]
+        );
+
+        workflowDocumentId =
+          existingWorkflowDocument.rows[0]?.id ?? null;
+      }
+
+      if (workflowDocumentId === null) {
+        const snapshotName = selectedType?.document_name || displayName;
+
+        const workflowDocumentResult = await client.query(
+          `
+          INSERT INTO integration_workflow_documents (
+            integration_workflow_stage_id,
+            workflow_document_type_id,
+            document_name_snapshot,
+            is_required_snapshot
+          )
+          VALUES ($1, $2, $3, FALSE)
+          ON CONFLICT (
+            integration_workflow_stage_id,
+            document_name_snapshot
+          )
+          DO UPDATE SET
+            workflow_document_type_id = COALESCE(
+              integration_workflow_documents.workflow_document_type_id,
+              EXCLUDED.workflow_document_type_id
+            )
+          RETURNING id
+          `,
+          [stageSnapshotId, documentTypeId, snapshotName]
+        );
+
+        workflowDocumentId = workflowDocumentResult.rows[0].id;
+      }
 
       const metadata = await writeUploadedFile(files[0], folderPath);
       storedPath = path.join(folderPath, metadata.stored_filename);
@@ -1670,6 +1722,28 @@ router.post("/update_data",checkAuth,upload.fields([
                 throw new Error("ID dokumen yang akan dihapus tidak valid.");
             }
 
+            const replacementIds = ensureArray(
+                req.body.replacementDocumentIds
+            ).map(value => Number(value));
+
+            if (
+                replacementIds.length !== replacementFiles.length ||
+                replacementIds.some(value =>
+                    !Number.isSafeInteger(value) || value <= 0
+                ) ||
+                new Set(replacementIds).size !== replacementIds.length
+            ) {
+                throw new Error(
+                    "Data dokumen pengganti tidak valid."
+                );
+            }
+
+            if (replacementIds.some(value => deleteIds.includes(value))) {
+                throw new Error(
+                    "Dokumen yang sama tidak bisa dihapus dan diganti sekaligus."
+                );
+            }
+
             const totalFiles = [
                 ...newFiles,
                 ...replacementFiles
@@ -2240,7 +2314,7 @@ router.post("/delete_file", checkAuth, async (req, res) => {
 
         const documentResult = await client.query(
             `
-            SELECT id, stored_filename
+            SELECT id, stored_filename, workflow_document_id
             FROM uploaded_documents
             WHERE id = $1
               AND upload_document_id = $2
@@ -2313,6 +2387,24 @@ router.post("/delete_file", checkAuth, async (req, res) => {
             `,
             [docId, id]
         );
+
+        // Dokumen kustom tanpa file tersisa tidak boleh menggantung di
+        // workflow, karena akan membuat stage tidak pernah selesai.
+        if (document.workflow_document_id) {
+            await client.query(
+                `
+                DELETE FROM integration_workflow_documents
+                WHERE id = $1
+                  AND workflow_document_type_id IS NULL
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM uploaded_documents ud
+                      WHERE ud.workflow_document_id = $1
+                  )
+                `,
+                [document.workflow_document_id]
+            );
+        }
 
         await client.query(
             `

@@ -20,12 +20,18 @@ import {
     timingSafeEqual
 } from "node:crypto";
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 
 app.set("view engine", "ejs");
+app.set("views", path.join(projectRoot, "views"));
 
-app.use(express.static("public"));
+app.use(express.static(path.join(projectRoot, "public")));
 
 app.use(
     bodyParser.urlencoded({
@@ -103,11 +109,32 @@ app.use((req, res, next) => {
         req.get("X-CSRF-Token") ||
         req.body?._csrf;
 
+    const rejectCsrf = (message) => {
+        if (req.get("X-Requested-With") === "XMLHttpRequest") {
+            // Sesi yang sudah habis menghasilkan token baru, sehingga token
+            // lama pasti tidak cocok. Beri tahu klien dengan pesan yang jelas.
+            if (!req.session?.userId) {
+                return res.status(401).json({
+                    success: false,
+                    message: "Sesi Anda telah berakhir. Silakan login kembali.",
+                    redirectUrl: "/login?expired=1"
+                });
+            }
+
+            return res.status(403).json({
+                success: false,
+                message
+            });
+        }
+
+        return res.status(403).send(message);
+    };
+
     if (
         typeof submittedToken !== "string" ||
         typeof req.session.csrfToken !== "string"
     ) {
-        return res.status(403).send(
+        return rejectCsrf(
             "Permintaan tidak valid. Silakan muat ulang halaman."
         );
     }
@@ -119,7 +146,7 @@ app.use((req, res, next) => {
         submittedBuffer.length !== sessionBuffer.length ||
         !timingSafeEqual(submittedBuffer, sessionBuffer)
     ) {
-        return res.status(403).send(
+        return rejectCsrf(
             "Token keamanan tidak valid. Silakan muat ulang halaman."
         );
     }

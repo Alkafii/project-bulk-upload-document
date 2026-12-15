@@ -1,15 +1,22 @@
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const databasePath = path.resolve(
     process.cwd(),
     process.env.SQLITE_PATH || "./data/bulk_upload_dev.db"
 );
 
-const schemaPath = path.resolve(
-    process.cwd(),
-    "database/schema.sqlite.sql"
+const projectRoot = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    ".."
+);
+
+const schemaPath = path.join(
+    projectRoot,
+    "database",
+    "schema.sqlite.sql"
 );
 
 fs.mkdirSync(path.dirname(databasePath), {
@@ -38,6 +45,42 @@ mainConnection.pragma("journal_mode = WAL");
 mainConnection.exec(
     fs.readFileSync(schemaPath, "utf8")
 );
+
+const workflowSchemaPath = path.join(
+    projectRoot,
+    "database",
+    "schema.workflow.sqlite.sql"
+);
+
+if (!fs.existsSync(workflowSchemaPath)) {
+    throw new Error(
+        `Schema workflow SQLite tidak ditemukan: ${workflowSchemaPath}`
+    );
+}
+
+mainConnection.exec(
+    fs.readFileSync(workflowSchemaPath, "utf8")
+);
+
+// Database SQLite lama belum punya kolom ini, dan CREATE TABLE IF NOT EXISTS
+// tidak menambahkannya.
+const uploadedDocumentColumns = mainConnection
+    .pragma("table_info(uploaded_documents)")
+    .map(column => column.name);
+
+if (!uploadedDocumentColumns.includes("workflow_document_id")) {
+    mainConnection.exec(`
+        ALTER TABLE uploaded_documents
+        ADD COLUMN workflow_document_id INTEGER
+            REFERENCES integration_workflow_documents(id)
+            ON DELETE SET NULL
+    `);
+}
+
+mainConnection.exec(`
+    CREATE INDEX IF NOT EXISTS idx_uploaded_documents_workflow_document
+        ON uploaded_documents(workflow_document_id)
+`);
 
 
 function normalizeQuery(sql, params = []) {

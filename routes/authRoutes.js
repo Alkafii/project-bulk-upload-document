@@ -10,6 +10,8 @@ import {
 
 const router = express.Router();
 
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync("dummy-password-for-timing", 10);
+
 const WINDOW_MINUTES = 15;
 const WINDOW_LIMIT = 20;
 
@@ -45,7 +47,15 @@ router.post("/login", loginLimiter, async (req, res) => {
         );
 
     const user = result.rows[0];
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+
+    // Tetap jalankan bcrypt saat user tidak ada agar waktu respons sama
+    // dan username yang valid tidak bisa ditebak dari selisih waktu.
+    const passwordMatches = await bcrypt.compare(
+      password,
+      user ? user.password : DUMMY_PASSWORD_HASH
+    );
+
+    if (!user || !passwordMatches) {
       req.flash("error", "Username atau password salah.");
       return res.redirect("/login");
     }
@@ -85,7 +95,12 @@ router.post("/login", loginLimiter, async (req, res) => {
 router.post("/logout", (req, res) => {
   req.session.destroy(err => {
     if (err) return res.status(500).send("Gagal logout.");
-    res.clearCookie("connect.sid");
+    res.clearCookie("connect.sid", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/"
+    });
     res.redirect("/login");
   });
 });

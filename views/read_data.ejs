@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link rel="stylesheet" href="/style/style.css">
-    <link rel="stylesheet" href="/style/read-data-kanban.css?v=20261213-layout-normalized">
+    <link rel="stylesheet" href="/style/read-data-kanban.css?v=20261214-kanban-dropzone">
 </head>
 <body class="bg-light">
     <% const showWorkflow = typeof hasWorkflow !== "undefined"
@@ -253,12 +253,52 @@
                                 <small class="form-text text-muted">Enter a name to customize the display name or choose Other Document. This name applies only to this integration.</small>
                             </div>
                             <div class="form-group mb-0">
-                                <label for="kanbanDocumentFile">Choose File <span class="text-danger">*</span></label>
-                                <div class="custom-file">
-                                    <input type="file" class="custom-file-input" id="kanbanDocumentFile" name="documentFile" required>
-                                    <label class="custom-file-label" for="kanbanDocumentFile">Choose a file</label>
+                                <label id="kanbanDropzoneLabel" for="kanbanDocumentFile">Choose File <span class="text-danger">*</span></label>
+                                <div
+                                    class="kanban-dropzone"
+                                    id="kanbanDropzone"
+                                    <% if (uploadLimits) { %>data-allowed-extensions="<%= uploadLimits.allowedExtensions.join(',') %>"
+                                    data-max-file-size="<%= uploadLimits.maxFileSize %>"
+                                    data-max-mb="<%= uploadLimits.maxMB %>"
+                                    data-format-label="<%= uploadLimits.allowedFormatLabel %>"<% } %>
+                                >
+                                    <input
+                                        type="file"
+                                        class="kanban-dropzone-input"
+                                        id="kanbanDocumentFile"
+                                        name="documentFile"
+                                        tabindex="-1"
+                                        <% if (uploadLimits) { %>accept="<%= uploadLimits.allowedAccept %>"<% } %>
+                                        required
+                                    >
+
+                                    <button type="button" class="kanban-dropzone-empty" id="kanbanDropzoneEmpty" aria-describedby="kanbanDropzoneHint">
+                                        <span class="kanban-dropzone-icon" aria-hidden="true"><i class="fas fa-cloud-upload-alt"></i></span>
+                                        <strong>Drag and drop a file here</strong>
+                                        <span class="kanban-dropzone-sub">or click to browse</span>
+                                    </button>
+
+                                    <div class="kanban-dropzone-selected" id="kanbanDropzoneSelected" hidden>
+                                        <span class="kanban-dropzone-file-icon" aria-hidden="true"><i class="far fa-file-alt"></i></span>
+                                        <div class="kanban-dropzone-file-info">
+                                            <strong id="kanbanFileName"></strong>
+                                            <small id="kanbanFileSize"></small>
+                                        </div>
+                                        <button type="button" class="kanban-dropzone-remove" id="kanbanFileRemove" aria-label="Remove selected file">
+                                            <i class="fas fa-times" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
                                 </div>
-                                <small class="form-text text-muted">File size and format limits follow the administrator’s upload settings.</small>
+
+                                <div class="kanban-dropzone-error" id="kanbanDropzoneError" role="alert" hidden></div>
+
+                                <small class="form-text text-muted" id="kanbanDropzoneHint">
+                                    <% if (uploadLimits) { %>
+                                        Formats: <%= uploadLimits.allowedFormatLabel %>. Max <%= uploadLimits.maxMB %> MB per file. One file per upload.
+                                    <% } else { %>
+                                        One file per upload.
+                                    <% } %>
+                                </small>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -329,10 +369,187 @@
 
             stageSelect.addEventListener("change", filterDocumentTypes);
             typeSelect.addEventListener("change", updateCustomNameRequirement);
+            // ---- Dropzone file (satu file per unggahan) ----
+            const dropzone = document.getElementById("kanbanDropzone");
+            const selectedState = document.getElementById("kanbanDropzoneSelected");
+            const emptyState = document.getElementById("kanbanDropzoneEmpty");
+            const fileNameLabel = document.getElementById("kanbanFileName");
+            const fileSizeLabel = document.getElementById("kanbanFileSize");
+            const removeFileButton = document.getElementById("kanbanFileRemove");
+            const errorBox = document.getElementById("kanbanDropzoneError");
+
+            const allowedExtensions = (dropzone.dataset.allowedExtensions || "")
+                .split(",")
+                .map(function (item) { return item.trim().toLowerCase(); })
+                .filter(Boolean);
+            const maxFileSize = Number(dropzone.dataset.maxFileSize) || 0;
+            const maxMB = dropzone.dataset.maxMb || "";
+            const formatLabel = dropzone.dataset.formatLabel || "";
+
+            function formatFileSize(bytes) {
+                return bytes < 1048576
+                    ? (bytes / 1024).toFixed(1) + " KB"
+                    : (bytes / 1048576).toFixed(2) + " MB";
+            }
+
+            function showFileError(message) {
+                errorBox.textContent = message;
+                errorBox.hidden = false;
+                dropzone.classList.add("has-error");
+            }
+
+            function clearFileError() {
+                errorBox.textContent = "";
+                errorBox.hidden = true;
+                dropzone.classList.remove("has-error");
+            }
+
+            function renderFileSelection() {
+                const file = fileInput.files[0];
+
+                if (file) {
+                    fileNameLabel.textContent = file.name;
+                    fileNameLabel.title = file.name;
+                    fileSizeLabel.textContent = formatFileSize(file.size);
+                    selectedState.hidden = false;
+                    emptyState.hidden = true;
+                    dropzone.classList.add("has-file");
+                } else {
+                    fileNameLabel.textContent = "";
+                    fileSizeLabel.textContent = "";
+                    selectedState.hidden = true;
+                    emptyState.hidden = false;
+                    dropzone.classList.remove("has-file");
+                }
+            }
+
+            // Pemeriksaan awal agar pengguna langsung tahu. Validasi yang
+            // berlaku tetap dilakukan server saat file diunggah.
+            function validateSelectedFile(file) {
+                const dotIndex = file.name.lastIndexOf(".");
+                const extension = dotIndex >= 0
+                    ? file.name.slice(dotIndex).toLowerCase()
+                    : "";
+
+                if (allowedExtensions.length > 0 && !allowedExtensions.includes(extension)) {
+                    return "Format file yang diperbolehkan hanya " + formatLabel + ".";
+                }
+
+                if (file.size === 0) {
+                    return "File tidak boleh kosong.";
+                }
+
+                if (maxFileSize > 0 && file.size > maxFileSize) {
+                    return "Ukuran maksimal setiap file adalah " + maxMB + " MB.";
+                }
+
+                return "";
+            }
+
+            function clearSelectedFile() {
+                fileInput.value = "";
+                renderFileSelection();
+            }
+
+            function applyDroppedFile(file) {
+                const message = validateSelectedFile(file);
+
+                if (message) {
+                    clearSelectedFile();
+                    showFileError(message);
+                    return;
+                }
+
+                try {
+                    const transfer = new DataTransfer();
+                    transfer.items.add(file);
+                    fileInput.files = transfer.files;
+                } catch (error) {
+                    clearSelectedFile();
+                    showFileError("Browser ini tidak mendukung drag and drop. Klik area ini untuk memilih file.");
+                    return;
+                }
+
+                clearFileError();
+                renderFileSelection();
+            }
+
             fileInput.addEventListener("change", function () {
-                const label = fileInput.nextElementSibling;
-                label.textContent = fileInput.files.length ? fileInput.files[0].name : "Choose a file";
+                const file = fileInput.files[0];
+
+                if (!file) {
+                    clearFileError();
+                    renderFileSelection();
+                    return;
+                }
+
+                const message = validateSelectedFile(file);
+
+                if (message) {
+                    clearSelectedFile();
+                    showFileError(message);
+                    return;
+                }
+
+                clearFileError();
+                renderFileSelection();
             });
+
+            dropzone.addEventListener("click", function (event) {
+                if (
+                    event.target === fileInput ||
+                    event.target.closest("#kanbanFileRemove")
+                ) {
+                    return;
+                }
+
+                fileInput.click();
+            });
+
+            removeFileButton.addEventListener("click", function () {
+                clearFileError();
+                clearSelectedFile();
+                emptyState.focus();
+            });
+
+            ["dragenter", "dragover"].forEach(function (eventName) {
+                dropzone.addEventListener(eventName, function (event) {
+                    event.preventDefault();
+                    dropzone.classList.add("is-dragover");
+                });
+            });
+
+            dropzone.addEventListener("dragleave", function (event) {
+                if (!dropzone.contains(event.relatedTarget)) {
+                    dropzone.classList.remove("is-dragover");
+                }
+            });
+
+            dropzone.addEventListener("drop", function (event) {
+                event.preventDefault();
+                dropzone.classList.remove("is-dragover");
+
+                const droppedFiles = event.dataTransfer ? event.dataTransfer.files : [];
+
+                if (droppedFiles.length === 0) {
+                    return;
+                }
+
+                if (droppedFiles.length > 1) {
+                    showFileError("Pilih tepat satu file untuk setiap proses upload.");
+                    return;
+                }
+
+                applyDroppedFile(droppedFiles[0]);
+            });
+
+            $("#addDocumentModal").on("hidden.bs.modal", function () {
+                clearFileError();
+                clearSelectedFile();
+                dropzone.classList.remove("is-dragover");
+            });
+
+            renderFileSelection();
 
             form.addEventListener("submit", function () {
                 submitButton.disabled = true;

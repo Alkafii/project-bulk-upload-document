@@ -13,14 +13,28 @@ import {
     STORAGE_ROOT
 } from "../config/storage.js";
 
+function respondSessionEnded(req, res) {
+  // Request fetch/AJAX tidak bisa memproses redirect ke halaman HTML login,
+  // sehingga dijawab JSON agar pesan sesi berakhir tampil dengan benar.
+  if (req.get("X-Requested-With") === "XMLHttpRequest") {
+    return res.status(401).json({
+      success: false,
+      message: "Sesi Anda telah berakhir. Silakan login kembali.",
+      redirectUrl: "/login?expired=1"
+    });
+  }
+
+  return res.redirect("/login");
+}
+
 function checkAuth(req, res, next) {
   if (req.session?.userId) return next();
-  return res.redirect("/login");
+  return respondSessionEnded(req, res);
 }
 
 function checkAdmin(req, res, next) {
     if (!req.session?.userId) {
-        return res.redirect("/login");
+        return respondSessionEnded(req, res);
     }
 
     if (req.session.role !== "admin") {

@@ -65,6 +65,66 @@ async function seedDatabase() {
             );
         }
 
+        const workflow = [
+            {
+                name: "Initials Integration",
+                documents: [
+                    "Form Pendaftaran API",
+                    "Memo Bisnis",
+                    "BRD"
+                ]
+            },
+            {
+                name: "SIT",
+                documents: ["Outline SIT", "Form Deployment"]
+            },
+            {
+                name: "UAT",
+                documents: ["BA UAT"]
+            },
+            {
+                name: "ASPI Verification",
+                documents: [
+                    "Surat Permohonan Integrasi",
+                    "Uji Devsite",
+                    "Uji Fungsi"
+                ]
+            },
+            {
+                name: "Migrasi Production",
+                documents: ["Memo Migrasi", "Surat Rekomendasi ASPI"]
+            }
+        ];
+
+        for (let index = 0; index < workflow.length; index++) {
+            const stage = workflow[index];
+
+            await db.query(
+                `INSERT OR IGNORE INTO workflow_stages (name, stage_order)
+                 VALUES ($1, $2)`,
+                [stage.name, index + 1]
+            );
+
+            const stageRow = (
+                await db.query(
+                    `SELECT id FROM workflow_stages WHERE name = $1`,
+                    [stage.name]
+                )
+            ).rows[0];
+
+            for (const documentName of stage.documents) {
+                await db.query(
+                    `INSERT OR IGNORE INTO workflow_document_types (
+                        stage_id,
+                        document_name,
+                        is_required
+                    )
+                    VALUES ($1, $2, 1)`,
+                    [stageRow.id, documentName]
+                );
+            }
+        }
+
         const adminUsername =
             process.env.ADMIN_USERNAME || "admin";
 
@@ -113,6 +173,8 @@ async function seedDatabase() {
             "api_name",
             "upload_allowed_extensions",
             "upload_config",
+            "workflow_stages",
+            "workflow_document_types",
             "upload_document",
             "uploaded_documents",
             "user_sessions"
