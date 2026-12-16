@@ -1,5 +1,5 @@
 import session from "express-session";
-import Database from "better-sqlite3";
+import Database from "../config/sqliteDriver.js";
 import fs from "node:fs";
 import path from "node:path";
 

@@ -14,8 +14,6 @@ import {
 } from "../config/storage.js";
 
 function respondSessionEnded(req, res) {
-  // Request fetch/AJAX tidak bisa memproses redirect ke halaman HTML login,
-  // sehingga dijawab JSON agar pesan sesi berakhir tampil dengan benar.
   if (req.get("X-Requested-With") === "XMLHttpRequest") {
     return res.status(401).json({
       success: false,

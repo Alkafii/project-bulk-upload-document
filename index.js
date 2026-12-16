@@ -9,7 +9,7 @@ import {
     flashMiddleware
 } from "./middleware/session.js";
 
-import documentRoutes from "./routes/routes.js";
+import appRoutes from "./routes/routes.js";
 
 import {
     getUploadMessage
@@ -97,7 +97,6 @@ app.use((req, res, next) => {
         return next();
     }
 
-    // Multipart form /read_data/upload divalidasi setelah Multer membaca _csrf.
     if (
         req.method === "POST" &&
         req.path === "/read_data/upload"
@@ -111,8 +110,6 @@ app.use((req, res, next) => {
 
     const rejectCsrf = (message) => {
         if (req.get("X-Requested-With") === "XMLHttpRequest") {
-            // Sesi yang sudah habis menghasilkan token baru, sehingga token
-            // lama pasti tidak cocok. Beri tahu klien dengan pesan yang jelas.
             if (!req.session?.userId) {
                 return res.status(401).json({
                     success: false,
@@ -156,11 +153,9 @@ app.use((req, res, next) => {
 
 app.use(flashMiddleware);
 
-app.use(documentRoutes);
+app.use(appRoutes);
 
 app.use((err, req, res, next) => {
-    // Validasi upload yang ditolak (mis. ekstensi/ukuran file) adalah
-    // kesalahan input pengguna, bukan application error yang perlu dicetak.
     const isExpectedUploadError =
         req.path === "/read_data/upload" &&
         (err instanceof multer.MulterError || err.status === 400);
@@ -215,8 +210,6 @@ app.use((err, req, res, next) => {
         return next(err);
     }
 
-    // Error pada upload Kanban harus kembali ke detail integrasi agar
-    // pesan tampil melalui partial alerts.ejs.
     if (req.path === "/read_data/upload") {
         const integrationId = Number(req.body?.integrationId);
 
@@ -238,8 +231,6 @@ app.use((err, req, res, next) => {
         });
     }
 
-    // Jangan mengalihkan error saat membuka halaman detail ke halaman upload.
-    // Error tetap dicatat di terminal agar penyebab aslinya bisa diperiksa.
     if (req.path === "/read_data") {
         return res.status(statusCode).send(
             "Gagal membuka halaman detail integrasi. Periksa pesan error di terminal server."
@@ -262,6 +253,25 @@ app.use((err, req, res, next) => {
     return res.redirect(redirect);
 });
 
-app.listen(port, () => {
+app.listen(port, (error) => {
+    if (error) {
+        if (error.code === "EADDRINUSE") {
+            console.error(
+                `Server gagal berjalan: port ${port} sedang dipakai aplikasi lain.\n` +
+                "Ubah nilai PORT di file .env (misalnya PORT=3001), " +
+                "atau hentikan aplikasi yang memakai port tersebut."
+            );
+        } else if (error.code === "EACCES") {
+            console.error(
+                `Server gagal berjalan: tidak punya izin memakai port ${port}. ` +
+                "Gunakan port di atas 1024 atau jalankan dengan izin yang sesuai."
+            );
+        } else {
+            console.error("Server gagal berjalan:", error);
+        }
+
+        process.exit(1);
+    }
+
     console.log(`Server berjalan di http://localhost:${port}`);
 });
