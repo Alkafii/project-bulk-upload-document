@@ -252,7 +252,7 @@
                                 <input type="text" class="form-control" id="customDocumentName" name="customDocumentName" maxlength="255" placeholder="Leave blank to use the document type name">
                                 <small class="form-text text-muted">Enter a name to customize the display name or choose Other Document. This name applies only to this integration.</small>
                             </div>
-                            <div class="form-group mb-0">
+                            <div class="form-group mb-3">
                                 <label id="kanbanDropzoneLabel" for="kanbanDocumentFile">Choose File <span class="text-danger">*</span></label>
                                 <div
                                     class="kanban-dropzone"
@@ -271,6 +271,7 @@
                                         <% if (uploadLimits) { %>accept="<%= uploadLimits.allowedAccept %>"<% } %>
                                         required
                                     >
+
 
                                     <button type="button" class="kanban-dropzone-empty" id="kanbanDropzoneEmpty" aria-describedby="kanbanDropzoneHint">
                                         <span class="kanban-dropzone-icon" aria-hidden="true"><i class="fas fa-cloud-upload-alt"></i></span>
@@ -300,6 +301,9 @@
                                     <% } %>
                                 </small>
                             </div>
+
+                            <%- include('./partials/little_information.ejs') %>
+
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
