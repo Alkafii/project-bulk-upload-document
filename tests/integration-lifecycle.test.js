@@ -475,6 +475,38 @@ describe("siklus hidup integrasi: upload, akses, edit, hapus", () => {
         });
     });
 
+    describe("accordion 'Current Documents' di halaman edit", () => {
+        // Mengembalikan setiap accordion stage beserta status buka-tutupnya.
+        const readAccordions = async (client, integrationId) => {
+            const html = await (await client.req("GET", `/update_data?id=${integrationId}`)).text();
+
+            return [...html.matchAll(/<details\s+class="ud-stage-accordion([^"]*)"\s*([^>]*)>/g)].map((match) => ({
+                classes: match[1].trim(),
+                open: /\bopen\b/.test(match[2])
+            }));
+        };
+
+        test("workflow selesai: seluruh stage tertutup, termasuk stage terakhir", async () => {
+            const accordions = await readAccordions(userB, integrationB.id);
+
+            assert.equal(accordions.length, 5);
+            assert.ok(accordions.every((item) => item.classes.includes("is-completed")));
+            assert.deepEqual(
+                accordions.filter((item) => item.open),
+                [],
+                "tidak boleh ada accordion yang terbuka saat workflow selesai"
+            );
+        });
+
+        test("workflow berjalan: hanya stage aktif yang terbuka", async () => {
+            const accordions = await readAccordions(userA, integrationA.id);
+            const opened = accordions.filter((item) => item.open);
+
+            assert.equal(opened.length, 1);
+            assert.ok(opened[0].classes.includes("is-active"));
+        });
+    });
+
     describe("hapus integrasi", () => {
         test("hapus integrasi menghapus data turunan dan folder fisik", async () => {
             const folder = path.join(app.uploadRoot, integrationB.folder_name);

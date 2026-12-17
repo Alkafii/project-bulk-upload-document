@@ -284,16 +284,10 @@ router.get("/update_data", checkAuth, async (req, res) => {
                     `;
                 }
 
-                const lastStage = workflowProgress.stages[
-                    workflowProgress.stages.length - 1
-                ];
-
-                const shouldOpenStage =
-                    stage.status === "IN_PROGRESS" ||
-                    (
-                        workflowProgress.isCompleted &&
-                        String(stage.id) === String(lastStage.id)
-                    );
+                // Hanya stage yang sedang berjalan yang terbuka. Saat seluruh
+                // dokumen sudah lengkap tidak ada stage berstatus IN_PROGRESS,
+                // sehingga semua stage (termasuk yang terakhir) tertutup.
+                const shouldOpenStage = stage.status === "IN_PROGRESS";
 
                 let stageStatusLabel = "Not Started";
                 let stageStatusClass = "is-pending";
