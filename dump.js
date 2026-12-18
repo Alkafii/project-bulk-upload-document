@@ -1,1 +1,0 @@
-buatkan promt untuk memerintah ai untuk membuat website guna menampilian grafik chart bitcoin secara realtime, menggunakan api dari binance, jika Harga turub atau naik 2% bisa email saya ke fspotify83@gmail.com. menurutmu jika menggunakan Bahasa js, node, express apakah baik, jika kamu memiliki saran  kamu memiliki proses bisnis yang lebih baik?
